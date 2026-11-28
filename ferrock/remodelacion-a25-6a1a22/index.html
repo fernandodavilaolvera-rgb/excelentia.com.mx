@@ -184,11 +184,11 @@ function pintar(){
       const pe='<span class="pe">por estimar</span>';
       filas+=`<tr data-t="${t.id}"><td>${esc(t.titulo)}<span class="sub">${esc(t.zona)}${t.dias?' · '+t.dias+' días de Jorge':''}</span></td><td class="m">${e.mat!=null?mx(e.mat):'—'}</td><td class="m">${e.mo!=null?mx(e.mo):'—'}</td><td class="m">${e.tot!=null?mx(e.tot):pe}</td><td class="m ${e.tot!=null&&g>e.tot?'over':''}">${g?mx(g):'—'}</td></tr>`;});});
   filas+=`<tr class="tot"><td>Total</td><td class="m">${mx(totM)}</td><td class="m">${mx(totO)}</td><td class="m">${mx(totM+totO)}</td><td class="m">${mx(totG)}</td></tr>`;
-  $('presupuesto').innerHTML=`<div class="tabla-w"><table><thead><tr><th>Paso</th><th class="m">Material</th><th class="m">Mano de obra</th><th class="m">Estimado</th><th class="m">Gastado</th></tr></thead><tbody>${filas}</tbody></table></div>
+  $('presupuesto').innerHTML=`<div class="tabla-w"><table><thead><tr><th>Pendiente</th><th class="m">Material</th><th class="m">Mano de obra</th><th class="m">Estimado</th><th class="m">Gastado</th></tr></thead><tbody>${filas}</tbody></table></div>
    <p class="ayuda" style="margin-top:.7rem">Mano de obra de Jorge calculada a ${mx(D.tarifa_jorge)} por día.</p>`;
   const tn=Object.fromEntries(T.map(t=>[t.id,t.titulo+' · '+t.zona]));
   const gs=[...G].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  $('gastos').innerHTML=gs.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="m">Monto</th></tr></thead><tbody>${gs.map(g=>`<tr data-g="${g.id}"><td style="white-space:nowrap">${fecha(g.fecha)}</td><td>${esc(g.concepto)}<span class="sub">${esc(tn[g.tarea]||'Sin paso asignado')}${g.proveedor?' · '+esc(g.proveedor):''}${g.nota?' · '+esc(g.nota):''}</span></td><td>${esc(g.tipo)}</td><td class="m">${mx(g.monto)}</td></tr>`).join('')}
+  $('gastos').innerHTML=gs.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="m">Monto</th></tr></thead><tbody>${gs.map(g=>`<tr data-g="${g.id}"><td style="white-space:nowrap">${fecha(g.fecha)}</td><td>${esc(g.concepto)}<span class="sub">${esc(tn[g.tarea]||'Sin pendiente asignado')}${g.proveedor?' · '+esc(g.proveedor):''}${g.nota?' · '+esc(g.nota):''}</span></td><td>${esc(g.tipo)}</td><td class="m">${mx(g.monto)}</td></tr>`).join('')}
    <tr class="tot"><td colspan="3">Total</td><td class="m">${mx(gas)}</td></tr></tbody></table></div>`:'<div class="tarjeta vacio">Todavía no hay gastos registrados.</div>';
   if(D.actualizado)$('pie').textContent='Actualizado el '+new Date(D.actualizado).toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short'});
 }
@@ -250,7 +250,7 @@ document.addEventListener('click',e=>{if(!document.body.classList.contains('ed')
 function abrirTarea(id){const t=id?D.tareas.find(t=>t.id===id):{fase:0,resp:'Jorge',estado:'pendiente'};
   const op=(arr,v)=>arr.map((x,i)=>`<option value="${typeof x==='string'&&arr===ESTADOS?x:i}" ${(arr===ESTADOS?x===v:i===v)?'selected':''}>${esc(arr===ESTADOS?x[0].toUpperCase()+x.slice(1):(i+1)+'. '+x)}</option>`).join('');
   modal(`<h3>${id?'Editar pendiente':'Nuevo pendiente'}</h3>
-  <div class="campo"><label>Paso</label><input id="fTit" value="${esc(t.titulo)}"></div>
+  <div class="campo"><label>Pendiente</label><input id="fTit" value="${esc(t.titulo)}"></div>
   <div class="campo"><label>Zona</label><input id="fZon" value="${esc(t.zona)}"></div>
   <div class="dos"><div class="campo"><label>Fase</label><select id="fFas">${op(D.fases,t.fase)}</select></div>
   <div class="campo"><label>Estado</label><select id="fEst">${op(ESTADOS,t.estado)}</select></div></div>
@@ -261,7 +261,7 @@ function abrirTarea(id){const t=id?D.tareas.find(t=>t.id===id):{fase:0,resp:'Jor
   <div class="campo"><label>Nota</label><textarea id="fNot">${esc(t.nota)}</textarea></div>
   <div class="msg" id="mMsg"></div>
   <div class="pie-m">${id?'<button class="btn peligro izq" id="bDel">Borrar</button>':''}<button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="bOk">Guardar</button></div>`);
-  $('bOk').onclick=async()=>{const tit=$('fTit').value.trim();if(!tit){$('mMsg').textContent='Escribe el nombre del paso';return;}
+  $('bOk').onclick=async()=>{const tit=$('fTit').value.trim();if(!tit){$('mMsg').textContent='Escribe el pendiente';return;}
     const v={titulo:tit,zona:$('fZon').value.trim(),fase:+$('fFas').value,estado:$('fEst').value,resp:$('fRes').value.trim()||'Jorge',mat:num($('fMat').value),dias:num($('fDia').value),mo:num($('fMo').value),nota:$('fNot').value.trim()};
     for(const k of ['mat','dias','mo','nota'])if(v[k]===null||v[k]==='')v[k]=undefined;
     $('bOk').disabled=true;if(await guardar(X=>{if(id){const i=X.tareas.findIndex(t=>t.id===id);const o=Object.assign({},X.tareas[i],v);for(const k in o)if(o[k]===undefined)delete o[k];X.tareas[i]=o;}else{const o=Object.assign({id:nid('t')},v);for(const k in o)if(o[k]===undefined)delete o[k];X.tareas.push(o);}}))cerrar();};
@@ -274,7 +274,7 @@ function abrirGasto(id){const g=id?D.gastos.find(g=>g.id===id):{fecha:new Date()
   <div class="dos"><div class="campo"><label>Fecha</label><input id="gFec" type="date" value="${esc(g.fecha)}"></div>
   <div class="campo"><label>Monto</label><input id="gMon" inputmode="decimal" value="${g.monto??''}" placeholder="$"></div></div>
   <div class="campo"><label>Concepto</label><input id="gCon" value="${esc(g.concepto)}"></div>
-  <div class="campo"><label>Paso</label><select id="gTar"><option value="">Sin paso asignado</option>${ops}</select></div>
+  <div class="campo"><label>Pendiente</label><select id="gTar"><option value="">Sin pendiente asignado</option>${ops}</select></div>
   <div class="dos"><div class="campo"><label>Tipo</label><select id="gTip"><option ${g.tipo==='Material'?'selected':''}>Material</option><option ${g.tipo==='Mano de obra'?'selected':''}>Mano de obra</option></select></div>
   <div class="campo"><label>Proveedor</label><input id="gPro" value="${esc(g.proveedor)}"></div></div>
   <div class="campo"><label>Nota</label><input id="gNot" value="${esc(g.nota)}"></div>
