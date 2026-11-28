@@ -86,6 +86,7 @@ tr:last-child td{border-bottom:0}
 td.m,th.m{text-align:right;white-space:nowrap}
 td .sub{display:block;font-size:12px;color:var(--gris)}
 tr.fase td{background:var(--arena-claro);font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--tinta2)}
+th .th-tot{display:block;font-size:14px;letter-spacing:0;text-transform:none;color:var(--tinta);font-weight:800;margin-top:.15rem}
 tr.tot td{background:var(--papel);font-weight:800}
 .pe{color:var(--gris);font-style:italic;font-size:12.5px}
 .over{color:var(--error);font-weight:700}
@@ -198,7 +199,7 @@ function pintar(){
    <p class="ayuda" style="margin-top:.7rem">Mano de obra de Jorge calculada a ${mx(D.tarifa_jorge)} por día.</p>`;
   const tn=Object.fromEntries(T.map(t=>[t.id,t.titulo+' · '+t.zona]));
   const gs=[...G].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  $('gastos').innerHTML=gs.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="m">Monto</th></tr></thead><tbody>${gs.map(g=>`<tr data-g="${g.id}"><td style="white-space:nowrap">${fecha(g.fecha)}</td><td>${esc(g.concepto)}<span class="sub">${esc(tn[g.tarea]||'Sin pendiente asignado')}${g.proveedor?' · '+esc(g.proveedor):''}${g.nota?' · '+esc(g.nota):''}</span></td><td>${esc(g.tipo)}</td><td class="m">${mx(g.monto)}</td></tr>`).join('')}
+  $('gastos').innerHTML=gs.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="m">Monto<span class="th-tot">${mx(gas)}</span></th></tr></thead><tbody>${gs.map(g=>`<tr data-g="${g.id}"><td style="white-space:nowrap">${fecha(g.fecha)}</td><td>${esc(g.concepto)}<span class="sub">${esc(tn[g.tarea]||'Sin pendiente asignado')}${g.proveedor?' · '+esc(g.proveedor):''}${g.nota?' · '+esc(g.nota):''}</span></td><td>${esc(g.tipo)}</td><td class="m">${mx(g.monto)}</td></tr>`).join('')}
    <tr class="tot"><td colspan="3">Total</td><td class="m">${mx(gas)}</td></tr></tbody></table></div>`:'<div class="tarjeta vacio">Todavía no hay gastos registrados.</div>';
   if(D.actualizado)$('pie').textContent='Actualizado el '+new Date(D.actualizado).toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short'});
 }
