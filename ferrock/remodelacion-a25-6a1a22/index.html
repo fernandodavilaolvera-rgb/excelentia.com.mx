@@ -53,7 +53,14 @@ h2{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:600;line-he
 .seg{display:inline-flex;background:var(--blanco);border:1px solid var(--linea);border-radius:999px;padding:3px;flex-wrap:wrap;margin-bottom:1rem}
 .seg button{border:0;background:none;border-radius:999px;padding:.4rem .9rem;font-size:13px;font-weight:700;color:var(--gris)}
 .seg button.on{background:var(--tinta);color:var(--blanco)}
-.fase-t{font-family:'Cormorant Garamond',serif;font-size:1.45rem;font-weight:600;margin:1.3rem 0 .5rem;display:flex;justify-content:space-between;align-items:baseline}
+.fase-t{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:600;margin:.5rem 0;display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:var(--blanco);border:1px solid var(--linea);border-radius:4px 14px 14px 14px;padding:.55rem .9rem;cursor:pointer;user-select:none}
+.fase-t .nomf{flex:1;line-height:1.15}.fase-t small{white-space:nowrap}
+.flecha{display:inline-block;transition:transform .15s;font-size:.9rem;color:var(--gris);font-family:'Manrope'}
+.abierta .flecha{transform:rotate(90deg)}
+.grupo-t{margin:0 0 .9rem .4rem}.grupo-t.cerrado{display:none}
+tr.fase{cursor:pointer;user-select:none}tr.fase td.m{font-size:12px}
+tr.fila.cerrado{display:none}
+.ctl-todo{display:flex;gap:.5rem;margin:-.4rem 0 .7rem}.ctl-todo button{background:none;border:0;font-size:12.5px;font-weight:700;color:var(--azul-osc);padding:.2rem 0;text-decoration:underline}
 .fase-t small{font-family:'Manrope';font-size:12px;color:var(--gris);font-weight:600}
 .tarea{display:flex;gap:.8rem;align-items:flex-start;background:var(--blanco);border:1px solid var(--linea);border-radius:4px 14px 14px 14px;padding:.8rem 1rem;margin-bottom:.55rem}
 .tarea .ic{width:24px;height:24px;border-radius:50%;border:2px solid var(--linea);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
@@ -117,6 +124,7 @@ body.ed .tarea:hover,body.ed.fer tr[data-t]:hover td,body.ed.fer tr[data-g]:hove
 }
 @page{size:Letter;margin:12mm 12mm 14mm}
 @media print{
+ .grupo-t.cerrado{display:block!important}tr.fila.cerrado{display:table-row!important}.flecha,.ctl-todo{display:none!important}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body{background:#fff}
  .no-print,nav.tabs{display:none!important}
@@ -134,9 +142,9 @@ body.ed .tarea:hover,body.ed.fer tr[data-t]:hover td,body.ed.fer tr[data-g]:hove
 <main class="wrap">
 <section class="vista on" id="v-resumen"><h2>Resumen</h2><p class="ayuda">Tope de la remodelación, lo estimado, lo gastado y cómo vamos por fase.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><button class="btn sec" onclick="abrirAjustes()">Ajustes</button></div><div id="resumen"></div></section>
 <section class="vista" id="v-gastos"><h2>Gastos</h2><p class="ayuda">Todo lo que se ha pagado, del más reciente al más antiguo.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><span class="ayuda" style="margin:0;align-self:center">Toca un gasto para corregirlo o borrarlo.</span></div><div id="gastos"></div></section>
-<section class="vista" id="v-pendientes"><h2>Pendientes</h2><p class="ayuda">Los pasos de la obra en el orden en que conviene hacerlos.</p>
+<section class="vista" id="v-pendientes"><h2>Pendientes</h2><p class="ayuda">Los pendientes de la obra en el orden en que conviene hacerlos. Toca una categoría para abrirla.</p>
 <div class="acciones solo-edt no-print"><button class="btn" onclick="abrirTarea()">Agregar pendiente</button><span class="ayuda" style="margin:0;align-self:center">Toca el círculo para terminar un paso o regresarlo a pendiente; usa las flechas para ordenarlos por prioridad y toca el texto para editarlo.</span></div><div class="seg no-print" id="filtro"><button data-f="todos" class="on">Todos</button><button data-f="Jorge">Jorge</button><button data-f="Fer">Fer</button><button data-f="abiertos">Sin terminar</button></div><div id="pendientes"></div></section>
-<section class="vista" id="v-presupuesto"><h2>Presupuesto</h2><p class="ayuda">Cuánto creemos que costará cada paso (material más mano de obra) contra lo que ya se gastó en él. Los pasos sin cotización dicen "por estimar".</p><div class="acciones solo-ed no-print"><span class="ayuda" style="margin:0">Toca un paso para poner su estimado.</span></div><div id="presupuesto"></div></section>
+<section class="vista" id="v-presupuesto"><h2>Presupuesto</h2><p class="ayuda">Cuánto creemos que costará cada pendiente (material más mano de obra) contra lo que ya se gastó en él. Los que no tienen cotización dicen "por estimar". Toca una categoría para abrirla.</p><div class="acciones solo-ed no-print"><span class="ayuda" style="margin:0">Toca un paso para poner su estimado.</span></div><div id="presupuesto"></div></section>
 <section class="vista" id="v-mudanza"><h2>Mudanza</h2><p class="ayuda">Lo que cuesta traer a la familia de Veracruz a Alondra 25: el flete y lo que haga falta para empacar. Va aparte de la remodelación.</p>
 <div class="acciones solo-edm no-print"><button class="btn" onclick="abrirItem()">+ Concepto</button><span class="ayuda" style="margin:0;align-self:center">Toca un concepto para editarlo, marcarlo como pagado o borrarlo.</span></div><div id="mudanza"></div></section>
 <p class="pie" id="pie"></p>
@@ -179,12 +187,14 @@ function pintar(){
    <div class="seccion-t">Avance por fase · ${hechas} de ${T.length} pasos terminados</div><div class="tarjeta">${fases}</div>`;
   pintarPend();
   let filas='',totM=0,totO=0,totG=0;
-  (D.fases||[]).forEach((f,i)=>{filas+=`<tr class="fase"><td colspan="5">${i+1}. ${esc(f)}</td></tr>`;
-    T.filter(t=>t.fase===i).forEach(t=>{const e=estT(t),g=gastoT(t.id);totM+=e.mat||0;totO+=e.mo||0;totG+=g;
+  (D.fases||[]).forEach((f,i)=>{const k='b'+i,ab=ABI.has(k);let r='',sm=0,so=0,sg=0;
+    T.filter(t=>t.fase===i).forEach(t=>{const e=estT(t),g=gastoT(t.id);sm+=e.mat||0;so+=e.mo||0;sg+=g;
       const pe='<span class="pe">por estimar</span>';
-      filas+=`<tr data-t="${t.id}"><td>${esc(t.titulo)}<span class="sub">${esc(t.zona)}${t.dias?' · '+t.dias+' días de Jorge':''}</span></td><td class="m">${e.mat!=null?mx(e.mat):'—'}</td><td class="m">${e.mo!=null?mx(e.mo):'—'}</td><td class="m">${e.tot!=null?mx(e.tot):pe}</td><td class="m ${e.tot!=null&&g>e.tot?'over':''}">${g?mx(g):'—'}</td></tr>`;});});
+      r+=`<tr class="fila ${ab?'':'cerrado'}" data-t="${t.id}"><td>${esc(t.titulo)}<span class="sub">${esc(t.zona)}${t.dias?' · '+t.dias+' días de Jorge':''}</span></td><td class="m">${e.mat!=null?mx(e.mat):'—'}</td><td class="m">${e.mo!=null?mx(e.mo):'—'}</td><td class="m">${e.tot!=null?mx(e.tot):pe}</td><td class="m ${e.tot!=null&&g>e.tot?'over':''}">${g?mx(g):'—'}</td></tr>`;});
+    totM+=sm;totO+=so;totG+=sg;
+    filas+=`<tr class="fase ${ab?'abierta':''}" onclick="alternar('${k}')"><td><span class="flecha">▶</span> ${i+1}. ${esc(f)}</td><td class="m">${sm?mx(sm):''}</td><td class="m">${so?mx(so):''}</td><td class="m">${sm+so?mx(sm+so):''}</td><td class="m">${sg?mx(sg):''}</td></tr>`+r;});
   filas+=`<tr class="tot"><td>Total</td><td class="m">${mx(totM)}</td><td class="m">${mx(totO)}</td><td class="m">${mx(totM+totO)}</td><td class="m">${mx(totG)}</td></tr>`;
-  $('presupuesto').innerHTML=`<div class="tabla-w"><table><thead><tr><th>Pendiente</th><th class="m">Material</th><th class="m">Mano de obra</th><th class="m">Estimado</th><th class="m">Gastado</th></tr></thead><tbody>${filas}</tbody></table></div>
+  $('presupuesto').innerHTML=`<div class="ctl-todo no-print"><button onclick="todas('b',1)">Abrir todas</button><button onclick="todas('b',0)">Cerrar todas</button></div><div class="tabla-w"><table><thead><tr><th>Pendiente</th><th class="m">Material</th><th class="m">Mano de obra</th><th class="m">Estimado</th><th class="m">Gastado</th></tr></thead><tbody>${filas}</tbody></table></div>
    <p class="ayuda" style="margin-top:.7rem">Mano de obra de Jorge calculada a ${mx(D.tarifa_jorge)} por día.</p>`;
   const tn=Object.fromEntries(T.map(t=>[t.id,t.titulo+' · '+t.zona]));
   const gs=[...G].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
@@ -196,16 +206,21 @@ let filtro='todos';
 function tarjetaT(t,conFase){const c=t.estado==='hecho'?'hecho':t.estado==='en proceso'?'proceso':'';
   return `<div class="tarea ${c}" data-id="${t.id}"><span class="ic">${c==='hecho'?'✓':''}</span><div class="cuerpo"><div class="tt">${esc(t.titulo)}</div><div class="zona">${esc(t.zona)}${conFase?' · Fase '+(t.fase+1):''}</div>${t.nota?`<div class="nota">${esc(t.nota)}</div>`:''}
     <div class="pills"><span class="pill ${(t.resp||'').includes('Jorge')?'jorge':'fer'}">${esc(t.resp)}</span>${c?`<span class="pill ${c}">${c==='hecho'?'Terminado':'En proceso'}</span>`:''}</div></div>${c!=='hecho'?`<span class="mover solo-edt no-print"><button data-mv="-1" aria-label="Subir">↑</button><button data-mv="1" aria-label="Bajar">↓</button></span>`:''}</div>`;}
+let ABI=new Set();try{ABI=new Set(JSON.parse(localStorage.getItem('remo_abiertas')||'[]'))}catch(e){}
+function guardarAbi(){try{localStorage.setItem('remo_abiertas',JSON.stringify([...ABI]))}catch(e){}}
+function alternar(k){ABI.has(k)?ABI.delete(k):ABI.add(k);guardarAbi();if(k[0]==='b')pintar();else pintarPend();}
+function todas(pref,abrir){const n=(D.fases||[]).length;for(let i=0;i<n;i++)abrir?ABI.add(pref+i):ABI.delete(pref+i);if(pref==='p')abrir?ABI.add('pT'):ABI.delete('pT');guardarAbi();pref==='b'?pintar():pintarPend();}
 function pintarPend(){
   let T=D.tareas||[];let h='';
   if(filtro==='Jorge')T=T.filter(t=>(t.resp||'').includes('Jorge'));if(filtro==='Fer')T=T.filter(t=>(t.resp||'').includes('Fer'));
   (D.fases||[]).forEach((f,i)=>{const ts=T.filter(t=>t.fase===i&&t.estado!=='hecho');if(!ts.length)return;
     const all=(D.tareas||[]).filter(t=>t.fase===i),hh=all.filter(t=>t.estado==='hecho').length;
-    h+=`<div class="fase-t">${i+1}. ${esc(f)}<small>${hh} de ${all.length}</small></div>`+ts.map(t=>tarjetaT(t)).join('');});
+    const k='p'+i,ab=ABI.has(k);
+    h+=`<div class="fase-t ${ab?'abierta':''}" onclick="alternar('${k}')"><span class="flecha">▶</span><span class="nomf">${i+1}. ${esc(f)}</span><small>${ts.length} por hacer · ${hh} de ${all.length} listos</small></div><div class="grupo-t ${ab?'':'cerrado'}">`+ts.map(t=>tarjetaT(t)).join('')+'</div>';});
   if(!h)h='<div class="tarjeta vacio">No hay pasos pendientes con este filtro.</div>';
   const hechos=T.filter(t=>t.estado==='hecho');
-  if(filtro!=='abiertos'&&hechos.length)h+=`<div class="fase-t">Terminados<small>${hechos.length}</small></div>`+hechos.map(t=>tarjetaT(t,true)).join('');
-  $('pendientes').innerHTML=h;
+  if(filtro!=='abiertos'&&hechos.length){const ab=ABI.has('pT');h+=`<div class="fase-t ${ab?'abierta':''}" onclick="alternar('pT')"><span class="flecha">▶</span><span class="nomf">Terminados</span><small>${hechos.length}</small></div><div class="grupo-t ${ab?'':'cerrado'}">`+hechos.map(t=>tarjetaT(t,true)).join('')+'</div>';}
+  $('pendientes').innerHTML='<div class="ctl-todo no-print"><button onclick="todas(\'p\',1)">Abrir todas</button><button onclick="todas(\'p\',0)">Cerrar todas</button></div>'+h;
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));window.scrollTo(0,0);});
