@@ -1,0 +1,22 @@
+name: render-pdf
+on:
+  push:
+    branches: [pdf-render]
+permissions:
+  contents: write
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=20000 --run-all-compositor-stages-before-draw --no-pdf-header-footer --print-to-pdf=out-presentacion.pdf "file://$PWD/ferrock/Scarlett/presentacion-paginas-web.html"
+          ls -la out-presentacion.pdf
+      - name: Commit
+        run: |
+          git config user.name "render-bot"
+          git config user.email "render-bot@users.noreply.github.com"
+          git add -f out-presentacion.pdf
+          git commit -m "PDF generado"
+          git push
