@@ -109,6 +109,7 @@ nav{background:var(--header-grad);border-bottom:2px solid var(--header-accent);p
 .folder-head:hover{background:var(--hover-bg);}
 .folder-head.open{background:var(--hover-bg);}
 .folder-ico{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#1a3a6b,#4a9fd4);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.folder-ico.ext{background:#fff;border:1.5px solid #c8d9f0;box-shadow:0 1px 3px rgba(26,58,107,.12);}
 .folder-info{flex:1;min-width:0;}
 .folder-name{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .folder-path{font-size:10px;color:var(--text3);font-weight:500;margin-top:1px;font-family:monospace;}
@@ -284,7 +285,7 @@ const FOLDER_CFG = {
   'legal':        { label:'Legal',             icon:'📄', desc:'/legal/' },
   'forms':        { label:'Formularios',       icon:'📋', desc:'/forms/' },
 };
-EXTRA_REPOS.forEach(x => { FOLDER_CFG[x.carpeta] = { label:x.label, icon:x.icon, desc:x.base.replace(/^https?:\/\//,'') }; });
+EXTRA_REPOS.forEach(x => { FOLDER_CFG[x.carpeta] = { label:x.label, icon:x.icon, ext:true, desc:x.base.replace(/^https?:\/\//,'') }; });
 
 let allFiles  = [];
 let activeExt = 'all';
@@ -552,7 +553,7 @@ function renderAll(q = '') {
       const bodyId = uid();
       return `<div class="folder-card">
         <div class="folder-head" id="${headId}" onclick="toggleFolder(this,'${bodyId}')">
-          <div class="folder-ico">${c.cfg.icon}</div>
+          <div class="folder-ico${c.cfg.ext ? ' ext' : ''}">${c.cfg.icon}</div>
           <div class="folder-info">
             <div class="folder-name">${c.cfg.label}</div>
             <div class="folder-path">${c.cfg.desc}</div>
