@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="../auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consumo IA · ExcelentIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',sans-serif;background:#f5f6f8;color:#1a2035;font-size:15px;padding:1rem}
+.wrap{max-width:720px;margin:0 auto}
+
+/* ── BARRA SUPERIOR ── */
+.topbar{display:flex;align-items:center;justify-content:flex-end;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.topbar h1{font-size:1.05rem;font-weight:800;color:#1a2035;display:flex;align-items:center;gap:.4rem}
+.topbar .sub{font-size:.78rem;color:#8a90a0;font-weight:500;margin-top:.1rem}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .95rem;border-radius:8px;font-size:.83rem;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif;transition:.2s}
+.btn-primary{background:#1a3a6b;color:#fff}.btn-primary:hover{background:#0d1b3e}
+.btn-primary:disabled{background:#8a90a0;cursor:not-allowed}
+.btn-ghost{background:#f0f4ff;color:#1a3a6b;border:1px solid #c8d9f0}.btn-ghost:hover{background:#dce8f7}
+.btn-sm{padding:.32rem .6rem;font-size:.78rem}
+
+/* ── NAVEGADOR DE DÍA ── */
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#fff;border:1px solid #dde1e9;border-radius:8px;padding:.4rem .6rem;margin-bottom:1rem}
+.daynav .arrow{width:32px;height:32px;border-radius:8px;border:1px solid #c8d9f0;background:#f0f4ff;color:#1a3a6b;font-size:1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.daynav .arrow:hover:not(:disabled){background:#dce8f7}
+.daynav .arrow:disabled{opacity:.35;cursor:not-allowed}
+.daynav .day-center{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:.7rem;flex-wrap:wrap}
+.daynav .day-label{font-size:.92rem;font-weight:800;color:#1a3a6b}
+.daynav .day-meta{font-size:.74rem;color:#8a90a0}
+
+/* ── CONTADORES SEMÁFORO ── */
+.tally{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
+.tally span{font-size:.72rem;font-weight:800;padding:.1rem .45rem;border-radius:5px;background:#f0f4ff;color:#4a5068;border:1px solid #dde1e9}
+
+/* ── CARD ── */
+.card{background:#fff;border:1px solid #dde1e9;border-radius:12px;overflow:hidden;margin-bottom:1rem}
+.card-head{background:#dce8f7;padding:.7rem 1rem;font-weight:700;font-size:.86rem;color:#1a2035;display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.card-body{padding:1rem}
+
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.9rem}
+.chip{display:inline-flex;align-items:center;gap:.3rem;font-size:.74rem;font-weight:700;padding:.22rem .6rem;border-radius:20px;background:#f0f4ff;color:#1a3a6b;border:1px solid #dbe6f7}
+
+/* ── SECCIÓN ── */
+.sec-head{font-size:.86rem;font-weight:800;color:#1a2035;margin:0 0 .55rem;display:flex;align-items:center;gap:.4rem}
+.sec{margin-bottom:1.1rem}
+.sec:last-child{margin-bottom:0}
+
+/* ── MENSAJE (unidad base) ── */
+.msg{display:flex;gap:.55rem;align-items:flex-start;border-radius:10px;padding:.65rem .75rem;margin-bottom:.5rem;border:1px solid #dde1e9;background:#fff;transition:.15s}
+.msg:last-child{margin-bottom:0}
+.msg-rojo{background:#fef2f2;border-color:#fecaca;border-left:4px solid #dc2626}
+.msg-amarillo{background:#fffbeb;border-color:#fde68a;border-left:4px solid #f59e0b}
+.msg-verde{background:#f0fdf4;border-color:#bbf7d0;border-left:4px solid #059669}
+.msg.leido{opacity:.5}
+.msg.leido .msg-text{text-decoration:line-through;text-decoration-color:#8a90a0}
+
+.msg-check{width:18px;height:18px;margin-top:.15rem;cursor:pointer;flex-shrink:0;accent-color:#1a3a6b}
+.msg-dot{font-size:.95rem;line-height:1.35;flex-shrink:0}
+.msg-body{flex:1;min-width:0}
+.msg-plat{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;margin-bottom:.2rem;display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.msg-sep{opacity:.5;font-weight:600}
+.msg-time{text-transform:none;letter-spacing:0;font-weight:700;font-size:.71rem;color:#8a90a0;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);border-radius:20px;padding:.05rem .4rem;white-space:nowrap}
+.msg-rojo .msg-plat{color:#991b1b}
+.msg-amarillo .msg-plat{color:#92400e}
+.msg-verde .msg-plat{color:#065f46}
+.msg-text{font-size:.85rem;line-height:1.5;color:#1a2035;word-break:break-word}
+.msg-tools{display:flex;flex-direction:column;gap:.25rem;flex-shrink:0}
+.tool{width:28px;height:28px;border-radius:7px;border:1px solid #dde1e9;background:#fff;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0}
+.tool:hover{background:#f0f4ff;border-color:#4a9fd4}
+.tool-del:hover{background:#fee2e2;border-color:#dc2626}
+
+.none-box{font-size:.82rem;color:#4a5068;background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #059669;border-radius:8px;padding:.65rem .85rem}
+
+/* ── ENCABEZADO DE PLATAFORMA ── */
+.plat-head{display:flex;align-items:center;gap:.5rem;margin:.85rem 0 .45rem}
+.plat-head:first-child{margin-top:0}
+.plat-ic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.plat-name{font-size:.86rem;font-weight:800;color:#1a2035}
+
+.plain{font-size:.88rem;line-height:1.6;color:#1a2035;white-space:pre-wrap;word-break:break-word}
+
+/* ── ANTERIORES ── */
+.recent-title{font-size:.78rem;font-weight:700;color:#4a5068;margin:.2rem 0 .5rem}
+.recent{display:flex;flex-wrap:wrap;gap:.4rem}
+.rchip{cursor:pointer;font-size:.76rem;font-weight:700;padding:.32rem .65rem;border-radius:8px;background:#fff;border:1px solid #dde1e9;color:#4a5068;transition:.15s;display:flex;align-items:center;gap:.25rem}
+.rchip:hover{border-color:#4a9fd4;color:#1a3a6b}
+.rchip.active{background:#1a3a6b;color:#fff;border-color:#1a3a6b}
+
+/* ── ESTADOS ── */
+.alert{background:#f0f6ff;border:1px solid #c8d9f0;border-left:4px solid #4a9fd4;border-radius:8px;padding:.75rem 1rem;font-size:.82rem;color:#1a2035;margin-bottom:1rem}
+.empty{text-align:center;padding:2.5rem 1rem;color:#8a90a0}
+.empty span{font-size:2rem;display:block;margin-bottom:.5rem}
+.loading{text-align:center;padding:2rem;color:#4a5068;font-size:.85rem}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #dde1e9;border-top-color:#4a9fd4;border-radius:50%;animation:spin .7s linear infinite;margin-right:.4rem;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);padding:.6rem 1.1rem;border-radius:8px;font-size:.82rem;font-weight:700;color:#fff;background:#059669;opacity:0;transition:.3s;z-index:999;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+
+/* ── SELECTOR DE DÍAS + ACCIONES TOPBAR ── */
+.topbar-actions{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.sel-dias{padding:.5rem .6rem;border:1px solid #c8d9f0;border-radius:8px;background:#fff;font-family:'Manrope',sans-serif;font-size:.8rem;font-weight:700;color:#1a3a6b;cursor:pointer}
+.sel-dias:focus{outline:none;border-color:#4a9fd4;box-shadow:0 0 0 3px rgba(74,159,212,.12)}
+
+/* ── MODAL PLATAFORMAS ── */
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.backdrop.open{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-head{background:linear-gradient(135deg,#0d1b3e,#1a3a6b);color:#fff;padding:.9rem 1.1rem;display:flex;align-items:center;justify-content:space-between;border-radius:14px 14px 0 0;position:sticky;top:0}
+.modal-head h3{font-size:.92rem;font-weight:800}
+.modal-x{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:.95rem;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:1rem 1.1rem}
+.modal-note{background:#eef4fc;border-left:4px solid #1a3a6b;border-radius:0 6px 6px 0;padding:.55rem .75rem;font-size:.76rem;color:#4a5068;line-height:1.45;margin-bottom:.9rem}
+
+.prow{display:flex;align-items:center;gap:.55rem;padding:.55rem .6rem;border:1px solid #dde1e9;border-radius:9px;margin-bottom:.45rem;background:#fff;transition:.15s}
+.prow.off{opacity:.5;background:#f5f6f8}
+.prow-ic{width:30px;height:30px;border-radius:8px;background:#f0f4ff;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.prow-body{flex:1;min-width:0}
+.prow-name{font-size:.84rem;font-weight:800;color:#1a2035}
+.prow-filtro{font-size:.72rem;color:#8a90a0;font-family:ui-monospace,monospace;word-break:break-all}
+.switch{position:relative;width:38px;height:21px;flex-shrink:0;cursor:pointer}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#c8cdd8;border-radius:20px;transition:.2s}
+.slider:before{content:"";position:absolute;height:15px;width:15px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:#059669}
+.switch input:checked + .slider:before{transform:translateX(17px)}
+
+.addbox{border:1px dashed #c8d9f0;border-radius:10px;padding:.75rem;background:#f0f6ff;margin-top:.9rem}
+.addgrid{display:grid;grid-template-columns:60px 1fr 1fr;gap:.5rem;margin-bottom:.6rem}
+.addbox label{font-size:.72rem;font-weight:700;color:#4a5068;display:block;margin-bottom:.2rem}
+.addbox input{width:100%;padding:.45rem .55rem;border:1px solid #dde1e9;border-radius:7px;font-family:'Manrope',sans-serif;font-size:.82rem;color:#1a2035;background:#fff}
+.addbox input:focus{outline:none;border-color:#4a9fd4;box-shadow:0 0 0 3px rgba(74,159,212,.12)}
+.hint{font-size:.72rem;color:#8a90a0;line-height:1.4}
+.prow.editando{border-color:#4a9fd4;box-shadow:0 0 0 3px rgba(74,159,212,.15);background:#f0f6ff}
+.prow-tools{display:flex;gap:.3rem;flex-shrink:0}
+.tool-edit:hover{background:#dce8f7;border-color:#1a3a6b}
+
+.addbox.modo-edicion{background:#dce8f7;border:1px solid #4a9fd4;border-style:solid}
+.addbox-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.55rem;flex-wrap:wrap}
+.addbox-tit{font-size:.8rem;font-weight:800;color:#1a3a6b;display:flex;align-items:center;gap:.35rem}
+.badge-edit{font-size:.66rem;font-weight:800;background:#1a3a6b;color:#fff;border-radius:20px;padding:.12rem .55rem;letter-spacing:.2px}
+.addbox-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.addbox-btns .btn{flex:1;justify-content:center;min-width:130px}
+.filtro-aviso{display:none;background:#fff7ed;border:1px solid #fed7aa;border-left:3px solid #f59e0b;border-radius:0 7px 7px 0;padding:.5rem .65rem;font-size:.72rem;color:#92400e;line-height:1.45;margin-bottom:.55rem}
+.filtro-aviso.show{display:block}
+.filtro-aviso code{background:#fff;border:1px solid #fed7aa;border-radius:5px;padding:.05rem .3rem;font-family:ui-monospace,monospace;font-size:.7rem;word-break:break-all}
+.filtro-aviso .btn-fix{margin-top:.4rem;background:#f59e0b;border:none;color:#fff;border-radius:7px;padding:.3rem .7rem;font-family:'Manrope',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer}
+.filtro-aviso .btn-fix:hover{background:#d97706}
+input.campo-mal{border-color:#f59e0b !important;box-shadow:0 0 0 3px rgba(245,158,11,.12) !important}
+
+/* ── Consumo IA (tabla compacta) ── */
+.ci-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+.ci-head h2{font-size:.92rem;color:#1a2035;font-weight:800}
+.ci-ctrl{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin-bottom:.5rem}
+.ci-per{padding:.24rem .55rem;border-radius:5px;font-size:.74rem;font-weight:700;color:#4a5068;background:#fff;border:1px solid #dde1e9;cursor:pointer;font-family:'Manrope',sans-serif}
+.ci-per:hover{background:#e8f0fb}
+.ci-per.active{background:#1a3a6b;color:#fff;border-color:#1a3a6b}
+.ci-sep{width:1px;height:20px;background:#dde1e9;margin:0 .15rem}
+.ci-in{font-family:'Manrope',sans-serif;font-size:.76rem;color:#1a2035;border:1px solid #dde1e9;border-radius:5px;padding:.22rem .4rem;background:#fff}
+.ci-in:focus{outline:none;border-color:#4a9fd4}
+.ci-in.rango-on{border-color:#1a3a6b;background:#e8f0fb}
+.ci-busca{width:200px}
+.ci-lbl{font-size:.72rem;font-weight:700;color:#8a90a0}
+.ci-franja{display:flex;flex-wrap:wrap;align-items:baseline;background:#fff;border:1px solid #dde1e9;border-radius:6px;padding:.38rem .2rem;margin-bottom:.5rem;row-gap:.25rem}
+.ci-st{display:flex;align-items:baseline;gap:.35rem;padding:0 .75rem;border-right:1px solid #dde1e9;white-space:nowrap}
+.ci-st:last-child{border-right:none}
+.ci-st .l{font-size:.68rem;font-weight:700;color:#8a90a0}
+.ci-st .n{font-size:.9rem;font-weight:800;color:#1a2035}
+.ci-st .s{font-size:.7rem;color:#8a90a0;font-weight:600}
+.ci-tabla-wrap{background:#fff;border:1px solid #dde1e9;border-radius:6px;overflow-x:auto;display:inline-block;max-width:100%}
+.ci-tabla{border-collapse:collapse;font-size:.8rem;width:auto}
+.ci-tabla th{text-align:left;font-size:.66rem;font-weight:800;color:#8a90a0;letter-spacing:.04em;text-transform:uppercase;padding:.42rem .9rem .38rem;background:#f8fafd;border-bottom:1px solid #dde1e9;white-space:nowrap;cursor:pointer;user-select:none}
+.ci-tabla th:hover{color:#1a3a6b}
+.ci-tabla th .ar{font-size:.6rem;margin-left:.2rem;opacity:.35}
+.ci-tabla th.on{color:#1a3a6b}
+.ci-tabla th.on .ar{opacity:1;color:#4a9fd4}
+.ci-tabla td{text-align:left;padding:.34rem .9rem;border-top:1px solid #f0f2f5;white-space:nowrap;vertical-align:middle;color:#4a5068}
+.ci-tabla tbody tr:first-child td{border-top:none}
+.ci-p{cursor:pointer}
+.ci-p:hover td{background:#f5f8fd}
+.ci-p td.nom{font-weight:800;color:#1a2035;min-width:170px}
+.ci-caret{display:inline-block;width:.85rem;font-size:.62rem;color:#8a90a0}
+.ci-cero td{color:#a7acb8}
+.ci-cero td.nom{color:#a7acb8;font-weight:700;cursor:default}
+.ci-cero{cursor:default}
+.ci-num{font-variant-numeric:tabular-nums}
+.ci-costo b{font-weight:800;color:#1a2035}
+.ci-costo small{color:#8a90a0;font-size:.68rem;font-weight:600;margin-left:.35rem}
+.ci-a td{background:#fbfcfe;font-size:.74rem;padding-top:.24rem;padding-bottom:.24rem}
+.ci-a td.nom{padding-left:2rem;white-space:normal;max-width:260px}
+.ci-a .an{font-weight:700;color:#1a2035}
+.ci-a .am{font-size:.67rem;color:#8a90a0}
+.ci-a .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:.35rem;vertical-align:1px}
+.ci-sin td{background:#fbfcfe;font-size:.67rem;color:#8a90a0;padding:.2rem .9rem .3rem 2rem}
+.ci-tot td{border-top:2px solid #dde1e9;background:#f8fafd;font-weight:800;color:#1a2035}
+.ci-badge{display:inline-block;font-size:.6rem;font-weight:700;padding:0 .3rem;border-radius:3px;background:#eef1f6;color:#4a5068;margin-left:.3rem;vertical-align:1px}
+.ci-err{color:#dc2626;font-weight:700}
+.ci-medido{color:#059669;font-weight:700}
+.ci-nota{background:#f0f6ff;border:1px solid #c8d9f0;border-left:3px solid #4a9fd4;border-radius:5px;padding:.5rem .7rem;font-size:.72rem;color:#4a5068;margin-top:.6rem;line-height:1.5}
+.btn{padding:.38rem .75rem;border-radius:6px;font-size:.8rem}
+.btn-sm{padding:.26rem .5rem;font-size:.75rem}
+.alert,.none-box{border-radius:5px;padding:.5rem .75rem}
+@media(max-width:600px){
+  body{padding:.75rem}
+  .ci-st{border-right:none;padding:.05rem .6rem;width:100%}
+  .ci-busca{width:100%}
+  .ci-tabla-wrap{display:block}
+  .ci-tabla td,.ci-tabla th{padding-left:.55rem;padding-right:.55rem}
+  .ci-p td.nom{min-width:120px}
+}
+@media print{
+  @page{size:Letter;margin:13mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;padding:0}
+  .no-print,.ci-ctrl,#toast,button{display:none!important}
+  .wrap,.ci-tabla-wrap{break-inside:auto}
+  .ci-tabla tr{break-inside:avoid}
+  .ci-tabla thead{display:table-header-group}
+  .ci-head h2,h2,h3{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a[href]:after{content:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="consumo"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+function toast(msg, ok){
+  const t = document.getElementById('toast');
+  t.style.background = (ok === false) ? '#dc2626' : '#059669';
+  t.textContent = msg;
+  t.style.opacity = '1';
+  setTimeout(function(){ t.style.opacity = '0'; }, 2200);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// ═══════════════════════════════════════
+// CONSUMO IA
+// ═══════════════════════════════════════
+const CONSUMO_URL = 'https://n8n.excelentia.com.mx/webhook/dashboard-uso-ia';
+let consumoVisible = false;
+let consumoDias = 30;
+let consumoData = null;
+
+// Color del punto según el proveedor del modelo
+function modeloColor(key){
+  key = (key||'').toLowerCase();
+  if(key.indexOf('claude')===0) return '#d97757';   // Anthropic
+  if(key.indexOf('gemini')===0) return '#4a9fd4';    // Google
+  if(key.indexOf('gpt')===0) return '#10a37f';       // OpenAI
+  return '#8a90a0';
+}
+
+let ciRango = null;   // {desde, hasta} en AAAA-MM-DD
+let ciBusca = '';
+let ciOrden = { col: 'costo', dir: -1 };
+// El cálculo no usa IA (solo lee el historial de n8n), pero tarda ~10 s y carga al servidor:
+// se guarda en este navegador y solo se recalcula con el botón Actualizar.
+const CI_CACHE = 'platsinfo_consumo_v1';
+function ciClave(){ return ciRango ? ('r:' + ciRango.desde + '_' + ciRango.hasta) : ('d:' + consumoDias); }
+function ciLeerCache(){
+  try {
+    const c = JSON.parse(localStorage.getItem(CI_CACHE) || '{}');
+    if (c.sel) { consumoDias = c.sel.dias || consumoDias; ciRango = c.sel.rango || null; }
+    const e = (c.datos || {})[ciClave()];
+    return e ? e.data : null;
+  } catch (e) { return null; }
+}
+function ciGuardarCache(data){
+  try {
+    const c = JSON.parse(localStorage.getItem(CI_CACHE) || '{}');
+    c.datos = c.datos || {};
+    c.datos[ciClave()] = { data: data };
+    const claves = Object.keys(c.datos);
+    if (claves.length > 8) delete c.datos[claves[0]];
+    c.sel = { dias: consumoDias, rango: ciRango };
+    localStorage.setItem(CI_CACHE, JSON.stringify(c));
+  } catch (e) {}
+}
+function ciDeCache(){
+  try { const c = JSON.parse(localStorage.getItem(CI_CACHE) || '{}'); const e = (c.datos || {})[ciClave()]; return e ? e.data : null; } catch (e) { return null; }
+}
+function ciGuardarSel(){
+  try { const c = JSON.parse(localStorage.getItem(CI_CACHE) || '{}'); c.sel = { dias: consumoDias, rango: ciRango }; localStorage.setItem(CI_CACHE, JSON.stringify(c)); } catch (e) {}
+}
+function setConsumoDias(d){
+  consumoDias = d; ciRango = null; ciGuardarSel();
+  consumoData = ciDeCache();
+  renderConsumo();
+}
+function aplicarRango(){
+  const de = document.getElementById('ci-desde').value, ha = document.getElementById('ci-hasta').value;
+  if (!de || !ha) { toast('Elige las dos fechas', false); return; }
+  if (de > ha) { toast('La fecha inicial va antes que la final', false); return; }
+  ciRango = { desde: de, hasta: ha }; ciGuardarSel();
+  consumoData = ciDeCache();
+  renderConsumo();
+}
+function hace(iso){
+  const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (!isFinite(min)) return '';
+  if (min < 1) return 'hace un momento';
+  if (min < 60) return 'hace ' + min + ' min';
+  const h = Math.round(min / 60);
+  if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+  const d = Math.round(h / 24);
+  return 'hace ' + d + (d === 1 ? ' día' : ' días');
+}
+
+async function cargarConsumo(){
+  const panel = document.getElementById('consumo');
+  panel.innerHTML = '<div class="loading"><span class="spinner"></span>Analizando tus workflows…</div>';
+  try {
+    const qs = ciRango ? ('?desde=' + ciRango.desde + '&hasta=' + ciRango.hasta) : ('?dias=' + consumoDias);
+    const res = await fetch(CONSUMO_URL + qs, { method:'GET' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    consumoData = await res.json();
+    ciGuardarCache(consumoData);
+    renderConsumo();
+  } catch(e){
+    panel.innerHTML = '<div class="alert">No se pudo cargar el consumo de IA. Revisa que el workflow «Dashboard · Uso de IA» esté activo e inténtalo de nuevo.</div>';
+  }
+}
+
+const ciAbiertos = new Set();
+function toggleProy(nombre){
+  if (ciAbiertos.has(nombre)) ciAbiertos.delete(nombre); else ciAbiertos.add(nombre);
+  renderConsumo();
+}
+function ordenarCI(col){
+  if (ciOrden.col === col) ciOrden.dir = -ciOrden.dir;
+  else ciOrden = { col: col, dir: col === 'proyecto' ? 1 : -1 };
+  renderConsumo();
+}
+function buscarCI(v){
+  ciBusca = v;
+  renderConsumo();
+  const el = document.getElementById('ci-busca');
+  if (el) { el.focus(); el.setSelectionRange(v.length, v.length); }
+}
+const ciMXN = n => '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const ciUSD = n => '$' + Number(n || 0).toFixed(2) + ' USD';
+const ciNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function hoyISO(offsetDias){
+  const d = new Date(Date.now() - (offsetDias || 0) * 864e5);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+function filaAgente(w, tc){
+  const badge = w.activo ? '' : '<span class="ci-badge">apagado</span>';
+  const err = (w.errores > 0) ? ' · <span class="ci-err">' + w.errores + (w.errores === 1 ? ' error' : ' errores') + '</span>' : '';
+  const porEjec = w.costoEjecUSD != null ? ciMXN(w.costoEjecUSD * tc) + ' c/u' : '';
+  const fuente = w.fuenteTokens === 'medido' ? ' · <span class="ci-medido" title="' + esc(w.nota || '') + '">medido</span>' : '';
+  return '<tr class="ci-a">'
+    + '<td class="nom"><span class="dot" style="background:' + modeloColor(w.modeloKey) + '"></span><span class="an">' + esc(w.nombre) + '</span>' + badge
+    + '<div class="am">' + esc(w.modelo) + ' · ' + porEjec + fuente + err + '</div></td>'
+    + '<td></td>'
+    + '<td class="ci-num">' + w.ejecuciones + '</td>'
+    + '<td class="ci-num">' + ciMXN(w.costoUSD * tc) + '</td>'
+    + '</tr>';
+}
+
+function renderConsumo(){
+  const panel = document.getElementById('consumo');
+  const sinDatos = !consumoData;
+  const d = consumoData || {};
+  const t = d.totales || {};
+  const tc = d.tipoCambio || 17;
+  const wfs = Array.isArray(d.workflows) ? d.workflows : [];
+  let proyectos = Array.isArray(d.proyectos) ? d.proyectos.slice() : [];
+
+  // Buscador: por nombre de proyecto o de agente
+  const q = ciNorm(ciBusca.trim());
+  const coincideAgente = {};
+  if (q) {
+    proyectos = proyectos.filter(function(p){
+      const porAgente = wfs.some(function(w){ return w.proyecto === p.proyecto && ciNorm(w.nombre).includes(q); });
+      if (porAgente && !ciNorm(p.proyecto).includes(q)) coincideAgente[p.proyecto] = true;
+      return ciNorm(p.proyecto).includes(q) || porAgente;
+    });
+  }
+
+  // Orden
+  const val = function(p){
+    if (ciOrden.col === 'proyecto') return ciNorm(p.proyecto);
+    if (ciOrden.col === 'agentes') return p.workflows || 0;
+    if (ciOrden.col === 'ejec') return p.ejecuciones || 0;
+    return p.costoUSD || 0;
+  };
+  proyectos.sort(function(a, b){
+    const va = val(a), vb = val(b);
+    if (va < vb) return -1 * ciOrden.dir;
+    if (va > vb) return 1 * ciOrden.dir;
+    return ciNorm(a.proyecto) < ciNorm(b.proyecto) ? -1 : 1;
+  });
+
+  const periodos = [7, 15, 30].map(function(p){
+    return '<button class="ci-per' + (!ciRango && p === consumoDias ? ' active' : '') + '" onclick="setConsumoDias(' + p + ')">' + p + ' días</button>';
+  }).join('');
+  const de = ciRango ? ciRango.desde : hoyISO(consumoDias);
+  const ha = ciRango ? ciRango.hasta : hoyISO(0);
+  const minF = hoyISO(90), maxF = hoyISO(0);
+  const th = function(col, txt){
+    const on = ciOrden.col === col;
+    return '<th class="' + (on ? 'on' : '') + '" onclick="ordenarCI(\'' + col + '\')">' + txt + '<span class="ar">' + (on ? (ciOrden.dir === 1 ? '▲' : '▼') : '⇅') + '</span></th>';
+  };
+
+  let html = ''
+    + '<div class="ci-head">'
+    +   '<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><h2>🤖 Consumo de IA por proyecto</h2></div>'
+    + '</div>'
+    + '<div class="ci-ctrl">'
+    +   periodos
+    +   '<span class="ci-sep"></span>'
+    +   '<span class="ci-lbl">Del</span><input type="date" id="ci-desde" class="ci-in' + (ciRango ? ' rango-on' : '') + '" value="' + de + '" min="' + minF + '" max="' + maxF + '">'
+    +   '<span class="ci-lbl">al</span><input type="date" id="ci-hasta" class="ci-in' + (ciRango ? ' rango-on' : '') + '" value="' + ha + '" min="' + minF + '" max="' + maxF + '">'
+    +   '<button class="ci-per' + (ciRango ? ' active' : '') + '" onclick="aplicarRango()">Aplicar</button>'
+    + '</div>'
+    + '<div class="ci-ctrl"><input type="search" id="ci-busca" class="ci-in ci-busca" placeholder="🔍 Buscar proyecto o agente…" value="' + esc(ciBusca) + '" oninput="buscarCI(this.value)" autocomplete="off">'
+    +   '<span class="ci-lbl" style="margin-left:.35rem">' + (d.generadoEn ? 'Calculado ' + hace(d.generadoEn) : 'Sin calcular') + '</span><button class="btn btn-primary btn-sm" onclick="cargarConsumo()">🔄 Actualizar</button>'
+    + '</div>'
+    + (sinDatos ? '' : '<div class="ci-franja">')
+    +   (sinDatos ? '' : '<div class="ci-st"><span class="l">Costo estimado</span><span class="n">' + ciMXN(t.costoMXNEstimado) + '</span><span class="s">' + ciUSD(t.costoUSDEstimado) + '</span></div>'
+    +   '<div class="ci-st"><span class="l">Ejecuciones</span><span class="n">' + (t.ejecuciones || 0) + '</span></div>'
+    +   '<div class="ci-st"><span class="l">Errores</span><span class="n' + ((t.errores || 0) > 0 ? ' ci-err' : '') + '">' + (t.errores || 0) + '</span></div>'
+    +   '<div class="ci-st"><span class="l">Agentes con IA</span><span class="n">' + (t.workflowsConIA || 0) + '</span></div>'
+    + '</div>');
+
+  if (sinDatos) {
+    html += '<div class="alert">Este periodo todavía no se ha calculado. Da clic en <strong>🔄 Actualizar</strong>; tarda unos 10 segundos y no gasta IA, solo lee el historial de n8n.</div>';
+    panel.innerHTML = html;
+    return;
+  }
+
+  html += '<div class="ci-tabla-wrap"><table class="ci-tabla"><thead><tr>'
+    + th('proyecto', 'Proyecto') + th('agentes', 'Agentes') + th('ejec', 'Ejecuciones') + th('costo', 'Costo')
+    + '</tr></thead><tbody>';
+
+  if (!proyectos.length) {
+    html += '<tr><td colspan="4" style="padding:1rem .9rem;color:#8a90a0">' + (q ? 'Ningún proyecto coincide con la búsqueda.' : 'No se encontraron agentes con IA.') + '</td></tr>';
+  }
+  let sumA = 0, sumE = 0, sumUSD = 0;
+  proyectos.forEach(function(p){
+    const propios = wfs.filter(function(w){ return w.proyecto === p.proyecto; });
+    let activos = propios.filter(function(w){ return w.ejecuciones > 0; }).sort(function(a, b){ return b.costoUSD - a.costoUSD; });
+    const quietos = propios.filter(function(w){ return w.ejecuciones === 0; });
+    if (coincideAgente[p.proyecto]) activos = activos.filter(function(w){ return ciNorm(w.nombre).includes(q); });
+    const cero = !propios.some(function(w){ return w.ejecuciones > 0; });
+    const abierto = !cero && (ciAbiertos.has(p.proyecto) || !!coincideAgente[p.proyecto]);
+    sumA += p.workflows || 0; sumE += p.ejecuciones || 0; sumUSD += p.costoUSD || 0;
+    html += '<tr class="ci-p' + (cero ? ' ci-cero' : '') + '"' + (cero ? '' : ' onclick="toggleProy(\'' + esc(p.proyecto) + '\')"') + '>'
+      + '<td class="nom"><span class="ci-caret">' + (cero ? '' : (abierto ? '▾' : '▸')) + '</span>' + esc(p.proyecto) + '</td>'
+      + '<td class="ci-num">' + (p.workflows || '—') + '</td>'
+      + '<td class="ci-num">' + (p.ejecuciones || '—') + (p.errores ? ' <span class="ci-err" title="Ejecuciones con error">· ' + p.errores + '✗</span>' : '') + '</td>'
+      + '<td class="ci-num ci-costo">' + (cero ? '—' : '<b>' + ciMXN(p.costoMXN) + '</b><small>' + ciUSD(p.costoUSD) + '</small>') + '</td>'
+      + '</tr>';
+    if (abierto) {
+      html += activos.map(function(w){ return filaAgente(w, tc); }).join('');
+      if (quietos.length && !coincideAgente[p.proyecto]) {
+        html += '<tr class="ci-sin"><td colspan="4" title="' + esc(quietos.map(function(w){ return w.nombre; }).join(' · ')) + '">+ ' + quietos.length + (quietos.length === 1 ? ' agente sin actividad' : ' agentes sin actividad') + ' en el periodo</td></tr>';
+      }
+    }
+  });
+  if (proyectos.length) {
+    html += '<tr class="ci-tot"><td>Total' + (q ? ' (filtrado)' : '') + '</td><td class="ci-num">' + sumA + '</td><td class="ci-num">' + sumE + '</td>'
+      + '<td class="ci-num ci-costo"><b>' + ciMXN(sumUSD * tc) + '</b><small>' + ciUSD(sumUSD) + '</small></td></tr>';
+  }
+  html += '</tbody></table></div>';
+
+  const periodoTxt = d.rango ? ('del ' + d.rango.desde.split('-').reverse().join('/') + ' al ' + d.rango.hasta.split('-').reverse().join('/')) : ('de los últimos ' + (d.periodoDias || consumoDias) + ' días');
+  html += '<div class="ci-nota">💡 <strong>Costo estimado ' + periodoTxt + '</strong>, no es la factura: ejecuciones × costo por ejecución. Eco IA y el resumen de convocatoria usan un costo <span class="ci-medido">medido</span>; el resto, un promedio de tokens por agente. Tipo de cambio ' + ciMXN(tc) + ', el del CRM. El rango llega hasta 90 días atrás y n8n limpia su historial cada cierto tiempo, así que lo más antiguo puede no aparecer completo. Clic en un proyecto para ver sus agentes.</div>';
+
+  panel.innerHTML = html;
+}
+
+
+// Al abrir: lo último calculado en este navegador; se recalcula solo con 🔄 Actualizar
+consumoData = ciLeerCache();
+renderConsumo();
+</script>
+</body>
+</html>

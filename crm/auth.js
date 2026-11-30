@@ -31,7 +31,7 @@
   }
 
   // Páginas exclusivas de Fernando (Ferrock CRM y sus módulos propios)
-  var SOLO_FERNANDO = /\/crm\/(Ferrock-CRM\.html|excelentia\/(Ferrock_Index|correos-plataformas|dashboard-eco-ia_actividad|finanzas)\.html)$/;
+  var SOLO_FERNANDO = /\/crm\/(Ferrock-CRM\.html|excelentia\/(Ferrock_Index|correos-plataformas|consumo-ia|dashboard-eco-ia_actividad|finanzas)\.html)$/;
   if (token && leer(KU) !== 'fernando' && SOLO_FERNANDO.test(location.pathname)) {
     document.documentElement.style.visibility = 'hidden';
     var arriba = window; try { if (window.top.location.href) arriba = window.top; } catch (e) {}
