@@ -1047,6 +1047,9 @@ function abrirModal(id = null){
   document.getElementById('p-fcierre').value = p?.FechaCierreEst || '';
   document.getElementById('p-prox-accion').value = p?.ProximaAccion || '';
   document.getElementById('p-fecha-accion').value = p?.FechaAccion || '';
+  // En los proyectos de Fernando, solo Fernando pone la próxima acción (el servidor también lo impide)
+  { const bloq = !!(window.CRM_AUTH && CRM_AUTH.usuario && CRM_AUTH.usuario !== 'fernando' && p && p.Responsable === 'fernando');
+    ['p-prox-accion','p-fecha-accion'].forEach(id => { const el = document.getElementById(id); el.disabled = bloq; el.title = bloq ? '🔒 Solo Fernando pone la próxima acción de sus proyectos' : ''; }); }
   document.getElementById('p-tags').value = p?.Tags || '';
   document.getElementById('p-drive').value = p?.DriveFolder || '';
   document.getElementById('p-notas').value = p?.Notas || '';

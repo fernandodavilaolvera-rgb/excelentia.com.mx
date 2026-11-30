@@ -389,6 +389,9 @@ function abrir(id){
   document.getElementById('mc-prob').value = p.Probabilidad ?? '';
   document.getElementById('mc-accion').value = p.ProximaAccion || '';
   document.getElementById('mc-faccion').value = p.FechaAccion || '';
+  // En los proyectos de Fernando, solo Fernando pone la próxima acción (el servidor también lo impide)
+  { const bloq = !!(window.CRM_AUTH && CRM_AUTH.usuario && CRM_AUTH.usuario !== 'fernando' && p.Responsable === 'fernando');
+    ['mc-accion','mc-faccion'].forEach(id => { const el = document.getElementById(id); el.disabled = bloq; el.title = bloq ? '🔒 Solo Fernando pone la próxima acción de sus proyectos' : ''; }); }
   document.getElementById('mc-fcierre').value = p.FechaCierreEst || '';
   document.getElementById('mc-motivo').value = '';
   document.getElementById('lose-box').classList.remove('open');
