@@ -483,7 +483,7 @@ tr.rev-hi td{background:#fff4d6!important;transition:background .4s}
     </div>
   </section>
 
-  <footer>ExcelentIA · Copiloto de Facturación 4PL · versión 26 (27-nov-2026)</footer>
+  <footer>ExcelentIA · Copiloto de Facturación 4PL · versión 27 (30-nov-2026)</footer>
 </div>
 
 <script>
@@ -1000,7 +1000,7 @@ function renderToolbar() {
      <button class="btn green" id="btnCerrar" title="Descarga el Excel, mueve el corte y guarda lo facturado">${PRACTICA ? 'Cerrar el mes · práctica' : 'Cerrar el mes'} (${listaCierre().length})</button>
      <button class="btn ghost" id="btnXlsx" title="Solo descarga el Excel de lo que ves; no mueve el corte ni guarda nada">Descargar sin cerrar</button>
      ${CIERRE_PEND ? '<button class="btn" id="btnReintentar">Reintentar guardar</button>' : ''}
-     <button class="btn ghost" id="btnDetalle" title="Analiza con IA los viajes que requieren atención: quién lo hizo, su factura, el histórico y qué conviene hacer">Generar detalle (${base().filter(v => v.atencion).length})</button>
+     <button class="btn ghost" id="btnDetalle" title="Analiza con IA los viajes que requieren atención: quién lo hizo, su factura, el histórico y qué conviene hacer">Obtener detalle de los viajes que requieren atención (${base().filter(v => v.atencion).length})</button>
      <button class="btn ghost" id="btnReset">Cargar otros viajes</button>`;
   document.querySelectorAll('#toolbar [data-m]').forEach(c => c.onclick = () => { setMes(c.dataset.m); redraw(); });
   const f1 = $('#fd1'), f2 = $('#fd2');
@@ -1172,7 +1172,7 @@ function renderTabla() {
       <td class="num${o.flags.some(f => f.t === 'lo pagado supera el precio') ? ' marg-neg' : ''}">${o.debe != null ? mny(o.debe) : (o.pag == null ? '' : mny(o.pag))}${o.debe != null && o.pag != null && Math.abs(o.debe - o.pag) > 0.5 ? '<span class="src">flete ' + mny0(o.pag) + '</span>' : ''}${pagSrc(o)}</td>
       <td class="num ${o.margA == null ? '' : (o.margA < 0 ? 'marg-neg' : 'marg-ok')}">${o.margA == null ? '—' : mny(o.margA)}${o.margA == null ? '' : '<span class="src">' + o.margAPct.toFixed(1) + '%</span>'}</td>
       <td class="num ${o.margen <= 0 ? 'marg-neg' : 'marg-ok'}">${mny(o.margen)}<span class="src">${o.margenPct.toFixed(1)}%</span></td>
-      <td>${o.flags.map(f => `<span class="flag ${f.c}" title="${f.d}">${f.l || f.t}</span>`).join('')}<span class="acciones">${o.atencion || o.acepto ? (o.acepto ? '<button class="mini ok" data-acc="acepto" title="Lo aceptaste tal como está; toca para deshacer">aceptado ✓ · deshacer</button>' : '<button class="mini acepto" data-acc="acepto" title="Lo facturas tal como está aunque tenga avisos; pasa a verde">Acepto el viaje</button>') : ''}<button class="mini info${o.detalle ? ' tiene' : ''}" data-acc="info" title="${o.detalle ? 'Ver el detalle del viaje' : 'Generar el detalle de este viaje con IA'}">i</button>${o.costo && !o.padre ? (o.doble ? '<button class="mini" data-acc="doble" title="Regresar al flete sencillo">quitar ×2</button>' : '<button class="mini" data-acc="doble" title="Cobrar el flete doble (dos vueltas o dos unidades)">flete ×2</button>') : ''}${o.flags.some(f => f.t === 'maniobra faltante') ? '<button class="mini ok" data-acc="aceptarMan" title="La maniobra propuesta es correcta">aceptar maniobra</button>' : ''}${o.flags.some(f => f.t === 'estadía con tu tabla') ? '<button class="mini ok" data-acc="aceptarEst" title="La estadía propuesta es correcta">aceptar estadía</button>' : ''}${o.flags.some(f => f.t === 'tarifa de ruteo') ? '<button class="mini ok" data-acc="aceptarRuteo" title="La tarifa de ruteo es correcta">aceptar ruteo</button>' : ''}${o.citaSig ? '<button class="mini" data-acc="ahora">cobrar ahora</button>' : ''}<button class="mini" data-acc="posponer" title="Sale de este reporte y entra en el del mes siguiente">pasar al mes siguiente</button></span>${o.acepto && o.nota ? '<span class="nota-ac">motivo: ' + esc(o.nota) + '</span>' : ''}</td>
+      <td>${o.flags.map(f => `<span class="flag ${f.c}" title="${f.d}">${f.l || f.t}</span>`).join('')}<span class="acciones">${o.atencion || o.acepto ? (o.acepto ? '<button class="mini ok" data-acc="acepto" title="Lo aceptaste tal como está; toca para deshacer">aceptado ✓ · deshacer</button>' : '<button class="mini acepto" data-acc="acepto" title="Lo facturas tal como está aunque tenga avisos; pasa a verde">Acepto el viaje</button>') : ''}${o.atencion || o.detalle ? `<button class="mini info${o.detalle ? ' tiene' : ''}" data-acc="info" title="${o.detalle ? 'Ver el detalle del viaje' : 'Obtener el detalle de este viaje con IA'}">i</button>` : ''}${o.costo && !o.padre ? (o.doble ? '<button class="mini" data-acc="doble" title="Regresar al flete sencillo">quitar ×2</button>' : '<button class="mini" data-acc="doble" title="Cobrar el flete doble (dos vueltas o dos unidades)">flete ×2</button>') : ''}${o.flags.some(f => f.t === 'maniobra faltante') ? '<button class="mini ok" data-acc="aceptarMan" title="La maniobra propuesta es correcta">aceptar maniobra</button>' : ''}${o.flags.some(f => f.t === 'estadía con tu tabla') ? '<button class="mini ok" data-acc="aceptarEst" title="La estadía propuesta es correcta">aceptar estadía</button>' : ''}${o.flags.some(f => f.t === 'tarifa de ruteo') ? '<button class="mini ok" data-acc="aceptarRuteo" title="La tarifa de ruteo es correcta">aceptar ruteo</button>' : ''}${o.citaSig ? '<button class="mini" data-acc="ahora">cobrar ahora</button>' : ''}<button class="mini" data-acc="posponer" title="Sale de este reporte y entra en el del mes siguiente">pasar al mes siguiente</button></span>${o.acepto && o.nota ? '<span class="nota-ac">motivo: ' + esc(o.nota) + '</span>' : ''}</td>
     </tr>`).join('') : '<tr><td colspan="15" class="empty">' + (QBUS ? 'Ningún viaje coincide con «' + QBUS + '».' : 'No hay viajes con este filtro.') + '</td></tr>'}</tbody>
   <tfoot>${totales('')}</tfoot>`;
   document.querySelectorAll('#tbl th[data-k]').forEach(th => th.onclick = () => {
@@ -1953,12 +1953,12 @@ async function generarDetalle(lista, unico) {
   if (!lista.length) { alert('No hay viajes que requieran atención en lo que estás viendo.'); return; }
   if (!unico && !confirm('Se va a analizar con IA ' + lista.length + ' viaje(s) que requieren atención: quién lo hizo, su factura, el histórico y qué conviene hacer. Tarda unos ' + Math.max(1, Math.ceil(lista.length / 25)) + ' minuto(s). ¿Sigo?')) return;
   DET_CORRIENDO = true;
-  const bt = $('#btnDetalle'); if (bt) { bt.disabled = true; bt.textContent = 'Generando detalle…'; }
+  const bt = $('#btnDetalle'); if (bt) { bt.disabled = true; bt.textContent = 'Obteniendo detalle…'; }
   if (unico) pintarDetalle([unico], 'Generando el detalle del viaje ' + unico.id + '…');
   let ok = 0, fallos = 0;
   for (let i = 0; i < lista.length; i += 25) {
     const parte = lista.slice(i, i + 25);
-    if (bt) bt.textContent = 'Generando detalle… ' + Math.min(i + 25, lista.length) + ' de ' + lista.length;
+    if (bt) bt.textContent = 'Obteniendo detalle… ' + Math.min(i + 25, lista.length) + ' de ' + lista.length;
     const d = await postFlujo({ modo: 'detalle', viajes: parte.map(compactoIA) }, 240000);
     if (d && d.ok && Array.isArray(d.detalles)) {
       d.detalles.forEach(x => { const o = VIAJES.find(v => v.id === x.id); if (o) { o.detalle = { texto: x.texto, generado: d.generado }; ok++; } });
@@ -1967,7 +1967,7 @@ async function generarDetalle(lista, unico) {
   DET_CORRIENDO = false; guardarAvance(); redraw();
   if (unico) { pintarDetalle([unico]); if (!unico.detalle) alert('No se pudo generar el detalle. Revisa tu conexión e intenta de nuevo.'); return; }
   pintarDetalle(lista.filter(o => o.detalle));
-  if (fallos) alert('Se generó el detalle de ' + ok + ' viaje(s); ' + fallos + ' no se pudieron. Vuelve a tocar "Generar detalle" para intentarlo de nuevo.');
+  if (fallos) alert('Se generó el detalle de ' + ok + ' viaje(s); ' + fallos + ' no se pudieron. Vuelve a tocar "Obtener detalle" para intentarlo de nuevo.');
 }
 function verDetalle(o) {
   if (o.detalle) pintarDetalle([o]); else generarDetalle([o], o);
