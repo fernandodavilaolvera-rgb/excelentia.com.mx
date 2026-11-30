@@ -891,6 +891,15 @@ function render(){
   renderUtilidad();
 }
 
+// Próxima acción: si el responsable elegido es Fernando, solo Fernando la pone (el servidor también lo impide).
+// Si otro socio se pone a sí mismo como responsable, los campos se desbloquean al momento.
+function bloquearAccionFernando(){
+  const resp = document.getElementById('p-responsable').value;
+  const bloq = !!(window.CRM_AUTH && CRM_AUTH.usuario && CRM_AUTH.usuario !== 'fernando' && resp === 'fernando');
+  ['p-prox-accion','p-fecha-accion'].forEach(id => { const el = document.getElementById(id); el.disabled = bloq; el.title = bloq ? '🔒 Solo Fernando pone la próxima acción de sus proyectos; cambia el responsable si te toca a ti' : ''; });
+}
+document.getElementById('p-responsable').addEventListener('change', bloquearAccionFernando);
+
 // ═══════════════════════════════════════
 // UTILIDAD DEL MES (arranca en diciembre de 2026)
 // Fee del mes − IA del mes (Consumo IA) − gastos de operación de Finanzas
@@ -1048,8 +1057,7 @@ function abrirModal(id = null){
   document.getElementById('p-prox-accion').value = p?.ProximaAccion || '';
   document.getElementById('p-fecha-accion').value = p?.FechaAccion || '';
   // En los proyectos de Fernando, solo Fernando pone la próxima acción (el servidor también lo impide)
-  { const bloq = !!(window.CRM_AUTH && CRM_AUTH.usuario && CRM_AUTH.usuario !== 'fernando' && p && p.Responsable === 'fernando');
-    ['p-prox-accion','p-fecha-accion'].forEach(id => { const el = document.getElementById(id); el.disabled = bloq; el.title = bloq ? '🔒 Solo Fernando pone la próxima acción de sus proyectos' : ''; }); }
+  bloquearAccionFernando();
   document.getElementById('p-tags').value = p?.Tags || '';
   document.getElementById('p-drive').value = p?.DriveFolder || '';
   document.getElementById('p-notas').value = p?.Notas || '';
