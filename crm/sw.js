@@ -5,10 +5,10 @@
    - Los datos (n8n, Google, GitHub API) NO pasan por aquí: siempre van a la red.
    - Tipografía, íconos y logo se guardan la primera vez que se usan. */
 const PREFIJO = 'ferrock-crm-';
-const CACHE = PREFIJO + 'v3';
+const CACHE = PREFIJO + 'v4';
 const BASE = new URL('./', self.location).pathname;            // /crm/
 const PRECARGA = ['Ferrock-CRM.html', 'crm_excelentIA_index.html', 'auth.js', 'login.html',
-  'excelentia/Ferrock_Index.html', 'excelentia/agenda.html', 'excelentia/correos-plataformas.html', 'excelentia/consumo-ia.html',
+  'excelentia/Ferrock_Index.html', 'excelentia/agenda.html', 'excelentia/correos-plataformas.html', 'excelentia/consumo-ia.html', 'excelentia/prospeccion.html',
   'excelentia/crm-contactos.html', 'excelentia/crm-desarrollo.html', 'excelentia/crm-empresas.html',
   'excelentia/crm-equipo.html', 'excelentia/crm-facturacion.html', 'excelentia/crm-funnel.html',
   'excelentia/crm-proyectos.html', 'excelentia/crm-tareas.html', 'excelentia/dashboard-eco-ia_actividad.html',

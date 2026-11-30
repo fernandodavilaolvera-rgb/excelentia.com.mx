@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="../auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prospección · ExcelentIA Dashboard</title>
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/fernandodavilaolvera-rgb/excelentia.com.mx/main/assets/ExcelentiA_favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',sans-serif;background:#f5f6f8;color:#1a2035;min-height:100vh;font-size:15px}
+.page{padding:1rem 1.2rem}
+
+/* KPIs en un renglón */
+.kpis{display:flex;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #dde1e9;border-radius:8px;padding:.5rem .4rem;margin-bottom:.85rem;row-gap:.35rem}
+.kpi{display:flex;align-items:baseline;gap:.45rem;padding:0 1rem;border-right:1px solid #dde1e9;white-space:nowrap}
+.kpi:last-child{border-right:none}
+.kpi b{order:2;font-size:1rem;font-weight:800;color:#1a3a6b;font-variant-numeric:tabular-nums}
+.kpi span{order:1;font-size:.72rem;color:#8a90a0;font-weight:700;letter-spacing:.3px}
+
+/* Filtros */
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;align-items:center}
+.filters input,.filters select{padding:.42rem .7rem;border:1px solid #dde1e9;border-radius:8px;font-family:'Manrope',sans-serif;font-size:.82rem;background:#fff;color:#1a2035}
+.filters input[type=search]{flex:1;min-width:200px}
+.filters .cuenta{font-size:.76rem;color:#8a90a0;font-weight:700;margin-left:auto}
+
+/* Tabla */
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid #dde1e9;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{background:#dce8f7;padding:.4rem .6rem;text-align:left;font-weight:700;border-bottom:2px solid #c8d9f0;white-space:nowrap;cursor:pointer;user-select:none}
+th .arr{font-size:.66rem;color:#8a90a0;margin-left:.2rem}
+td{padding:.4rem .6rem;border-bottom:1px solid #eef2f8;vertical-align:middle}
+tr.fila{cursor:pointer}
+tr.fila:hover td{background:#e8f0fb}
+tr.descartada td{color:#a7acb8}
+.emp-nombre{font-weight:700;color:#1a2035;white-space:nowrap}
+.emp-sub{font-size:.7rem;color:#8a90a0;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowrap{white-space:nowrap}
+a.dato{color:#1a3a6b;text-decoration:none;font-weight:600;white-space:nowrap}
+a.dato:hover{text-decoration:underline}
+td a.dato{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.sin{color:#c0c4ce}
+
+/* Prioridad y estado */
+.prio{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-size:.74rem;font-weight:800;color:#fff}
+.prio-A{background:#1a3a6b}.prio-B{background:#4a9fd4}.prio-C{background:#a7b8cf}.prio-D{background:#c8ccd6}
+.pts{font-size:.68rem;color:#8a90a0;margin-left:.3rem;font-variant-numeric:tabular-nums}
+.est{display:inline-block;padding:.12rem .5rem;border-radius:5px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.est-calificada{background:#eef2f8;color:#4a5068}
+.est-contactada{background:#dce8f7;color:#1a3a6b}
+.est-interesada{background:#d1fae5;color:#065f46}
+.est-descartada{background:#f3f4f6;color:#8a90a0}
+.quien{font-size:.7rem;color:#8a90a0;white-space:nowrap}
+
+.mas{text-align:center;padding:.7rem}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.42rem .85rem;border-radius:7px;font-size:.8rem;font-weight:700;cursor:pointer;border:none;font-family:'Manrope',sans-serif}
+.btn-primary{background:#1a3a6b;color:#fff}.btn-primary:hover{background:#0d1b3e}
+.btn-secondary{background:#f0f4ff;color:#1a3a6b;border:1px solid #c8d9f0}.btn-secondary:hover{background:#dce8f7}
+.btn-ok{background:#059669;color:#fff}.btn-ok:hover{background:#047857}
+.btn-gris{background:#f3f4f6;color:#4a5068;border:1px solid #dde1e9}.btn-gris:hover{background:#e5e7eb}
+.btn.on{outline:2px solid #4a9fd4;outline-offset:1px}
+
+.alert-box{background:#f0f6ff;border:1px solid #c8d9f0;border-left:4px solid #4a9fd4;border-radius:8px;padding:.7rem .9rem;font-size:.82rem;margin-bottom:.75rem}
+.alert-err{background:#fef2f2;border-color:#fecaca;border-left-color:#dc2626}
+.loading{text-align:center;padding:1.5rem;color:#4a5068;font-size:.85rem}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #dde1e9;border-top-color:#4a9fd4;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Ficha */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:10px;width:100%;max-width:720px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-head{background:linear-gradient(135deg,#0d1b3e,#1a3a6b);color:#fff;padding:.9rem 1.1rem;display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;border-radius:10px 10px 0 0;border-bottom:3px solid #4a9fd4}
+.modal-head h3{font-size:1rem;font-weight:800}
+.modal-head .sub{font-size:.74rem;opacity:.8;margin-top:.15rem}
+.modal-close{background:none;border:none;color:#fff;font-size:1.1rem;cursor:pointer}
+.modal-body{padding:1rem 1.1rem}
+.ficha-grid{display:grid;grid-template-columns:120px 1fr;gap:.3rem .8rem;font-size:.8rem;margin-bottom:.8rem}
+.ficha-grid dt{color:#8a90a0;font-weight:700}
+.ficha-grid dd{color:#1a2035}
+.bloque{margin-bottom:.8rem}
+.bloque h4{font-size:.74rem;font-weight:800;color:#1a3a6b;letter-spacing:.3px;margin-bottom:.3rem;text-transform:uppercase}
+.bloque p{font-size:.8rem;line-height:1.5;color:#4a5068}
+.bloque ul{padding-left:1.1rem;font-size:.78rem;color:#4a5068;line-height:1.5}
+.pos li::marker{color:#059669}.neg li::marker{color:#dc2626}
+textarea{width:100%;min-height:70px;border:1px solid #dde1e9;border-radius:7px;padding:.5rem .6rem;font-family:'Manrope',sans-serif;font-size:.82rem;resize:vertical}
+textarea:focus{outline:none;border-color:#4a9fd4}
+.modal-foot{display:flex;flex-wrap:wrap;gap:.45rem;padding:.8rem 1.1rem;border-top:1px solid #eef2f8;justify-content:flex-end}
+.modal-foot .izq{margin-right:auto;font-size:.72rem;color:#8a90a0;align-self:center}
+
+#toast{position:fixed;bottom:1rem;right:1rem;background:#059669;color:#fff;padding:.6rem 1rem;border-radius:8px;font-size:.82rem;font-weight:700;opacity:0;transition:opacity .3s;z-index:300;pointer-events:none}
+
+@media(max-width:600px){
+  .page{padding:.7rem}
+  .kpi{border-right:none;padding:.1rem .6rem;width:48%}
+  .filters input[type=search]{min-width:100%}
+  .filters .cuenta{margin-left:0;width:100%}
+  .ficha-grid{grid-template-columns:1fr}
+  .modal-backdrop{padding:0;align-items:flex-end}
+  .modal{border-radius:12px 12px 0 0}
+  .modal-foot .btn{flex:1;justify-content:center}
+}
+
+@media print{
+  @page{size:Letter landscape;margin:12mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff}
+  .no-print,.filters,.mas,#toast,.modal-backdrop{display:none!important}
+  .page,.table-wrap{break-inside:auto;overflow:visible;border:none}
+  thead{display:table-header-group}
+  tr{break-inside:avoid}
+  h3,h4{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a[href]:after{content:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="filters no-print">
+    <input type="search" id="f-q" placeholder="🔍 Buscar empresa, colonia, alcaldía, teléfono…" oninput="pag=1;render()">
+    <select id="f-prio" onchange="pag=1;render()">
+      <option value="AB">Prioridad A y B</option>
+      <option value="">Todas las prioridades</option>
+      <option value="A">Solo A</option><option value="B">Solo B</option>
+      <option value="C">Solo C</option><option value="D">Solo D</option>
+    </select>
+    <select id="f-est" onchange="pag=1;render()">
+      <option value="activas">Sin descartadas</option>
+      <option value="calificada">Por contactar</option>
+      <option value="contactada">Contactadas</option>
+      <option value="interesada">Interesadas</option>
+      <option value="descartada">Descartadas</option>
+      <option value="">Todas</option>
+    </select>
+    <select id="f-con" onchange="pag=1;render()">
+      <option value="">Con o sin datos de contacto</option>
+      <option value="tel">Con teléfono</option>
+      <option value="correo">Con correo</option>
+    </select>
+    <span class="cuenta" id="cuenta"></span>
+  </div>
+
+  <div id="estado"><div class="loading"><span class="spinner"></span>Cargando prospectos…</div></div>
+  <div class="table-wrap" id="tabla" style="display:none"></div>
+  <div class="mas no-print" id="mas"></div>
+</div>
+
+<!-- Ficha de la empresa -->
+<div class="modal-backdrop" id="m-ficha" onclick="if(event.target===this)cerrar()">
+  <div class="modal">
+    <div class="modal-head">
+      <div><h3 id="fi-nombre"></h3><div class="sub" id="fi-sub"></div></div>
+      <button class="modal-close" onclick="cerrar()">✕</button>
+    </div>
+    <div class="modal-body" id="fi-body"></div>
+    <div class="modal-foot">
+      <span class="izq" id="fi-quien"></span>
+      <button class="btn btn-gris" id="b-calificada" onclick="marcar('calificada')">Por contactar</button>
+      <button class="btn btn-secondary" id="b-contactada" onclick="marcar('contactada')">📞 Contactada</button>
+      <button class="btn btn-ok" id="b-interesada" onclick="marcar('interesada')">⭐ Interesada</button>
+      <button class="btn btn-gris" id="b-descartada" onclick="marcar('descartada')">✕ Descartar</button>
+      <button class="btn btn-primary" onclick="guardarNota()">Guardar nota</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'https://n8n.excelentia.com.mx/webhook/crm-prospeccion';
+const POR_PAGINA = 100;
+const NOMBRES = { fernando:'Fernando', adolfo:'Adolfo' };
+const EST_TXT = { calificada:'Por contactar', contactada:'Contactada', interesada:'Interesada', descartada:'Descartada' };
+let DATA = [], pag = 1, abierto = null;
+let orden = { col:'prio', dir:1 };
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const fcorta = f => f ? new Date(f).toLocaleDateString('es-MX',{ timeZone:'America/Mexico_City', day:'numeric', month:'short' }) : '';
+function toast(m, ok=true){ const t=document.getElementById('toast'); t.style.background=ok?'#059669':'#dc2626'; t.textContent=m; t.style.opacity='1'; setTimeout(()=>t.style.opacity='0',2500); }
+
+async function api(body){
+  try{
+    const c = new AbortController(); const t = setTimeout(()=>c.abort(), 30000);
+    const r = await fetch(API,{ method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:c.signal });
+    clearTimeout(t); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json();
+  }catch(e){ console.error(e); return null; }
+}
+
+async function cargar(){
+  const j = await api({ accion:'list' });
+  if(!j || !j.ok){
+    document.getElementById('estado').innerHTML = '<div class="alert-box alert-err">⚠️ No se pudieron cargar los prospectos. <button class="btn btn-secondary" onclick="cargar()">Reintentar</button></div>';
+    return;
+  }
+  DATA = (j.empresas || []).map(e => Object.assign(e, { _txt: norm([e.nombre,e.razon_social,e.actividad,e.colonia,e.ubicacion,e.telefono,e.correo,e.sitio,e.nota].join(' ')) }));
+  document.getElementById('estado').innerHTML = '';
+  document.getElementById('tabla').style.display = '';
+  render();
+}
+
+function filtradas(){
+  const q = norm(document.getElementById('f-q').value.trim());
+  const pr = document.getElementById('f-prio').value;
+  const es = document.getElementById('f-est').value;
+  const co = document.getElementById('f-con').value;
+  return DATA.filter(e =>
+    (!pr || pr.includes(e.prioridad)) &&
+    (es === '' || (es === 'activas' ? e.estado !== 'descartada' : e.estado === es)) &&
+    (!co || (co === 'tel' ? !!e.telefono : !!e.correo)) &&
+    (!q || e._txt.includes(q)));
+}
+
+function valorOrden(e, col){
+  switch(col){
+    case 'prio': return (e.orden || 9) * 1000 - (e.puntaje || 0);
+    case 'empresa': return norm(e.nombre);
+    case 'tam': return norm(e.estrato);
+    case 'ubic': return norm(e.ubicacion);
+    case 'estado': return ['calificada','contactada','interesada','descartada'].indexOf(e.estado);
+    default: return 0;
+  }
+}
+function ordenar(col){ orden = { col, dir: orden.col === col ? -orden.dir : 1 }; render(); }
+
+function renderKpis(){
+  const n = est => DATA.filter(e => e.estado === est).length;
+  const p = pr => DATA.filter(e => e.prioridad === pr).length;
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi"><b>${DATA.length}</b><span>Empresas</span></div>
+    <div class="kpi"><b>${p('A')}</b><span>Prioridad A</span></div>
+    <div class="kpi"><b>${p('B')}</b><span>Prioridad B</span></div>
+    <div class="kpi"><b>${n('calificada')}</b><span>Por contactar</span></div>
+    <div class="kpi"><b>${n('contactada')}</b><span>Contactadas</span></div>
+    <div class="kpi"><b>${n('interesada')}</b><span>Interesadas</span></div>
+    <div class="kpi"><b>${n('descartada')}</b><span>Descartadas</span></div>`;
+}
+
+function render(){
+  renderKpis();
+  const lista = filtradas().sort((a,b) => {
+    const va = valorOrden(a, orden.col), vb = valorOrden(b, orden.col);
+    return (va > vb ? 1 : va < vb ? -1 : 0) * orden.dir;
+  });
+  const visibles = lista.slice(0, pag * POR_PAGINA);
+  document.getElementById('cuenta').textContent = lista.length === DATA.length ? `${lista.length} empresas` : `${lista.length} de ${DATA.length} empresas`;
+  const th = (col, txt) => `<th onclick="ordenar('${col}')">${txt}<span class="arr">${orden.col===col ? (orden.dir>0?'▲':'▼') : '⇅'}</span></th>`;
+  const tel = t => t ? `<a class="dato" href="tel:${esc(t)}" onclick="event.stopPropagation()">${esc(t)}</a>` : '<span class="sin">—</span>';
+  const mail = m => m ? `<a class="dato" href="mailto:${esc(m)}" onclick="event.stopPropagation()">${esc(m)}</a>` : '<span class="sin">—</span>';
+  const web = s => s ? `<a class="dato" href="${/^https?:/i.test(s)?esc(s):'https://'+esc(s)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(s.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</a>` : '<span class="sin">—</span>';
+  document.getElementById('tabla').innerHTML = `<table>
+    <thead><tr>${th('prio','Prioridad')}${th('empresa','Empresa')}${th('tam','Tamaño')}${th('ubic','Ubicación')}<th>Teléfono</th><th>Correo</th><th>Sitio</th>${th('estado','Estado')}</tr></thead>
+    <tbody>${visibles.length ? visibles.map(e => `
+      <tr class="fila ${e.estado==='descartada'?'descartada':''}" onclick="abrir(${e.id})">
+        <td class="nowrap"><span class="prio prio-${esc(e.prioridad)}">${esc(e.prioridad)}</span><span class="pts">${e.puntaje ?? ''}</span></td>
+        <td><div class="emp-nombre">${esc(e.nombre)}</div><div class="emp-sub" title="${esc(e.razon_social)}">${esc(e.razon_social || e.actividad || '')}</div></td>
+        <td class="nowrap">${esc(e.estrato || '—')}</td>
+        <td><div class="nowrap">${esc((e.ubicacion||'').split(',')[0] || '—')}</div><div class="emp-sub">${esc(e.colonia || '')}</div></td>
+        <td>${tel(e.telefono)}</td>
+        <td>${mail(e.correo)}</td>
+        <td>${web(e.sitio)}</td>
+        <td><span class="est est-${e.estado}">${EST_TXT[e.estado] || e.estado}</span>${e.contacto_por ? `<div class="quien">${esc(NOMBRES[e.contacto_por] || e.contacto_por)} · ${fcorta(e.contacto_fecha)}</div>` : ''}</td>
+      </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;color:#8a90a0;padding:1.2rem">No hay empresas con estos filtros.</td></tr>'}
+    </tbody></table>`;
+  document.getElementById('mas').innerHTML = lista.length > visibles.length
+    ? `<button class="btn btn-secondary" onclick="pag++;render()">Ver ${Math.min(POR_PAGINA, lista.length - visibles.length)} más (${lista.length - visibles.length} restantes)</button>` : '';
+}
+
+function abrir(id){
+  const e = DATA.find(x => x.id === id); if(!e) return;
+  abierto = e;
+  document.getElementById('fi-nombre').textContent = e.nombre;
+  document.getElementById('fi-sub').textContent = `Prioridad ${e.prioridad} · ${e.puntaje ?? '—'} puntos · ${e.receta || ''}`;
+  const lista = (arr, cls) => Array.isArray(arr) && arr.length ? `<ul class="${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="sin">—</p>';
+  const dir = [e.direccion, e.colonia, e.cp ? 'CP ' + e.cp : '', e.ubicacion].filter(Boolean).join(', ');
+  document.getElementById('fi-body').innerHTML = `
+    <dl class="ficha-grid">
+      <dt>Razón social</dt><dd>${esc(e.razon_social || '—')}</dd>
+      <dt>Actividad</dt><dd>${esc(e.actividad || '—')}</dd>
+      <dt>Tamaño</dt><dd>${esc(e.estrato || '—')}</dd>
+      <dt>Dirección</dt><dd>${esc(dir || '—')}</dd>
+      <dt>Teléfono</dt><dd>${e.telefono ? `<a class="dato" href="tel:${esc(e.telefono)}">${esc(e.telefono)}</a>` : '—'}</dd>
+      <dt>Correo</dt><dd>${e.correo ? `<a class="dato" href="mailto:${esc(e.correo)}">${esc(e.correo)}</a>` : '—'}</dd>
+      <dt>Sitio</dt><dd>${e.sitio ? `<a class="dato" href="${/^https?:/i.test(e.sitio)?esc(e.sitio):'https://'+esc(e.sitio)}" target="_blank" rel="noopener">${esc(e.sitio)}</a>` : '—'}</dd>
+    </dl>
+    <div class="bloque"><h4>Por qué es oportunidad</h4><p>${esc(e.explicacion || '—')}</p></div>
+    <div class="bloque"><h4>A favor</h4>${lista(e.senales_positivas, 'pos')}</div>
+    <div class="bloque"><h4>En contra</h4>${lista(e.senales_descarte, 'neg')}</div>
+    <div class="bloque"><h4>Nota</h4><textarea id="fi-nota" placeholder="Con quién hablaste, qué te dijeron, cuándo volver a llamar…">${esc(e.nota || '')}</textarea></div>`;
+  pintarBotones();
+  document.getElementById('m-ficha').classList.add('open');
+}
+function pintarBotones(){
+  const e = abierto; if(!e) return;
+  ['calificada','contactada','interesada','descartada'].forEach(s => document.getElementById('b-'+s).classList.toggle('on', e.estado === s));
+  document.getElementById('fi-quien').textContent = e.contacto_por ? `Contactada por ${NOMBRES[e.contacto_por] || e.contacto_por} el ${fcorta(e.contacto_fecha)}` : '';
+}
+function cerrar(){ document.getElementById('m-ficha').classList.remove('open'); abierto = null; }
+
+async function marcar(estado){
+  const e = abierto; if(!e) return;
+  const nota = document.getElementById('fi-nota').value;
+  const j = await api({ accion:'marcar', id:e.id, estado, nota });
+  if(!j || !j.ok){ toast(j?.error || 'No se pudo guardar', false); return; }
+  e.estado = estado; e.nota = nota;
+  if(estado === 'calificada'){ e.contacto_por = null; e.contacto_fecha = null; }
+  else if((estado === 'contactada' || estado === 'interesada') && !e.contacto_por){ e.contacto_por = (window.CRM_AUTH && CRM_AUTH.usuario) || ''; e.contacto_fecha = new Date().toISOString(); }
+  e._txt = norm([e.nombre,e.razon_social,e.actividad,e.colonia,e.ubicacion,e.telefono,e.correo,e.sitio,e.nota].join(' '));
+  pintarBotones(); render(); toast(`${e.nombre} → ${EST_TXT[estado]}`);
+}
+async function guardarNota(){
+  const e = abierto; if(!e) return;
+  const nota = document.getElementById('fi-nota').value;
+  const j = await api({ accion:'nota', id:e.id, nota });
+  if(!j || !j.ok){ toast('No se pudo guardar la nota', false); return; }
+  e.nota = nota; toast('Nota guardada');
+}
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrar(); });
+
+cargar();
+</script>
+</body>
+</html>
