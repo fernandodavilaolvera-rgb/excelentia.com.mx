@@ -62,6 +62,21 @@ th.th-num{text-align:right}
 .renov-proxima{color:#b45309;font-weight:700}
 .renov-vencida{color:#dc2626;font-weight:700}
 .util-neg{color:#dc2626}
+/* ── UTILIDAD DEL MES ── */
+.um{margin-bottom:.9rem}
+.um-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.6rem .9rem;background:#dce8f7;border-bottom:1px solid #c8d9f0}
+.um-head h3{font-size:.88rem;font-weight:800;color:#1a2035}
+.um-head select{padding:.3rem .55rem;border:1px solid #c8d9f0;border-radius:7px;font-family:'Manrope',sans-serif;font-size:.8rem;background:#fff;color:#1a2035}
+.um table{min-width:560px}
+.um th{cursor:default;padding:.45rem .8rem}
+.um td{padding:.42rem .8rem}
+.um tfoot td{font-weight:800;border-top:2px solid #c8d9f0;background:#f8fafd}
+.um .interno td{color:#4a5068;font-style:italic}
+.um-nota{font-size:.72rem;color:#4a5068;padding:.55rem .9rem;background:#f0f6ff;border-top:1px solid #c8d9f0;line-height:1.5}
+.um-nota b{color:#1a2035}
+.um-estado{display:inline-block;font-size:.66rem;font-weight:700;padding:.05rem .4rem;border-radius:4px;margin-left:.35rem;vertical-align:1px}
+.um-estado.curso{background:#fef3c7;color:#92400e}
+.um-estado.cerrado{background:#d1fae5;color:#065f46}
 .fee-futuro{color:#8a90a0;font-style:italic}
 .fee-futuro small{display:block;font-size:.66rem;font-style:normal;color:#8a90a0}
 .form-sec{grid-column:1/-1;font-size:.72rem;font-weight:800;color:#1a3a6b;text-transform:uppercase;letter-spacing:.04em;border-top:1px solid #dde1e9;padding-top:.7rem;margin-top:.2rem}
@@ -206,6 +221,15 @@ textarea{resize:vertical;min-height:70px}
       <option value="perdido">Perdido</option>
       <option value="pausado">Pausado</option>
     </select>
+  </div>
+
+  <div class="card um" id="um">
+    <div class="um-head">
+      <h3>💰 Utilidad del mes</h3>
+      <select id="um-mes" onchange="renderUtilidad()" title="Mes"></select>
+    </div>
+    <div class="table-wrap" id="um-tabla"></div>
+    <div class="um-nota" id="um-nota"></div>
   </div>
 
   <div class="card">
@@ -651,7 +675,11 @@ function normalizeItem(p){
     UtilidadFee: (p.UtilidadFee === null || p.UtilidadFee === undefined) ? null : toNum(p.UtilidadFee),
     TarifaFernando: toNum(p.TarifaFernando),
     TarifaAdolfo: toNum(p.TarifaAdolfo),
-    TipoCambio: toNum(p.TipoCambio) || 17
+    TipoCambio: toNum(p.TipoCambio) || 17,
+    IAMeses: (p.IAMeses && typeof p.IAMeses === 'object') ? p.IAMeses : {},
+    GastosOp: (p.GastosOperacion && typeof p.GastosOperacion === 'object') ? p.GastosOperacion : {},
+    GastosOpDet: (p.GastosOperacionDetalle && typeof p.GastosOperacionDetalle === 'object') ? p.GastosOperacionDetalle : {},
+    IAInterno: (p.IAInterno && typeof p.IAInterno === 'object') ? p.IAInterno : {}
   };
 }
 
@@ -861,6 +889,69 @@ function render(){
   actualizarFlechas();
   renderResumen();
   renderTabla(lista);
+  renderUtilidad();
+}
+
+// ═══════════════════════════════════════
+// UTILIDAD DEL MES (arranca en diciembre de 2026)
+// Fee del mes − IA del mes (Consumo IA) − gastos de operación de Finanzas
+// repartidos según el fee entre los proyectos que cobran ese mes.
+// ═══════════════════════════════════════
+const UM_DESDE = '2026-12';
+const MESES_TXT = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function mesActualMX(){ return new Date().toLocaleDateString('en-CA', { timeZone:'America/Mexico_City' }).slice(0,7); }
+function mesLargo(m){ const [y,mm] = m.split('-').map(Number); return MESES_TXT[mm-1] + ' ' + y; }
+function llenarMesesUtilidad(){
+  const sel = document.getElementById('um-mes'); if(!sel) return;
+  const actual = mesActualMX();
+  const fin = actual > UM_DESDE ? actual : UM_DESDE;
+  const meses = [];
+  let [y,m] = UM_DESDE.split('-').map(Number);
+  while(true){ const t = y + '-' + String(m).padStart(2,'0'); meses.unshift(t); if(t >= fin) break; m++; if(m > 12){ m = 1; y++; } }
+  const previo = sel.value;
+  sel.innerHTML = meses.map(t => `<option value="${t}">${mesLargo(t)}</option>`).join('');
+  sel.value = meses.includes(previo) ? previo : meses[0];
+}
+function feeDelMes(p, mes){
+  if(p.Status === 'perdido' || !p.InicioOperacion || !(p.Mensual > 0)) return 0;
+  return p.InicioOperacion.slice(0,7) <= mes ? p.Mensual : 0;
+}
+function renderUtilidad(){
+  const sel = document.getElementById('um-mes'); if(!sel) return;
+  if(!sel.options.length) llenarMesesUtilidad();
+  const mes = sel.value || UM_DESDE;
+  const actual = mesActualMX();
+  const ref = ITEMS[0] || {};
+  const gastos = toNum((ref.GastosOp || {})[mes]);
+  const detalle = (ref.GastosOpDet || {})[mes] || [];
+  const iaInterno = toNum((ref.IAInterno || {})[mes]);
+  const filas = ITEMS.map(p => {
+    const ia = p.IAMeses && p.IAMeses[mes] ? toNum(p.IAMeses[mes].mxn) : 0;
+    return { p, fee: feeDelMes(p, mes), ia };
+  }).filter(f => f.fee > 0 || f.ia > 0);
+  const feeTotal = filas.reduce((s,f) => s + f.fee, 0);
+  filas.forEach(f => { f.gastos = feeTotal > 0 ? gastos * f.fee / feeTotal : 0; f.util = f.fee - f.ia - f.gastos; });
+  filas.sort((a,b) => b.fee - a.fee || b.ia - a.ia);
+  const sinAsignar = feeTotal > 0 ? 0 : gastos;
+  const tot = { fee: feeTotal, ia: filas.reduce((s,f)=>s+f.ia,0) + iaInterno, gastos };
+  tot.util = tot.fee - tot.ia - tot.gastos;
+  const num = (v, neg) => `<td class="celda-num ${neg && v < 0 ? 'util-neg' : ''}">${v ? fmt$(v) : '—'}</td>`;
+  let html;
+  if(mes > actual){
+    html = `<div style="padding:.8rem .9rem;font-size:.8rem;color:#4a5068">La utilidad mensual empieza a contar el 1 de diciembre de 2026; el costo de IA del mes se calcula cada noche.</div>`;
+  }else{
+    html = `<table><thead><tr><th>Proyecto</th><th class="th-num">Fee del mes</th><th class="th-num">IA del mes</th><th class="th-num">Gastos de operación</th><th class="th-num">Utilidad</th></tr></thead><tbody>`
+      + (filas.length ? filas.map(f => `<tr><td class="celda-proyecto">${escHtml(f.p.Nombre)}${f.fee ? '' : ' <span class="form-hint">(aún sin fee)</span>'}</td>${num(f.fee)}${num(f.ia)}${num(f.gastos)}${num(f.util, true)}</tr>`).join('') : '')
+      + (iaInterno ? `<tr class="interno"><td>Interno (prospección, CRM, correos)</td><td class="celda-num">—</td>${num(iaInterno)}<td class="celda-num">—</td>${num(-iaInterno, true)}</tr>` : '')
+      + (sinAsignar ? `<tr class="interno"><td>Gastos sin proyecto que cobre</td><td class="celda-num">—</td><td class="celda-num">—</td>${num(sinAsignar)}${num(-sinAsignar, true)}</tr>` : '')
+      + (!filas.length && !iaInterno && !sinAsignar ? `<tr><td colspan="5" style="color:#8a90a0">Todavía no hay datos de este mes.</td></tr>` : '')
+      + `</tbody><tfoot><tr><td>Total</td>${num(tot.fee)}${num(tot.ia)}${num(tot.gastos)}${num(tot.util, true)}</tr></tfoot></table>`;
+  }
+  document.getElementById('um-tabla').innerHTML = html;
+  const estado = mes < actual ? '<span class="um-estado cerrado">mes cerrado</span>' : '<span class="um-estado curso">mes en curso</span>';
+  const det = detalle.length ? detalle.map(d => `${escHtml(d.d)} ${fmt$(toNum(d.mxn))}`).join(' · ') : 'todavía no hay gastos recurrentes registrados en Finanzas para este mes';
+  document.getElementById('um-nota').innerHTML = mes > actual ? '' :
+    `${estado} <b>Gastos de operación ${fmt$(gastos)}</b>, de Finanzas: ${det}. Se reparten según el fee entre los proyectos que cobran ese mes; los de categoría IA no cuentan porque la IA sale de Consumo IA. <b>IA del mes</b>: estimación de Consumo IA, se actualiza cada noche.`;
 }
 
 function renderResumen(){
