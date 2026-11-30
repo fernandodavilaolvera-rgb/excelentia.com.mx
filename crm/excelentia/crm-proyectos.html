@@ -245,7 +245,6 @@ textarea{resize:vertical;min-height:70px}
             <th onclick="toggleSort('anualizado')" data-col="anualizado" class="th-num" title="Onboarding más los meses de fee mensual">Anualizado <span class="arrow">⇕</span></th>
             <th onclick="toggleSort('fee')" data-col="fee" class="th-num" title="Fee mensual en pesos">Fee mensual <span class="arrow">⇕</span></th>
             <th onclick="toggleSort('utilonb')" data-col="utilonb" class="th-num" title="Onboarding menos horas de desarrollo y seguimiento">Utilidad onboarding <span class="arrow">⇕</span></th>
-            <th onclick="toggleSort('utilfee')" data-col="utilfee" class="th-num" title="Fee mensual menos plataformas y consumo de IA, por mes">Utilidad fee/mes <span class="arrow">⇕</span></th>
             <th onclick="toggleSort('inicioop')" data-col="inicioop" title="Inicio de operación (cobro del fee)">Inicio operación <span class="arrow">⇕</span></th>
             <th onclick="toggleSort('fin12')" data-col="fin12" title="Fin de los 12 meses forzosos; en naranja cuando falta un mes">Fin 12 meses <span class="arrow">⇕</span></th>
             <th onclick="toggleSort('cobrado')" data-col="cobrado" class="th-num">Cobrado <span class="arrow">⇕</span></th>
@@ -257,7 +256,7 @@ textarea{resize:vertical;min-height:70px}
           </tr>
         </thead>
         <tbody id="tbody">
-          <tr><td colspan="17"><div class="loading"><span class="spinner"></span>Cargando proyectos...</div></td></tr>
+          <tr><td colspan="16"><div class="loading"><span class="spinner"></span>Cargando proyectos...</div></td></tr>
         </tbody>
       </table>
     </div>
@@ -785,7 +784,7 @@ async function logHistorial(accionTexto, proyecto, campo='', anterior='', nuevo=
 // ═══════════════════════════════════════
 async function cargarProyectos(){
   const tbody = document.getElementById('tbody');
-  tbody.innerHTML = '<tr><td colspan="17"><div class="loading"><span class="spinner"></span>Cargando proyectos...</div></td></tr>';
+  tbody.innerHTML = '<tr><td colspan="16"><div class="loading"><span class="spinner"></span>Cargando proyectos...</div></td></tr>';
   const res = await apiCall('get');
   ITEMS = (Array.isArray(res) ? res : []).map(normalizeItem);
   render();
@@ -964,7 +963,7 @@ function renderResumen(){
 function renderTabla(lista){
   const tbody = document.getElementById('tbody');
   if(!lista.length){
-    tbody.innerHTML = '<tr><td colspan="17"><div class="empty-state"><span>📋</span>Sin proyectos que coincidan</div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="16"><div class="empty-state"><span>📋</span>Sin proyectos que coincidan</div></td></tr>';
     return;
   }
   tbody.innerHTML = lista.map(p => {
@@ -986,7 +985,6 @@ function renderTabla(lista){
       <td class="celda-num" title="${p.Mensual ? 'Fee mensual ' + fmt$(p.Mensual) : 'Sin fee mensual'}">${p.Anualizado ? fmt$(p.Anualizado) : '—'}</td>
       <td class="celda-num ${feeFuturo(p) ? 'fee-futuro' : ''}" title="${feeFuturo(p) ? 'Aún no se cobra; empieza ' + fmtDate(p.InicioOperacion) + '. ' : ''}${p.FeeMonto && p.FeeMoneda === 'USD' ? 'USD ' + p.FeeMonto + ' al tipo de cambio ' + p.TipoCambio : ''}">${p.Mensual ? fmt$(p.Mensual) + (feeFuturo(p) ? `<small>desde ${mesCorto(p.InicioOperacion)}</small>` : '') : '—'}</td>
       <td class="celda-num ${p.UtilidadOnboarding < 0 ? 'util-neg' : ''}" title="${horasTxt(p)}">${p.Onboarding || p.HorasFernando || p.HorasAdolfo ? fmt$(p.UtilidadOnboarding) : '—'}</td>
-      <td class="celda-num ${feeFuturo(p) ? 'fee-futuro' : (p.UtilidadFee !== null && p.UtilidadFee < 0 ? 'util-neg' : '')}" title="${feeFuturo(p) ? 'Proyectada: el fee aún no se cobra. ' : ''}${costosTxt(p)}">${p.UtilidadFee !== null ? fmt$(p.UtilidadFee) + (feeFuturo(p) ? '<small>proyectada</small>' : '') : '—'}</td>
       <td style="white-space:nowrap">${p.InicioOperacion ? fmtDate(p.InicioOperacion) : '—'}</td>
       <td style="white-space:nowrap" class="${claseRenov(p)}" title="${tituloRenov(p)}">${p.FinForzoso ? fmtDate(p.FinForzoso) : '—'}</td>
       <td class="celda-num">${p.Cobrado ? fmt$(p.Cobrado) : '—'}</td>
