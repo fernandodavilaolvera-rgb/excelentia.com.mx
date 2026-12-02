@@ -134,6 +134,12 @@ details.mas[open] summary{margin-bottom:8px}
 .viaje-card .folio.pendiente{color:var(--bermellon)}
 .viaje-card .socio{font-weight:500}
 .viaje-card .det{font-size:13px;color:var(--texto2)}
+.btn-refrescar{font:inherit;font-size:inherit;background:none;border:none;padding:0;color:var(--indigo);text-decoration:underline;cursor:pointer}
+.columna.soltar{outline:2px dashed var(--indigo);outline-offset:-4px}
+.viaje-card.arrastrando{opacity:.45}
+.ficha-etapa{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-size:13px;color:var(--texto2)}
+.ficha-etapa select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--linea, #d8d2c6);border-radius:8px;background:var(--papel);color:inherit}
+body.solo-lectura .ficha-etapa{display:none!important}
 .viaje-card[data-viaje]{cursor:pointer;border:1px solid transparent;transition:border-color .15s,box-shadow .15s}
 .viaje-card[data-viaje]:hover,.viaje-card[data-viaje]:focus-visible{border-color:var(--indigo);box-shadow:0 2px 10px rgba(46,63,92,.12);outline:none}
 /* Ficha del viaje */
@@ -277,7 +283,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
           <p>Lo que necesita una decisión hoy aparece primero; lo demás sigue su curso.</p>
           <div class="aviso-lectura" id="aviso-lectura" style="margin-top:12px" hidden>Acceso de solo lectura: puedes consultar todo, sin aprobar ni modificar.</div>
         </div>
-        <div class="estado" id="estado-memoria"></div>
+        <div class="estado"><span id="estado-memoria"></span> · <button type="button" class="btn-refrescar no-print" id="btn-refrescar">Actualizar</button></div>
       </div>
 
       <section class="indicadores" aria-label="Indicadores" id="indicadores" style="margin-top:32px"></section>
@@ -601,14 +607,14 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
       var vs = viajes.filter(function (v) { return v.estado === e.codigo; });
       var siempre = e.codigo === 'en_viaje' || e.codigo === 'post_viaje';
       if (!vs.length && !siempre) return '';
-      return '<div class="columna' + (e.codigo === 'en_viaje' ? ' viaje' : '') + '"><div class="etiqueta">' + esc(e.nombre) + ' · ' + vs.length + '</div>' +
+      return '<div class="columna' + (e.codigo === 'en_viaje' ? ' viaje' : '') + '" data-etapa="' + esc(e.codigo) + '"><div class="etiqueta">' + esc(e.nombre) + ' · ' + vs.length + '</div>' +
         (vs.length ? '' : '<div class="vacia">' + (e.codigo === 'en_viaje' ? 'Nadie viajando hoy' : 'Sin viajes terminados en los últimos 30 días') + '</div>') +
         vs.map(function (v) {
           var socio = v.cuenta ? (v.cuenta_tipo === 'particular' ? 'Cliente directo · ' + v.cuenta : v.cuenta) : (v.contacto || 'Sin agencia ligada');
           var fecha = v.fecha_llegada ? fechaCorta(v.fecha_llegada) + (v.fecha_salida ? ' – ' + fechaCorta(v.fecha_salida) : '') : '';
           var det = limpiarNombreViaje(v.nombre, v.folio) + (fecha ? ' · ' + fecha : '') + (v.pax ? ' · ' + v.pax + ' pax' : '');
           var marca = v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : '');
-          return '<div class="viaje-card" data-viaje="' + esc(v.id) + '" role="button" tabindex="0" title="Ver la ficha del viaje"><span class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || 'Folio pendiente') + '</span>' +
+          return '<div class="viaje-card" data-viaje="' + esc(v.id) + '" data-estado="' + esc(v.estado) + '"' + (document.body.classList.contains('solo-lectura') ? '' : ' draggable="true"') + ' role="button" tabindex="0" title="Ver la ficha del viaje"><span class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || 'Folio pendiente') + '</span>' +
             '<span class="socio">' + esc(socio) + (v.red && v.cuenta_tipo !== 'red' ? ' <span class="det">· ' + esc(v.red) + '</span>' : '') + '</span>' +
             '<span class="det">' + esc(det) + '</span>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>';
         }).join('') + '</div>';
@@ -642,7 +648,8 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     var marca = v.resultado ? 'Resultado: ' + v.resultado : (v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : ''));
     var hayJa = (v.correos || []).some(function (c) { return c.resumen_ja; }) || (v.pendientes || []).some(function (p) { return p.titulo_ja; });
     var h = '<div class="ficha-cab"><div><div class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || 'Folio pendiente') + ' · ' + esc(v.etapa || nombreEtapa(v.estado)) + '</div>' +
-      '<h3>' + esc(limpiarNombreViaje(v.nombre, v.folio)) + '</h3>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
+      '<h3>' + esc(limpiarNombreViaje(v.nombre, v.folio)) + '</h3>' +
+      '<label class="ficha-etapa">Etapa <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join('') + '</select></label>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
       '<button type="button" class="ficha-cerrar" data-cerrar-ficha="1" aria-label="Cerrar">×</button></div>';
     h += '<dl class="ficha-datos">' + dato('Agencia', cuenta) + dato('Red', v.cuenta && v.cuenta.red) + dato('Contacto principal', v.contacto && v.contacto.nombre) +
       dato('Fechas', fechas) + dato('Viajeros', v.pax ? v.pax + ' pax' : '') + dato('Presupuesto', v.presupuesto) + dato('Ocasión', v.ocasion) +
@@ -672,6 +679,57 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     }).join('') + '</ul></details></div>';
     var d = $('velo').querySelector('.dialogo'); if (d) { var top = d.scrollTop; d.innerHTML = h; d.scrollTop = top; }
   }
+
+  // ---------- cambiar etapa (selector de la ficha y arrastre en el tablero) ----------
+  async function cambiarEtapa(id, codigo, origen) {
+    var ok = await accion({ accion: 'etapa', id: id, estado: codigo });
+    if (ok && origen === 'ficha' && estado.ficha && estado.ficha.id === id) abrirFicha(id);
+    return ok;
+  }
+  document.addEventListener('change', function (ev) {
+    var s = ev.target.closest && ev.target.closest('[data-etapa-ficha]');
+    if (!s) return;
+    var id = s.getAttribute('data-etapa-ficha'), nuevo = s.value, antes = estado.ficha ? estado.ficha.estado : null;
+    confirmar('Cambiar etapa', 'El viaje pasa a "' + nombreEtapa(nuevo) + '". El cambio queda en el historial con tu nombre.', 'Cambiar', function () { cambiarEtapa(id, nuevo, 'ficha'); });
+    if (antes) s.value = antes;
+  });
+  var arrastre = null;
+  document.addEventListener('dragstart', function (ev) {
+    var c = ev.target.closest && ev.target.closest('.viaje-card[draggable]');
+    if (!c) return;
+    arrastre = { id: c.getAttribute('data-viaje'), estado: c.getAttribute('data-estado') };
+    c.classList.add('arrastrando');
+    try { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', arrastre.id); } catch (e) {}
+  });
+  document.addEventListener('dragend', function (ev) {
+    var c = ev.target.closest && ev.target.closest('.viaje-card'); if (c) c.classList.remove('arrastrando');
+    document.querySelectorAll('.columna.soltar').forEach(function (x) { x.classList.remove('soltar'); });
+  });
+  document.addEventListener('dragover', function (ev) {
+    if (!arrastre) return;
+    var col = ev.target.closest && ev.target.closest('.columna[data-etapa]');
+    if (!col) return;
+    ev.preventDefault();
+    document.querySelectorAll('.columna.soltar').forEach(function (x) { if (x !== col) x.classList.remove('soltar'); });
+    if (col.getAttribute('data-etapa') !== arrastre.estado) col.classList.add('soltar');
+  });
+  document.addEventListener('drop', function (ev) {
+    var col = ev.target.closest && ev.target.closest('.columna[data-etapa]');
+    if (!arrastre || !col) return;
+    ev.preventDefault(); col.classList.remove('soltar');
+    var a = arrastre, nuevo = col.getAttribute('data-etapa'); arrastre = null;
+    if (nuevo === a.estado) return;
+    confirmar('Cambiar etapa', 'El viaje pasa a "' + nombreEtapa(nuevo) + '". El cambio queda en el historial con tu nombre.', 'Cambiar', function () { cambiarEtapa(a.id, nuevo, 'tablero'); });
+  });
+
+  // ---------- refresco automático cada 5 minutos (si la pestaña está a la vista y no hay ventana abierta) ----------
+  setInterval(function () {
+    if (!estado.token || document.hidden || !$('velo').hidden || arrastre) return;
+    cargar(true);
+  }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && estado.token && estado.datos && $('velo').hidden) cargar(true);
+  });
 
   // ---------- eventos ----------
   document.addEventListener('click', function (ev) {
@@ -710,6 +768,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
 
   function cerrarMenu() { $('menu-usuario').hidden = true; $('btn-usuario').setAttribute('aria-expanded', 'false'); }
   $('btn-usuario').addEventListener('click', function () { var m = $('menu-usuario'); m.hidden = !m.hidden; $('btn-usuario').setAttribute('aria-expanded', String(!m.hidden)); });
+  $('btn-refrescar').addEventListener('click', function () { var b = this; b.disabled = true; cargar(true).then(function () { aviso('Datos actualizados'); b.disabled = false; }); });
   $('btn-recargar').addEventListener('click', function () { cerrarMenu(); cargar(true).then(function () { aviso('Datos actualizados'); }); });
   $('btn-imprimir').addEventListener('click', function () { cerrarMenu(); window.print(); });
   $('btn-salir').addEventListener('click', async function () { cerrarMenu(); try { await api({ accion: 'salir', token: estado.token }); } catch (e) {} cerrarSesion(''); });
