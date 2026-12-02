@@ -208,6 +208,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   .tablero{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
   .tareas li{max-width:none}
 }
+.columna .vacia{font-size:12px;opacity:.6;padding:10px 4px;font-style:italic}
 </style>
 </head>
 <body>
@@ -598,8 +599,10 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     var etapas = d.etapas || [], viajes = d.viajes || [];
     var html = etapas.map(function (e) {
       var vs = viajes.filter(function (v) { return v.estado === e.codigo; });
-      if (!vs.length) return '';
+      var siempre = e.codigo === 'en_viaje' || e.codigo === 'post_viaje';
+      if (!vs.length && !siempre) return '';
       return '<div class="columna' + (e.codigo === 'en_viaje' ? ' viaje' : '') + '"><div class="etiqueta">' + esc(e.nombre) + ' · ' + vs.length + '</div>' +
+        (vs.length ? '' : '<div class="vacia">' + (e.codigo === 'en_viaje' ? 'Nadie viajando hoy' : 'Sin viajes terminados en los últimos 30 días') + '</div>') +
         vs.map(function (v) {
           var socio = v.cuenta ? (v.cuenta_tipo === 'particular' ? 'Cliente directo · ' + v.cuenta : v.cuenta) : (v.contacto || 'Sin agencia ligada');
           var fecha = v.fecha_llegada ? fechaCorta(v.fecha_llegada) + (v.fecha_salida ? ' – ' + fechaCorta(v.fecha_salida) : '') : '';
