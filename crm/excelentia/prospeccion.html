@@ -59,6 +59,7 @@ td a.dato{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ell
 .btn-secondary{background:#f0f4ff;color:#1a3a6b;border:1px solid #c8d9f0}.btn-secondary:hover{background:#dce8f7}
 .btn-ok{background:#059669;color:#fff}.btn-ok:hover{background:#047857}
 .btn-gris{background:#f3f4f6;color:#4a5068;border:1px solid #dde1e9}.btn-gris:hover{background:#e5e7eb}
+.btn:disabled{opacity:.6;cursor:default}
 .btn.on{outline:2px solid #4a9fd4;outline-offset:1px}
 
 .alert-box{background:#f0f6ff;border:1px solid #c8d9f0;border-left:4px solid #4a9fd4;border-radius:8px;padding:.7rem .9rem;font-size:.82rem;margin-bottom:.75rem}
@@ -122,6 +123,12 @@ textarea:focus{outline:none;border-color:#4a9fd4}
 
   <div class="filters no-print">
     <input type="search" id="f-q" placeholder="🔍 Buscar empresa, colonia, alcaldía, teléfono…" oninput="pag=1;render()">
+    <select id="f-lista" onchange="pag=1;llenarNichos();render()">
+      <option value="">Todas las listas</option>
+      <option value="fito">Funnel de Fito</option>
+      <option value="denue">Despachos del DENUE</option>
+    </select>
+    <select id="f-nicho" onchange="pag=1;render()"><option value="">Todos los nichos</option></select>
     <select id="f-prio" onchange="pag=1;render()">
       <option value="AB">Prioridad A y B</option>
       <option value="">Todas las prioridades</option>
@@ -163,6 +170,7 @@ textarea:focus{outline:none;border-color:#4a9fd4}
       <button class="btn btn-secondary" id="b-contactada" onclick="marcar('contactada')">📞 Contactada</button>
       <button class="btn btn-ok" id="b-interesada" onclick="marcar('interesada')">⭐ Interesada</button>
       <button class="btn btn-gris" id="b-descartada" onclick="marcar('descartada')">✕ Descartar</button>
+      <button class="btn btn-secondary" id="b-funnel" onclick="pasarFunnel()">➜ Pasar al Funnel</button>
       <button class="btn btn-primary" onclick="guardarNota()">Guardar nota</button>
     </div>
   </div>
@@ -197,18 +205,29 @@ async function cargar(){
     document.getElementById('estado').innerHTML = '<div class="alert-box alert-err">⚠️ No se pudieron cargar los prospectos. <button class="btn btn-secondary" onclick="cargar()">Reintentar</button></div>';
     return;
   }
-  DATA = (j.empresas || []).map(e => Object.assign(e, { _txt: norm([e.nombre,e.razon_social,e.actividad,e.colonia,e.ubicacion,e.telefono,e.correo,e.sitio,e.nota].join(' ')) }));
+  DATA = (j.empresas || []).map(e => Object.assign(e, { _txt: norm([e.nombre,e.razon_social,e.actividad,e.colonia,e.ubicacion,e.telefono,e.correo,e.sitio,e.nota,e.contacto_nombre,e.nicho].join(' ')) }));
   document.getElementById('estado').innerHTML = '';
   document.getElementById('tabla').style.display = '';
+  llenarNichos();
   render();
 }
 
+function llenarNichos(){
+  const li = document.getElementById('f-lista').value;
+  const sel = document.getElementById('f-nicho'); const actual = sel.value;
+  const nichos = [...new Set(DATA.filter(e => !li || e.fuente === li).map(e => e.nicho).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  sel.innerHTML = '<option value="">Todos los nichos</option>' + nichos.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  sel.value = nichos.includes(actual) ? actual : '';
+}
 function filtradas(){
   const q = norm(document.getElementById('f-q').value.trim());
   const pr = document.getElementById('f-prio').value;
   const es = document.getElementById('f-est').value;
   const co = document.getElementById('f-con').value;
+  const li = document.getElementById('f-lista').value;
+  const ni = document.getElementById('f-nicho').value;
   return DATA.filter(e =>
+    (!li || e.fuente === li) && (!ni || e.nicho === ni) &&
     (!pr || pr.includes(e.prioridad)) &&
     (es === '' || (es === 'activas' ? e.estado !== 'descartada' : e.estado === es)) &&
     (!co || (co === 'tel' ? !!e.telefono : !!e.correo)) &&
@@ -253,12 +272,12 @@ function render(){
   const mail = m => m ? `<a class="dato" href="mailto:${esc(m)}" onclick="event.stopPropagation()">${esc(m)}</a>` : '<span class="sin">—</span>';
   const web = s => s ? `<a class="dato" href="${/^https?:/i.test(s)?esc(s):'https://'+esc(s)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(s.replace(/^https?:\/\//i,'').replace(/\/$/,''))}</a>` : '<span class="sin">—</span>';
   document.getElementById('tabla').innerHTML = `<table>
-    <thead><tr>${th('prio','Prioridad')}${th('empresa','Empresa')}${th('tam','Tamaño')}${th('ubic','Ubicación')}<th>Teléfono</th><th>Correo</th><th>Sitio</th>${th('estado','Estado')}</tr></thead>
+    <thead><tr>${th('prio','Prioridad')}${th('empresa','Empresa')}${th('tam','Tamaño / nicho')}${th('ubic','Ubicación')}<th>Teléfono</th><th>Correo</th><th>Sitio</th>${th('estado','Estado')}</tr></thead>
     <tbody>${visibles.length ? visibles.map(e => `
       <tr class="fila ${e.estado==='descartada'?'descartada':''}" onclick="abrir(${e.id})">
-        <td class="nowrap"><span class="prio prio-${esc(e.prioridad)}">${esc(e.prioridad)}</span><span class="pts">${e.puntaje ?? ''}</span></td>
-        <td><div class="emp-nombre">${esc(e.nombre)}</div><div class="emp-sub" title="${esc(e.razon_social)}">${esc(e.razon_social || e.actividad || '')}</div></td>
-        <td class="nowrap">${esc(e.estrato || '—')}</td>
+        <td class="nowrap"><span class="prio prio-${esc(e.prioridad)}">${esc(e.prioridad)}</span><span class="pts">${e.fuente === 'fito' ? 'Fito' : (e.puntaje ?? '')}</span></td>
+        <td><div class="emp-nombre">${esc(e.nombre)}</div><div class="emp-sub" title="${esc(e.razon_social || '')}">${e.fuente === 'fito' ? esc([e.contacto_nombre, e.contacto_cargo].filter(Boolean).join(' · ') || e.nicho || '') : esc(e.razon_social || e.actividad || '')}</div></td>
+        <td class="nowrap">${esc(e.fuente === 'fito' ? (e.nicho || '—') : (e.estrato || '—'))}</td>
         <td><div class="nowrap">${esc((e.ubicacion||'').split(',')[0] || '—')}</div><div class="emp-sub">${esc(e.colonia || '')}</div></td>
         <td>${tel(e.telefono)}</td>
         <td>${mail(e.correo)}</td>
@@ -274,11 +293,13 @@ function abrir(id){
   const e = DATA.find(x => x.id === id); if(!e) return;
   abierto = e;
   document.getElementById('fi-nombre').textContent = e.nombre;
-  document.getElementById('fi-sub').textContent = `Prioridad ${e.prioridad} · ${e.puntaje ?? '—'} puntos · ${e.receta || ''}`;
+  document.getElementById('fi-sub').textContent = e.fuente === 'fito' ? `${e.nicho || ''} · lista de Fito${e.confianza ? ' · dato: ' + e.confianza : ''}` : `Prioridad ${e.prioridad} · ${e.puntaje ?? '—'} puntos · ${e.receta || ''}`;
   const lista = (arr, cls) => Array.isArray(arr) && arr.length ? `<ul class="${cls}">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="sin">—</p>';
   const dir = [e.direccion, e.colonia, e.cp ? 'CP ' + e.cp : '', e.ubicacion].filter(Boolean).join(', ');
   document.getElementById('fi-body').innerHTML = `
     <dl class="ficha-grid">
+      ${e.contacto_nombre || e.contacto_cargo ? `<dt>Contacto</dt><dd><b>${esc(e.contacto_nombre || 'Por identificar')}</b>${e.contacto_cargo ? ' · ' + esc(e.contacto_cargo) : ''}</dd>` : ''}
+      ${e.oferta_entrada ? `<dt>Oferta de entrada</dt><dd>${esc(e.oferta_entrada)}</dd>` : ''}
       <dt>Razón social</dt><dd>${esc(e.razon_social || '—')}</dd>
       <dt>Actividad</dt><dd>${esc(e.actividad || '—')}</dd>
       <dt>Tamaño</dt><dd>${esc(e.estrato || '—')}</dd>
@@ -288,16 +309,31 @@ function abrir(id){
       <dt>Sitio</dt><dd>${e.sitio ? `<a class="dato" href="${/^https?:/i.test(e.sitio)?esc(e.sitio):'https://'+esc(e.sitio)}" target="_blank" rel="noopener">${esc(e.sitio)}</a>` : '—'}</dd>
     </dl>
     <div class="bloque"><h4>Por qué es oportunidad</h4><p>${esc(e.explicacion || '—')}</p></div>
-    <div class="bloque"><h4>A favor</h4>${lista(e.senales_positivas, 'pos')}</div>
-    <div class="bloque"><h4>En contra</h4>${lista(e.senales_descarte, 'neg')}</div>
+    ${Array.isArray(e.senales_positivas) && e.senales_positivas.length ? `<div class="bloque"><h4>A favor</h4>${lista(e.senales_positivas, 'pos')}</div>` : ''}
+    ${Array.isArray(e.senales_descarte) && e.senales_descarte.length ? `<div class="bloque"><h4>En contra</h4>${lista(e.senales_descarte, 'neg')}</div>` : ''}
     <div class="bloque"><h4>Nota</h4><textarea id="fi-nota" placeholder="Con quién hablaste, qué te dijeron, cuándo volver a llamar…">${esc(e.nota || '')}</textarea></div>`;
-  pintarBotones();
+  pintarBotones(); pintarFunnel();
   document.getElementById('m-ficha').classList.add('open');
 }
 function pintarBotones(){
   const e = abierto; if(!e) return;
   ['calificada','contactada','interesada','descartada'].forEach(s => document.getElementById('b-'+s).classList.toggle('on', e.estado === s));
   document.getElementById('fi-quien').textContent = e.contacto_por ? `Contactada por ${NOMBRES[e.contacto_por] || e.contacto_por} el ${fcorta(e.contacto_fecha)}` : '';
+}
+function pintarFunnel(){
+  const e = abierto; const b = document.getElementById('b-funnel'); if(!e || !b) return;
+  b.disabled = !!e.proyecto_id; b.textContent = e.proyecto_id ? '✓ Ya está en el Funnel' : '➜ Pasar al Funnel';
+  b.title = e.proyecto_id ? 'Ya se creó como proyecto en etapa Prospecto' : 'Crea la oportunidad en el Funnel (etapa Prospecto) con su nicho, contacto y notas';
+}
+async function pasarFunnel(){
+  const e = abierto; if(!e || e.proyecto_id) return;
+  const nota = document.getElementById('fi-nota').value;
+  if(nota !== (e.nota || '')){ await api({ accion:'nota', id:e.id, nota }); e.nota = nota; }
+  const j = await api({ accion:'funnel', id:e.id });
+  if(!j || !j.ok){ toast(j?.error || 'No se pudo pasar al Funnel', false); return; }
+  e.proyecto_id = j.proyecto_id; e.estado = 'interesada';
+  if(!e.contacto_por){ e.contacto_por = (window.CRM_AUTH && CRM_AUTH.usuario) || ''; e.contacto_fecha = new Date().toISOString(); }
+  pintarBotones(); pintarFunnel(); render(); toast(`${e.nombre} ya está en el Funnel como Prospecto`);
 }
 function cerrar(){ document.getElementById('m-ficha').classList.remove('open'); abierto = null; }
 
@@ -309,7 +345,7 @@ async function marcar(estado){
   e.estado = estado; e.nota = nota;
   if(estado === 'calificada'){ e.contacto_por = null; e.contacto_fecha = null; }
   else if((estado === 'contactada' || estado === 'interesada') && !e.contacto_por){ e.contacto_por = (window.CRM_AUTH && CRM_AUTH.usuario) || ''; e.contacto_fecha = new Date().toISOString(); }
-  e._txt = norm([e.nombre,e.razon_social,e.actividad,e.colonia,e.ubicacion,e.telefono,e.correo,e.sitio,e.nota].join(' '));
+  e._txt = norm([e.nombre,e.razon_social,e.actividad,e.colonia,e.ubicacion,e.telefono,e.correo,e.sitio,e.nota,e.contacto_nombre,e.nicho].join(' '));
   pintarBotones(); render(); toast(`${e.nombre} → ${EST_TXT[estado]}`);
 }
 async function guardarNota(){
