@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tablero ARX — Prueba de concepto</title>
+<title>Portal ARX · Prueba de concepto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -224,6 +224,40 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:14px 16px 26px
   thead{display:table-header-group}
   a[href]:after{content:none}
 }
+
+.promo-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.promo-sum div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.promo-sum span{display:block;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.promo-sum b{font-size:20px;color:var(--navy)}
+.promo-sum div.att b{color:var(--bad)}
+.prow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:4px;padding-top:6px;border-top:1px dashed var(--line)}
+.prow .pill{margin-left:auto}
+.p-new{background:#e2edfb;color:#1e5096}
+.ph img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prop.nueva{border:2px solid var(--sky)}
+.ctab{width:100%;border-collapse:collapse;font-size:13px}
+.ctab th{text-align:left;font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;padding:4px 6px;border-bottom:1px solid var(--line)}
+.ctab td{padding:6px;border-bottom:1px solid var(--line)}
+.ctab td.n,.ctab th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mkt{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.mkt b.up{color:var(--bad)}.mkt b.dn{color:var(--ok)}
+.box h4{margin:0 0 8px;font-size:13px;color:var(--navy);font-weight:800}
+.done{font-size:13px;color:var(--ok);font-weight:700}
+.frame-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--ink2)}
+.switch{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);cursor:pointer}
+.switch input{width:38px;height:22px;appearance:none;background:#c9d1de;border-radius:999px;position:relative;cursor:pointer;transition:.2s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{left:19px}
+.mode-txt{flex:1;min-width:220px}
+.mode-txt.real{color:var(--bad);font-weight:700}
+.frame-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:760px;margin:0 auto}
+.frame-wrap iframe{display:block;width:100%;border:0;min-height:900px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:80;box-shadow:0 6px 24px rgba(13,27,62,.3);transition:transform .3s;font-size:14px;max-width:calc(100% - 24px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast button{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer;font-family:inherit}
+@media (max-width:600px){.promo-sum{grid-template-columns:1fr 1fr}.frame-wrap{border-radius:0;margin:0 -16px}}
+@media print{.promo-sum div{break-inside:avoid}#v-alta,#v-buscar{display:none!important}}
 </style>
 </head>
 <body>
@@ -238,7 +272,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:14px 16px 26px
       <span class="logo-slogan">Inteligencia Artificial con esencia Humana</span>
     </div>
     <div class="app-title">
-      <b>Tablero ARX</b>
+      <b>Portal ARX</b>
       <span class="demo-badge">PRUEBA DE CONCEPTO · DATOS DE EJEMPLO</span>
     </div>
   </div>
@@ -248,7 +282,9 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:14px 16px 26px
   <div class="wrap tabs-in" role="tablist">
     <button class="tab on" data-v="inicio">Inicio</button>
     <button class="tab" data-v="captacion">Captación <span class="cnt" id="cntCap"></span></button>
-    <button class="tab" data-v="inventario">Inventario</button>
+    <button class="tab" data-v="inventario">Inventario <span class="cnt" id="cntInv"></span></button>
+    <button class="tab" data-v="alta">Alta</button>
+    <button class="tab" data-v="buscar">Buscador</button>
     <button class="tab" data-v="operaciones">Operaciones <span class="cnt" id="cntOp"></span></button>
     <button class="tab" data-v="correos">Correos <span class="cnt" id="cntMail"></span></button>
     <div class="role"><label for="rol">Ver como</label>
@@ -291,13 +327,31 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:14px 16px 26px
 
   <!-- INVENTARIO -->
   <section class="view" id="v-inventario">
-    <div class="vh"><div><h2>Inventario</h2><p>Todas las propiedades con fotos, datos y estatus, sin abrir el Drive ni el Excel. Cada una se publica en EasyBroker desde aquí.</p></div></div>
+    <div class="vh"><div><h2>Inventario</h2><p>Todas las propiedades con fotos, datos y estatus, sin abrir el Drive ni el Excel. Cada una se publica en EasyBroker desde aquí, y el sistema mide cómo se mueve en cada canal y avisa cuando una propiedad se estanca.</p></div></div>
     <div class="toolbar">
       <input id="qInv" placeholder="Buscar por propietario, zona o clave">
       <select id="fInv"><option value="">Todos los estatus</option><option>Disponible</option><option>Con oferta</option><option>En cierre</option><option>Vendida</option><option>Rentada</option><option>Cancelada</option></select>
       <select id="fOp"><option value="">Venta y renta</option><option>Venta</option><option>Renta</option></select>
+      <select id="fPr"><option value="">Toda la promoción</option><option value="ok">Va bien</option><option value="lenta">Lenta</option><option value="estancada">Estancada</option><option value="nueva">Recién registrada</option></select>
     </div>
+    <div class="promo-sum" id="promoSum"></div>
     <div class="props" id="props"></div>
+  </section>
+
+  <!-- ALTA -->
+  <section class="view" id="v-alta">
+    <div class="vh"><div><h2>Alta de propiedad</h2><p>El asesor registra la propiedad desde el celular: datos, fotos y documentos. El sistema crea su carpeta en Drive, la IA escribe la descripción y la propiedad aparece en Inventario.</p></div></div>
+    <div class="frame-bar no-print">
+      <label class="switch"><input type="checkbox" id="swReal"> Registro real</label>
+      <span class="mode-txt" id="modeTxt"></span>
+    </div>
+    <div class="frame-wrap"><iframe id="frAlta" title="Alta de propiedad" data-src="registro-propiedad.html"></iframe></div>
+  </section>
+
+  <!-- BUSCAR -->
+  <section class="view" id="v-buscar">
+    <div class="vh"><div><h2>Buscar en portales</h2><p>Busca propiedades en Inmuebles24 y Lamudi con los criterios de un cliente; la IA filtra y ordena los mejores resultados. Esta búsqueda es real.</p></div><button class="btn sec no-print" id="btnNewSearch">Nueva búsqueda</button></div>
+    <div class="frame-wrap"><iframe id="frBus" title="Buscar en portales" data-src="arx-busqueda.html"></iframe></div>
   </section>
 
   <!-- OPERACIONES -->
@@ -317,7 +371,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:14px 16px 26px
 
 </main>
 
-<footer>ExcelentIA · Prueba de concepto del Tablero ARX · Todos los nombres, propiedades y cifras son de ejemplo</footer>
+<footer>ExcelentIA · Prueba de concepto del Portal ARX · Todos los nombres, propiedades y cifras son de ejemplo</footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"><div class="dr-h"><div id="drT"></div><button class="dr-x" id="drX" aria-label="Cerrar">×</button></div><div class="dr-b" id="drB"></div></aside>
@@ -344,6 +398,8 @@ const ORI_COL={'Campaña Meta':'#F37021','Newsletter':'#1a3a6b','Referido':'#1f8
 const INV=[
  {cl:'ARX-041',t:'Casa con jardín en Echegaray',zona:'Echegaray',op:'Venta',p:5650000,ex:true,com:5,est:'Disponible',as:'Mariana López',prop:'Héctor Ramírez',m2:260,rec:4,ban:3,fotos:18,docs:'7 de 7',fecha:'26 nov',eb:true,h:210},
  {cl:'ARX-040',t:'Casa en Ciudad Satélite',zona:'Ciudad Satélite',op:'Venta',p:4450000,ex:true,com:5,est:'Disponible',as:'Jorge Medina',prop:'Alberto Núñez',m2:210,rec:3,ban:2.5,fotos:22,docs:'6 de 7',fecha:'20 nov',eb:true,h:195},
+ {cl:'ARX-037',t:'Departamento en Arboledas',zona:'Arboledas',op:'Renta',p:14500,ex:false,com:100,est:'Disponible',as:'Paola Ruiz',prop:'Luis Herrera',m2:85,rec:2,ban:1,fotos:7,docs:'5 de 5',fecha:'23 oct',eb:true,h:280},
+ {cl:'ARX-034',t:'Casa en Lomas Verdes',zona:'Lomas Verdes',op:'Venta',p:6200000,ex:true,com:5,est:'Disponible',as:'Ernesto Vega',prop:'Sofía Arriaga',m2:240,rec:4,ban:3,fotos:21,docs:'7 de 7',fecha:'2 oct',eb:true,h:120},
  {cl:'ARX-038',t:'Departamento en Lomas Verdes',zona:'Lomas Verdes',op:'Renta',p:19500,ex:false,com:100,est:'Con oferta',as:'Jorge Medina',prop:'Carmen Ávila',m2:105,rec:2,ban:2,fotos:14,docs:'5 de 5',fecha:'12 nov',eb:true,h:225},
  {cl:'ARX-035',t:'Casa en Arboledas',zona:'Arboledas',op:'Venta',p:3950000,ex:true,com:5,est:'En cierre',as:'Paola Ruiz',prop:'Familia Mendoza',m2:185,rec:3,ban:2,fotos:16,docs:'7 de 7',fecha:'2 oct',eb:true,h:15},
  {cl:'ARX-033',t:'Casa en Valle Dorado',zona:'Valle Dorado',op:'Venta',p:4100000,ex:false,com:4,est:'En cierre',as:'Ernesto Vega',prop:'Ricardo Pérez',m2:200,rec:3,ban:2.5,fotos:20,docs:'7 de 7',fecha:'18 sep',eb:true,h:30},
@@ -352,6 +408,19 @@ const INV=[
  {cl:'ARX-026',t:'Casa en Bosques de Echegaray',zona:'Bosques de Echegaray',op:'Venta',p:5100000,ex:false,com:4,est:'Vendida',as:'Ernesto Vega',prop:'Jaime Ochoa',m2:230,rec:3,ban:3,fotos:19,docs:'7 de 7',fecha:'10 ago',eb:false,h:170},
  {cl:'ARX-024',t:'Terreno en Arboledas',zona:'Arboledas',op:'Venta',p:2700000,ex:false,com:5,est:'Cancelada',as:'Paola Ruiz',prop:'Fernando Castillo',m2:300,rec:0,ban:0,fotos:6,docs:'3 de 7',fecha:'1 ago',eb:false,h:45}
 ];
+
+const PR={
+ 'ARX-041':{dias:8,vis:640,con:9,mkt:2,nsim:12,sem:'ok',sug:'Va muy bien: 9 contactos en la semana y 3 piden visita el fin de semana. Conviene agrupar las visitas el sábado.',acc:'Agendar visitas del sábado'},
+ 'ARX-040':{dias:14,vis:410,con:3,mkt:9,nsim:11,sem:'lenta',sug:'Muchas vistas y pocos contactos: el precio puede estar frenando. Está 9% arriba del promedio de 11 casas parecidas en Ciudad Satélite.',acc:'Preparar comparativo para el propietario'},
+ 'ARX-038':{dias:22,vis:380,con:6,mkt:-4,nsim:9,sem:'ok',sug:'Tiene oferta; se mantiene publicada hasta firmar el contrato para no perder interesados de respaldo.',acc:'Guardar interesados de respaldo'},
+ 'ARX-037':{dias:42,vis:96,con:0,mkt:3,nsim:15,sem:'estancada',sug:'Sin contactos en 7 días. Tiene solo 7 fotos, oscuras, y la principal es del baño. Conviene una sesión de fotos y volver a promocionarla en redes.',acc:'Pedir sesión de fotos'},
+ 'ARX-034':{dias:63,vis:210,con:1,mkt:12,nsim:14,sem:'estancada',sug:'Lleva 63 días y está 12% arriba del promedio de 14 casas parecidas en Lomas Verdes. Proponer al propietario bajar 6%, a $5,830,000.',acc:'Enviar propuesta de precio al propietario'},
+ 'ARX-029':{dias:98,vis:290,con:2,mkt:1,nsim:6,sem:'ok',sug:'Con oferta en negociación; el precio está en línea con el mercado de la zona.',acc:'Ver la oferta'}
+};
+const CANALES=[['Sitio de ARX (EasyBroker)',.14,.2],['Inmuebles24',.38,.3],['Lamudi',.2,.15],['Redes de ARX',.22,.25],['Bolsa inmobiliaria',.06,.1]];
+const SEM={ok:['Va bien','p-ok'],lenta:['Lenta','p-warn'],estancada:['Estancada','p-bad'],nueva:['Recién registrada','p-new']};
+INV.forEach(p=>{if(PR[p.cl])p.pr=PR[p.cl]});
+function canales(pr){let rv=pr.vis,rc=pr.con;return CANALES.map((c,i)=>{const last=i===CANALES.length-1;const v=last?rv:Math.round(pr.vis*c[1]);const k=last?rc:Math.min(rc,Math.round(pr.con*c[2]));rv-=v;rc-=k;return [c[0],v,k]})}
 
 const ETAPAS=['Expediente de la propiedad','Promoción','Oferta aceptada','Documentos del comprador','Crédito y avalúo','Notaría','Firma y entrega'];
 const OPS=[
@@ -411,6 +480,7 @@ function renderInicio(){
   const AL=[];
   OPS.filter(o=>o.riesgo&&vis(o.as)).forEach(o=>AL.push({c:o.riesgo,t:`${o.prop} · ${ETAPAS[o.et]}`,s:o.riesgoTxt+' · '+o.as,go:()=>openOp(o.id)}));
   CAP.filter(c=>c.est==='Nuevo'&&vis(c.as)).forEach(c=>AL.push({c:'warn',t:`Propietario nuevo calificado ${c.cal}: ${c.nom}`,s:`${c.tipo} en ${c.zona} · ${c.as} debe llamarle hoy`,go:()=>openCap(c.id)}));
+  INV.filter(p=>p.pr&&(p.pr.sem==='estancada'||p.pr.sem==='lenta')&&vis(p.as)).forEach(p=>AL.push({c:p.pr.sem==='estancada'?'bad':'warn',t:`Propiedad ${SEM[p.pr.sem][0].toLowerCase()}: ${p.t}`,s:`${p.pr.dias} días publicada · ${p.pr.con} ${p.pr.con===1?'contacto':'contactos'} en 7 días · ${p.as}`,go:()=>{show('inventario');openProp(p.cl)}}));
   if(ROL==='dir'){const m=MAILS.find(x=>x.est==='Por autorizar');AL.push({c:'warn',t:`Correo por autorizar: ${m.t}`,s:`Sale el ${m.fecha} a ${m.a}`,go:()=>{show('correos');selMail(m.id)}})}
   $('#alCount').textContent=AL.length+' pendientes';
   $('#alerts').innerHTML='';
@@ -452,15 +522,21 @@ function openCap(id){
 
 function phSVG(h){return `<svg viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${h}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},45%,72%)"/><stop offset="1" stop-color="hsl(${(h+40)%360},40%,48%)"/></linearGradient></defs><rect width="240" height="120" fill="url(#g${h})"/><path d="M70 120 V70 L120 38 L170 70 V120 Z" fill="rgba(255,255,255,.55)"/><rect x="108" y="88" width="24" height="32" fill="rgba(13,27,62,.35)"/><rect x="82" y="76" width="16" height="14" fill="rgba(13,27,62,.25)"/><rect x="142" y="76" width="16" height="14" fill="rgba(13,27,62,.25)"/></svg>`}
 function renderInv(){
-  const q=$('#qInv').value.toLowerCase(),fe=$('#fInv').value,fo=$('#fOp').value;
-  const L=INV.filter(p=>vis(p.as)&&(!fe||p.est===fe)&&(!fo||p.op===fo)&&(!q||(p.prop+p.zona+p.cl+p.t).toLowerCase().includes(q)));
-  $('#props').innerHTML=L.map(p=>`<div class="prop" data-cl="${p.cl}"><div class="ph">${phSVG(p.h)}<span class="tag">${pillEst(p.est)}</span>${p.eb?'<span class="eb">EasyBroker ✓</span>':''}<span class="ph-cnt">📷 ${p.fotos}</span></div><div class="pb"><span class="muted">${p.cl} · ${p.op}${p.ex?' · Exclusiva':''}</span><b>${p.t}</b><span class="price">${p.op==='Renta'?money(p.p)+' /mes':money(p.p)}</span><span class="meta">${p.m2} m²${p.rec?' · '+p.rec+' rec. · '+p.ban+(p.ban===1?' baño':' baños'):''}</span><span class="meta">Propietario: ${p.prop} · ${p.as}</span></div></div>`).join('')||'<p class="muted">Sin resultados</p>';
+  const q=$('#qInv').value.toLowerCase(),fe=$('#fInv').value,fo=$('#fOp').value,fp=$('#fPr').value;
+  const V=INV.filter(p=>vis(p.as));
+  const act=V.filter(p=>p.pr);
+  const att=act.filter(p=>p.pr.sem==='lenta'||p.pr.sem==='estancada').length;
+  $('#promoSum').innerHTML=`<div><span>Publicadas</span><b>${act.length}</b></div><div><span>Vistas · 7 días</span><b>${act.reduce((a,p)=>a+p.pr.vis,0).toLocaleString('es-MX')}</b></div><div><span>Contactos · 7 días</span><b>${act.reduce((a,p)=>a+p.pr.con,0)}</b></div><div class="${att?'att':''}"><span>Requieren atención</span><b>${att}</b></div>`;
+  $('#cntInv').textContent=att||'';
+  const L=V.filter(p=>(!fe||p.est===fe)&&(!fo||p.op===fo)&&(!fp||(p.pr&&p.pr.sem===fp))&&(!q||(p.prop+p.zona+p.cl+p.t).toLowerCase().includes(q)));
+  $('#props').innerHTML=L.map(p=>`<div class="prop${p.nueva?' nueva':''}" data-cl="${p.cl}"><div class="ph">${p.img?`<img class="real" src="${p.img}" alt="">`:phSVG(p.h)}<span class="tag">${pillEst(p.est)}</span>${p.eb?'<span class="eb">EasyBroker ✓</span>':''}<span class="ph-cnt">📷 ${p.fotos}</span></div><div class="pb"><span class="muted">${p.cl} · ${p.op}${p.ex?' · Exclusiva':''}</span><b>${p.t}</b><span class="price">${p.op==='Renta'?money(p.p)+' /mes':money(p.p)}</span><span class="meta">${p.m2?p.m2+' m²':''}${p.rec?' · '+p.rec+' rec. · '+p.ban+(p.ban===1?' baño':' baños'):''}</span><span class="meta">Propietario: ${p.prop} · ${p.as}</span>${p.pr?`<div class="prow"><span>📅 ${p.pr.dias} días</span><span>👁 ${p.pr.vis}</span><span>💬 ${p.pr.con}</span><span class="pill ${SEM[p.pr.sem][1]}">${SEM[p.pr.sem][0]}</span></div>`:''}</div></div>`).join('')||'<p class="muted">Sin resultados</p>';
   document.querySelectorAll('.prop').forEach(e=>e.onclick=()=>openProp(e.dataset.cl));
 }
 function openProp(cl){
   const p=INV.find(x=>x.cl===cl), op=OPS.find(o=>o.cl===cl);
   openDrawer(`<b>${p.t}</b><small>${p.cl} · ${p.zona}</small>`,`
-    <div class="ph" style="height:170px;border-radius:10px;overflow:hidden">${phSVG(p.h)}<span class="ph-cnt">📷 ${p.fotos} fotos en el Drive de ARX</span></div>
+    <div class="ph" style="height:170px;border-radius:10px;overflow:hidden">${p.img?`<img class="real" src="${p.img}" alt="">`:phSVG(p.h)}<span class="ph-cnt">📷 ${p.fotos} fotos en el Drive de ARX</span></div>
+    ${p.pr?promoBox(p):''}
     <div class="box"><div class="kv">
       <div><span>Precio</span><b>${p.op==='Renta'?money(p.p)+' /mes':money(p.p)}</b></div>
       <div><span>Estatus</span>${pillEst(p.est)}</div>
@@ -475,6 +551,16 @@ function openProp(cl){
     </div></div>
     ${op?`<div class="ia-note"><b>Operación ${op.id}:</b> ${ETAPAS[op.et]}${op.riesgoTxt?' · '+op.riesgoTxt:''}</div><button class="btn" onclick="openOp('${op.id}')">Ver operación</button>`:''}`);
 }
+
+function promoBox(p){const r=p.pr;
+  if(r.sem==='nueva')return `<div class="box"><h4>Promoción</h4><div class="ia-note"><b>IA:</b> ${r.sug}</div>${r.done?`<p class="done">✓ ${r.done}</p>`:`<button class="btn" onclick="promoAcc('${p.cl}')">${r.acc}</button>`}</div>`;
+  return `<div class="box"><h4>Promoción · últimos 7 días <span class="pill ${SEM[r.sem][1]}" style="margin-left:6px">${SEM[r.sem][0]}</span></h4>
+  <table class="ctab"><thead><tr><th>Canal</th><th class="n">Vistas</th><th class="n">Contactos</th></tr></thead><tbody>${canales(r).map(c=>`<tr><td>${c[0]}</td><td class="n">${c[1]}</td><td class="n">${c[2]}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${r.vis}</b></td><td class="n"><b>${r.con}</b></td></tr></tbody></table>
+  <p class="muted" style="margin:8px 0 0;font-size:12px">Publicada hace ${r.dias} días.</p></div>
+  <div class="box"><h4>Precio contra el mercado</h4><div class="mkt"><span>Comparada con ${r.nsim} propiedades parecidas que encontró el Buscador en Inmuebles24 y Lamudi:</span><b class="${r.mkt>0?'up':'dn'}">${r.mkt>0?'+':''}${r.mkt}%</b></div></div>
+  <div class="ia-note"><b>Sugerencia de la IA:</b> ${r.sug}</div>
+  ${r.done?`<p class="done">✓ ${r.done}</p>`:`<button class="btn" onclick="promoAcc('${p.cl}')">${r.acc}</button>`}`}
+function promoAcc(cl){const p=INV.find(x=>x.cl===cl);p.pr.done=p.pr.sem==='nueva'?'Publicada en EasyBroker; de ahí sale a Inmuebles24 y Lamudi.':'Listo: quedó en la bitácora y el asesor recibe la tarea; nada sale al propietario sin que el asesor lo autorice.';if(p.pr.sem==='nueva'){p.eb=true}renderInv();openProp(cl)}
 
 function renderOps(){
   const L=OPS.filter(o=>vis(o.as));
@@ -521,8 +607,51 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>show(t.dataset.v));
 
 $('#fOri').innerHTML+=Object.keys(ORI_COL).map(o=>`<option>${o}</option>`).join('');
 ['#qCap','#fEst','#fOri'].forEach(s=>$(s).addEventListener('input',renderCap));
-['#qInv','#fInv','#fOp'].forEach(s=>$(s).addEventListener('input',renderInv));
+['#qInv','#fInv','#fOp','#fPr'].forEach(s=>$(s).addEventListener('input',renderInv));
 $('#rol').onchange=e=>{ROL=e.target.value;renderAll()};
+
+/* ===== Formularios reales dentro del portal ===== */
+const HOOK_ALTA='webhook/registro-propiedad';
+let REAL=false;
+function setMode(){REAL=$('#swReal').checked;const t=$('#modeTxt');t.className='mode-txt'+(REAL?' real':'');t.textContent=REAL?'Registro real: se guarda en el sistema, se crea la carpeta en Drive y se mandan los correos de confirmación.':'Modo práctica: el formulario funciona completo pero no se guarda nada; la propiedad solo aparece en este Inventario.'}
+$('#swReal').onchange=setMode;setMode();
+function fitFrame(f){try{const d=f.contentDocument;const h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);f.style.height=Math.max(900,h+20)+'px'}catch(e){}}
+function skin(f,hide){
+  try{const d=f.contentDocument,w=f.contentWindow;if(!d||!d.head)return;
+    if(!d.getElementById('arxSkin')){const l=d.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap';d.head.appendChild(l);
+      const st=d.createElement('style');st.id='arxSkin';st.textContent="body,body *:not(svg):not(path){font-family:'Manrope',system-ui,sans-serif!important}"+hide;d.head.appendChild(st)}
+    try{new w.ResizeObserver(()=>fitFrame(f)).observe(d.body)}catch(e){}
+    fitFrame(f);setTimeout(()=>fitFrame(f),600);
+  }catch(e){}
+}
+function hookAlta(f){
+  try{const w=f.contentWindow;if(w.__arx)return;w.__arx=true;const of=w.fetch.bind(w);
+    w.fetch=async(url,opt)=>{
+      if(String(url).includes(HOOK_ALTA)){let pl=null;try{pl=JSON.parse(opt.body)}catch(e){}
+        const resp=REAL?await of(url,opt):new w.Response('{"ok":true}',{status:200,headers:{'Content-Type':'application/json'}});
+        if(resp.ok&&pl)addFromForm(pl);
+        return resp}
+      return of(url,opt)}
+  }catch(e){}
+}
+function addFromForm(pl){
+  const n=Math.max(...INV.map(p=>+p.cl.slice(4)))+1, cl='ARX-'+String(n).padStart(3,'0');
+  const op=pl.operacion==='renta'?'Renta':'Venta';
+  const tipo=(pl.tipo_propiedad||'Propiedad').replace(/_/g,' ');const T=tipo.charAt(0).toUpperCase()+tipo.slice(1);
+  const u=pl.ubicacion||{},c=pl.caracteristicas||{};
+  const asesor=(pl.agente&&pl.agente.nombre)||'Asesor';
+  INV.unshift({cl,t:`${T} en ${u.colonia||u.ciudad||'zona por definir'}`,zona:u.colonia||u.ciudad||'',op,p:pl.precio||0,ex:pl.propietario&&pl.propietario.exclusividad==='si',com:op==='Renta'?100:5,est:'Disponible',as:asesor,prop:(pl.propietario&&pl.propietario.nombre)||'Sin nombre',m2:c.sup_total||0,rec:c.recamaras||0,ban:(c.banos||0)+((c.medios_banos||0)?.5:0),fotos:pl.fotos_count||0,docs:((pl.documentos||[]).length)+' cargados',fecha:'hoy',eb:false,h:Math.floor(Math.random()*360),img:pl.fotos&&pl.fotos[0]?pl.fotos[0].base64:null,nueva:true,
+    pr:{dias:0,vis:0,con:0,sem:'nueva',sug:`Recién registrada${REAL?' en el sistema':' en modo práctica'}: la IA ya escribió la descripción y el expediente quedó en su carpeta. Falta publicarla en EasyBroker.`,acc:'Publicar en EasyBroker'}});
+  if(!ASES.includes(asesor)&&ROL!=='dir'){}
+  renderInv();toast(`${cl} registrada · ya aparece en Inventario`,()=>{show('inventario');openProp(cl)});
+}
+let tT;function toast(msg,go){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.innerHTML=`<span>✓ ${msg}</span><button>Ver</button>`;t.querySelector('button').onclick=()=>{t.classList.remove('on');go()};t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),7000)}
+const fA=$('#frAlta'),fB=$('#frBus');
+fA.addEventListener('load',()=>{skin(fA,'.topbar{display:none!important}');hookAlta(fA)});
+fB.addEventListener('load',()=>{skin(fB,'body>header{display:none!important}body{background:#fff!important}')});
+function loadFrame(f){if(!f.src)f.src=f.dataset.src}
+$('#btnNewSearch').onclick=()=>{fB.src=fB.dataset.src};
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.v==='alta')loadFrame(fA);if(t.dataset.v==='buscar')loadFrame(fB)}));
 MAILS[0].est='Por autorizar';
 function renderAll(){renderInicio();renderCap();renderInv();renderOps();renderMails();updMailCnt()}
 renderAll();
