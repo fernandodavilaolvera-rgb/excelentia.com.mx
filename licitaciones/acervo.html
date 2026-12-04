@@ -253,7 +253,8 @@ const fecha=f=>{if(!f)return'';const[y,m,d]=String(f).slice(0,10).split('-');ret
 const TIPO=id=>A.tipos[id]?A.tipos[id][1]:'';
 const norm=t=>String(t||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]+/g,' ').trim();
 const txt=v=>v==null?'':(typeof v==='object'?Object.values(v).filter(Boolean).join(', '):String(v));
-const drive=id=>id?`<a class="liga" href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener">Ver PDF</a>`:'';
+const verLink=doc=>doc&&doc.dr?`<a class="liga" href="#" onclick="event.preventDefault();event.stopPropagation();verPdf(${doc.k})">Ver PDF</a>`:'';
+async function verPdf(id){const w=window.open('about:blank','_blank');try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,accion:'pdf',datos:{documento_id:id}})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'sin archivo');if(w)w.location=j.url;else location.href=j.url}catch(e){if(w)w.close();alert('No se pudo abrir el PDF: '+e.message)}}
 try{CLAVE=localStorage.getItem('licit_clave')||'';USR=localStorage.getItem('acervo_usuario')||''}catch(e){}
 document.getElementById('clave').value=CLAVE;document.getElementById('usuario').value=USR;
 
@@ -286,9 +287,9 @@ function cargar(a){
  document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="n ${k[3]}">${k[0]}</div><div class="l">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
  document.getElementById('barra').innerHTML=['vig','ren','ven','pdef'].map(e=>`<span style="width:${cnt[e]*100/tot}%;background:${COL[e]}"></span>`).join('');
  document.getElementById('leyenda').innerHTML=['vig','ren','ven','pdef'].map(e=>`<span><span class="dot" style="background:${COL[e]}"></span>${NOM[e]}: ${fmt(cnt[e])}</span>`).join('');
- document.getElementById('topDocs').innerHTML=[...A.docs].sort((a,b)=>b.mods.length-a.mods.length).slice(0,10).map(d=>`<tr><td>${esc(nomDoc(d))}<div>${drive(d.dr)}</div></td><td>${esc(marcaDe(d))}</td><td><b>${d.mods.length}</b></td><td>${estDe(d)}</td></tr>`).join('');
+ document.getElementById('topDocs').innerHTML=[...A.docs].sort((a,b)=>b.mods.length-a.mods.length).slice(0,10).map(d=>`<tr><td>${esc(nomDoc(d))}<div>${verLink(d)}</div></td><td>${esc(marcaDe(d))}</td><td><b>${d.mods.length}</b></td><td>${estDe(d)}</td></tr>`).join('');
  const vd=A.docs.filter(d=>d.f[0]&&d.f[0]>=A.hoy&&d.f[0]<=lim90).sort((a,b)=>a.f[0]<b.f[0]?-1:1);
- document.getElementById('vence').innerHTML=vd.map(d=>`<tr><td style="white-space:nowrap">${fecha(d.f[0])}</td><td>${esc(nomDoc(d))}${d.num?'<div class="liga">'+esc(d.num)+'</div>':''}</td><td>${esc(marcaDe(d))}</td><td>${d.mods.length}</td><td class="no-print">${drive(d.dr)}</td></tr>`).join('')||'<tr><td colspan="5">Nada vence en los próximos 90 días.</td></tr>';
+ document.getElementById('vence').innerHTML=vd.map(d=>`<tr><td style="white-space:nowrap">${fecha(d.f[0])}</td><td>${esc(nomDoc(d))}${d.num?'<div class="liga">'+esc(d.num)+'</div>':''}</td><td>${esc(marcaDe(d))}</td><td>${d.mods.length}</td><td class="no-print">${verLink(d)}</td></tr>`).join('')||'<tr><td colspan="5">Nada vence en los próximos 90 días.</td></tr>';
  const sel=document.getElementById('fm');sel.innerHTML='<option value="">Todas las marcas</option>'+marcas.map(m=>`<option>${esc(m)}</option>`).join('');
  pinta();prepAlta();pqPinta();
 }
@@ -305,7 +306,7 @@ function pinta(keep){
  document.getElementById('cuenta').textContent=fmt(r.length)+' modelos';
  document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t" style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start"><span>${esc(m.mo)} · ${esc(m.ma)}</span><button class="${SEL.has(m.id)?'':'sec'}" style="font-size:11px;padding:.15rem .5rem;flex-shrink:0" onclick="event.stopPropagation();pqToggle(${m.id})">${SEL.has(m.id)?'✓ En paquete':'+ Paquete'}</button></div><div class="s">${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
  <div class="sem">${m.d.map(d=>`<span class="sq" title="${esc(TIPO(d[0]))}: ${NOM[d[1]]}" style="background:${COL[d[1]]}"></span>`).join('')}</div>
- <div class="det"><table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${u?drive(u.dr):''}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
+ <div class="det"><table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${verLink(u)}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
  document.getElementById('btnMas').style.display=r.length>lim?'':'none';
 }
 
@@ -348,7 +349,7 @@ function pintaLectura(j){
  <h3 style="margin-top:.8rem">¿Qué documento del acervo actualiza?</h3>
  <div class="alerta">${mar.length?`${esc(mar.join(', '))}: ${mods.length} modelos en uso; ${enc.length} coinciden con los productos del documento.`:'No encontramos la marca del titular en el acervo; elijan "Documento nuevo" y los modelos que ampara.'}</div>
  <p style="font-size:12.5px;margin:.2rem 0 .4rem">Elijan con el círculo el documento que se actualiza. Si el mismo certificado está guardado más de una vez, marquen "Unir" en las otras copias del mismo tipo: quedan en un solo documento con todos sus modelos.</p>
- <div id="cands">${cands.map((c,i)=>`<div class="mod" style="display:block"><label style="cursor:pointer"><input type="radio" name="cand" value="${c.k}" ${i===0?'checked':''}> <b>${esc(nomDoc(c))}</b> · ${esc(c.n||'sin archivo')}</label><div class="s">Vence ${c.f[0]?fecha(c.f[0]):'sin fecha'} · ampara ${c.mods.length} modelos · ${estDe(c)} ${drive(c.dr)} · <label style="cursor:pointer"><input type="checkbox" class="unir" value="${c.k}" data-tp="${c.tp[0]}"> Unir</label></div></div>`).join('')}
+ <div id="cands">${cands.map((c,i)=>`<div class="mod" style="display:block"><label style="cursor:pointer"><input type="radio" name="cand" value="${c.k}" ${i===0?'checked':''}> <b>${esc(nomDoc(c))}</b> · ${esc(c.n||'sin archivo')}</label><div class="s">Vence ${c.f[0]?fecha(c.f[0]):'sin fecha'} · ampara ${c.mods.length} modelos · ${estDe(c)} ${verLink(c)} · <label style="cursor:pointer"><input type="checkbox" class="unir" value="${c.k}" data-tp="${c.tp[0]}"> Unir</label></div></div>`).join('')}
  <label class="mod" style="display:block;cursor:pointer"><input type="radio" name="cand" value="nuevo" ${cands.length?'':'checked'}> <b>Documento nuevo</b><div class="s">Se crea como ${esc(TIPO(tps[0]))} y se liga a los modelos que marquen abajo</div></label></div>
  <h3 style="margin-top:.8rem">Modelos a ligar <button class="sec no-print" style="font-size:11.5px;padding:.2rem .5rem" onclick="document.querySelectorAll('.mprod').forEach(x=>x.checked=x.dataset.enc==='1')">Marcar los ${enc.length} que coinciden</button> <span style="font-weight:500;color:#8a90a0;font-size:12px">(para un documento nuevo, o para agregar modelos al que se actualiza)</span></h3>
  <div style="max-height:220px;overflow:auto;border:1px solid #eef1f6;border-radius:8px;padding:.3rem .6rem">${mods.length?mods.map(m=>`<label style="display:block;font-size:12.5px;padding:.15rem 0"><input type="checkbox" class="mprod" value="${m.id}" data-enc="${enc.includes(m)?1:0}" ${enc.includes(m)&&!cands.length?'checked':''}> ${esc(m.mo)} <span style="color:#8a90a0">${esc(m.de)}</span></label>`).join(''):'<div style="font-size:12.5px;color:#8a90a0">Sin modelos sugeridos</div>'}</div>
@@ -367,7 +368,7 @@ async function aprobar(){
  const unir=nuevo?[]:[...document.querySelectorAll('.unir:checked')].filter(x=>x.value!==sel&&Number(x.dataset.tp)===cand.tp[0]).map(x=>Number(x.value));
  if(nuevo&&!productos.length){document.getElementById('resAprobar').innerHTML='<div class="alerta">Marquen al menos un modelo para el documento nuevo.</div>';return}
  const sin=document.getElementById('c_sin').checked;
- const datos={documento_id:nuevo?null:Number(sel),tipo_documento_id:nuevo?ULT.tps[0]:null,numero:v('numero'),emisor:v('emisor'),titular:v('titular'),fecha_emision:v('fecha_emision'),vigencia_desde:v('vigencia_desde'),vigencia_hasta:sin?'':v('vigencia_hasta'),sin_vencimiento:sin,archivo_drive_id:ULT.archivo_drive_id||'',archivo_nombre:ULT.nombre||'',lectura_id:ULT.lectura_id||'',productos:prodAgregar,unir,usuario:USR};
+ const datos={documento_id:nuevo?null:Number(sel),tipo_documento_id:nuevo?ULT.tps[0]:null,numero:v('numero'),emisor:v('emisor'),titular:v('titular'),fecha_emision:v('fecha_emision'),vigencia_desde:v('vigencia_desde'),vigencia_hasta:sin?'':v('vigencia_hasta'),sin_vencimiento:sin,archivo_drive_id:ULT.archivo_drive_id||'',archivo_storage:ULT.archivo_storage||'',archivo_nombre:ULT.nombre||'',lectura_id:ULT.lectura_id||'',productos:prodAgregar,unir,usuario:USR};
  const bt=document.getElementById('btnAprobar');bt.disabled=true;
  try{
   const j=await api({accion:'aprobar',datos});const r=j.resultado||{};
