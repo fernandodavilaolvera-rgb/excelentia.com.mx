@@ -105,6 +105,20 @@ footer{max-width:720px;margin:0 auto;padding:0 1rem 2rem;font-size:11.5px;color:
  .mod .det{display:none}
 }
 
+#menu{position:fixed;top:140px;left:max(16px,calc(50% - 360px - 236px));width:210px;background:#fff;border:1px solid #dde1e9;border-radius:12px;padding:.6rem;z-index:20}
+#menu .menu-t{font-size:11px;font-weight:700;color:#8a90a0;text-transform:uppercase;letter-spacing:.6px;padding:.2rem .5rem .4rem}
+#menu a{display:block;font-size:13px;font-weight:600;color:#4a5068;text-decoration:none;padding:.45rem .6rem;border-radius:8px;border-left:3px solid transparent}
+#menu a:hover{background:#e8f0fb;color:#1a3a6b}
+#menu a.on{background:#dce8f7;color:#1a3a6b;border-left-color:#4a9fd4}
+h2[id]{scroll-margin-top:16px}
+@media (max-width:1179px){
+ #menu{position:sticky;top:0;left:auto;width:auto;max-width:720px;margin:0 auto;border-radius:0 0 10px 10px;border-top:none;display:flex;gap:.3rem;overflow-x:auto;padding:.45rem .6rem;white-space:nowrap;box-shadow:0 2px 6px rgba(13,27,62,.08)}
+ #menu .menu-t{display:none}
+ #menu a{display:inline-block;flex:0 0 auto;font-size:12.5px;border-left:none;border-bottom:3px solid transparent;border-radius:6px;padding:.35rem .6rem}
+ #menu a.on{border-bottom-color:#4a9fd4}
+ h2[id]{scroll-margin-top:64px}
+}
+
 .mod input{margin-right:.3rem}
 #cands .mod{border:1px solid #eef1f6;border-radius:8px;margin-bottom:.35rem;padding:.5rem .6rem}
 </style>
@@ -138,9 +152,10 @@ footer{max-width:720px;margin:0 auto;padding:0 1rem 2rem;font-size:11.5px;color:
  </div></div>
 </section>
 
+<nav id="menu" class="no-print" style="display:none"><div class="menu-t">Secciones</div><a href="#s-hoy" data-s="s-hoy">El acervo hoy</a><a href="#s-subir" data-s="s-subir">Subir y actualizar</a><a href="#s-vence" data-s="s-vence">Vence en 90 días</a><a href="#s-amparan" data-s="s-amparan">Más productos amparan</a><a href="#s-explorar" data-s="s-explorar">Explorar por producto</a></nav>
 <div id="app" style="display:none">
 <section>
- <h2>1. El acervo hoy</h2>
+ <h2 id="s-hoy">1. El acervo hoy</h2>
  <div class="kpis" id="kpis"></div>
  <div class="card" style="margin-top:.8rem"><div class="card-b">
   <div style="font-weight:700;font-size:13px">Estado de los documentos que aplican</div>
@@ -150,7 +165,7 @@ footer{max-width:720px;margin:0 auto;padding:0 1rem 2rem;font-size:11.5px;color:
 </section>
 
 <section class="no-print">
- <h2>2. Subir y actualizar un documento</h2>
+ <h2 id="s-subir">2. Subir y actualizar un documento</h2>
  <p>Suban el PDF; la IA lo lee, lo compara contra el acervo y propone qué documento actualizar o si es uno nuevo. Revisen los datos, corrijan lo necesario y aprueben: la actualización llega a todos los modelos ligados.</p>
  <div class="card"><div class="card-b">
   <div class="filtros">
@@ -163,18 +178,18 @@ footer{max-width:720px;margin:0 auto;padding:0 1rem 2rem;font-size:11.5px;color:
 </section>
 
 <section>
- <h2>3. Lo que vence en los próximos 90 días</h2>
+ <h2 id="s-vence">3. Lo que vence en los próximos 90 días</h2>
  <p>El aviso es por documento: una sola renovación resuelve todos los modelos que ampara.</p>
  <div class="card"><div class="tw"><table><thead><tr><th>Vence</th><th>Documento</th><th>Fabricante</th><th>Modelos</th><th class="no-print"></th></tr></thead><tbody id="vence"></tbody></table></div></div>
 </section>
 
 <section>
- <h2>4. Los documentos que más productos amparan</h2>
+ <h2 id="s-amparan">4. Los documentos que más productos amparan</h2>
  <div class="card"><div class="tw"><table><thead><tr><th>Documento</th><th>Fabricante</th><th>Modelos</th><th>Estado</th></tr></thead><tbody id="topDocs"></tbody></table></div></div>
 </section>
 
 <section class="no-print">
- <h2>5. Explorar por producto</h2>
+ <h2 id="s-explorar">5. Explorar por producto</h2>
  <p>Cada cuadrito es un documento con su color de estado; den clic en el producto para ver el detalle.</p>
  <div class="filtros">
   <input id="q" placeholder="Buscar modelo, descripción o marca…" oninput="pinta()">
@@ -216,7 +231,7 @@ async function entrar(){
  try{
   const j=await api({accion:'resumen'});
   try{localStorage.setItem('licit_clave',CLAVE);localStorage.setItem('acervo_usuario',USR)}catch(e){}
-  cargar(j.acervo);document.getElementById('acceso').style.display='none';document.getElementById('app').style.display='';
+  cargar(j.acervo);document.getElementById('acceso').style.display='none';document.getElementById('app').style.display='';document.getElementById('menu').style.display='';activarMenu();
  }catch(e){st.textContent='No se pudo entrar: '+e.message}
 }
 async function recargar(){const j=await api({accion:'resumen'});cargar(j.acervo)}
@@ -322,6 +337,13 @@ async function aprobar(){
   document.querySelector('#resLeer .acc').style.display='none';
   await recargar();
  }catch(e){document.getElementById('resAprobar').innerHTML='<div class="alerta">No se pudo aprobar: '+esc(e.message)+'</div>';bt.disabled=false}
+}
+
+function activarMenu(){
+ const links=[...document.querySelectorAll('#menu a')];
+ links.forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.s);const y=t.getBoundingClientRect().top+window.scrollY-(window.innerWidth<1180?64:16);window.scrollTo({top:y,behavior:'smooth'})});
+ const marca=()=>{let act=links[0];for(const a of links){const t=document.getElementById(a.dataset.s);if(t.getBoundingClientRect().top<140)act=a}links.forEach(a=>a.classList.toggle('on',a===act));if(window.innerWidth<1180)act.scrollIntoView({block:'nearest',inline:'nearest'})};
+ window.addEventListener('scroll',()=>requestAnimationFrame(marca),{passive:true});marca();
 }
 if(CLAVE&&USR)entrar();
 </script>
