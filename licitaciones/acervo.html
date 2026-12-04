@@ -152,7 +152,7 @@ h2[id]{scroll-margin-top:16px}
  </div></div>
 </section>
 
-<nav id="menu" class="no-print" style="display:none"><div class="menu-t">Secciones</div><a href="#s-hoy" data-s="s-hoy">El acervo hoy</a><a href="#s-subir" data-s="s-subir">Subir y actualizar</a><a href="#s-vence" data-s="s-vence">Vence en 90 días</a><a href="#s-amparan" data-s="s-amparan">Más productos amparan</a><a href="#s-explorar" data-s="s-explorar">Explorar por producto</a><a href="#s-alta" data-s="s-alta">Dar de alta</a></nav>
+<nav id="menu" class="no-print" style="display:none"><div class="menu-t">Secciones</div><a href="#s-hoy" data-s="s-hoy">El acervo hoy</a><a href="#s-subir" data-s="s-subir">Subir y actualizar</a><a href="#s-vence" data-s="s-vence">Vence en 90 días</a><a href="#s-amparan" data-s="s-amparan">Más productos amparan</a><a href="#s-explorar" data-s="s-explorar">Explorar por producto</a><a href="#s-paquete" data-s="s-paquete">Paquete documental</a><a href="#s-alta" data-s="s-alta">Dar de alta</a></nav>
 <div id="app" style="display:none">
 <section>
  <h2 id="s-hoy">1. El acervo hoy</h2>
@@ -201,7 +201,22 @@ h2[id]{scroll-margin-top:16px}
 </section>
 
 <section class="no-print">
- <h2 id="s-alta">6. Dar de alta un producto</h2>
+ <h2 id="s-paquete">6. Paquete documental</h2>
+ <p>Elijan los productos de una licitación y descarguen en un ZIP sus documentos, cada uno una sola vez aunque ampare varios productos. El ZIP trae un índice en Excel con el estado de cada documento y lo que falta o está vencido.</p>
+ <div class="card"><div class="card-b">
+  <div class="filtros"><input id="pq_q" placeholder="Buscar modelo, descripción o marca para agregar…" oninput="pqBuscar()"></div>
+  <div id="pq_sug"></div>
+  <h3 style="margin-top:.6rem">Productos en el paquete <span id="pq_n" style="font-weight:500;color:#8a90a0"></span></h3>
+  <div id="pq_sel" style="display:flex;flex-wrap:wrap;gap:.35rem"></div>
+  <div id="pq_res" class="nota" style="display:none"></div>
+  <label style="font-size:12.5px;display:block;margin:.5rem 0"><input type="checkbox" id="pq_solo" checked onchange="pqPinta()"> Solo documentos vigentes y por renovar (los vencidos quedan anotados en el índice)</label>
+  <div class="acc"><button id="btnPaq" onclick="descargarPaquete()">Descargar paquete (ZIP)</button><button class="sec" onclick="SEL.clear();pqPinta();pinta(true)">Vaciar</button></div>
+  <div id="pq_estado" style="font-size:12.5px;color:#4a5068;margin-top:.4rem"></div>
+ </div></div>
+</section>
+
+<section class="no-print">
+ <h2 id="s-alta">7. Dar de alta un producto</h2>
  <p>Para modelos nuevos: capturen los datos y marquen los documentos que le aplican. Proponemos los que suelen pedirse para ese tipo de producto; ajústenlos si hace falta. Después, cada documento se sube en la sección 2.</p>
  <div class="card"><div class="card-b">
   <div class="filtros">
@@ -228,6 +243,7 @@ h2[id]{scroll-margin-top:16px}
 <script>
 const API='https://n8n.excelentia.com.mx/webhook/acervo-api';
 const LEER='https://n8n.excelentia.com.mx/webhook/acervo-leer-documento';
+const PAQ='https://n8n.excelentia.com.mx/webhook/acervo-paquete';const SEL=new Set();
 let A=null,MID={},DK={},marcas=[],lim=40,CLAVE='',USR='',ULT=null;
 const NOM={vig:'Vigente',ven:'Vencido',ren:'Por renovar',pdef:'Sin documento'};
 const COL={vig:'#2e9e5b',ven:'#d9473b',ren:'#e8a33a',pdef:'#c3c8d2'};
@@ -274,7 +290,7 @@ function cargar(a){
  const vd=A.docs.filter(d=>d.f[0]&&d.f[0]>=A.hoy&&d.f[0]<=lim90).sort((a,b)=>a.f[0]<b.f[0]?-1:1);
  document.getElementById('vence').innerHTML=vd.map(d=>`<tr><td style="white-space:nowrap">${fecha(d.f[0])}</td><td>${esc(nomDoc(d))}${d.num?'<div class="liga">'+esc(d.num)+'</div>':''}</td><td>${esc(marcaDe(d))}</td><td>${d.mods.length}</td><td class="no-print">${drive(d.dr)}</td></tr>`).join('')||'<tr><td colspan="5">Nada vence en los próximos 90 días.</td></tr>';
  const sel=document.getElementById('fm');sel.innerHTML='<option value="">Todas las marcas</option>'+marcas.map(m=>`<option>${esc(m)}</option>`).join('');
- pinta();prepAlta();
+ pinta();prepAlta();pqPinta();
 }
 const marcaDe=d=>{const s=[...new Set(d.mods.map(i=>MID[i]&&MID[i].ma).filter(Boolean))];return s.length>2?s.slice(0,2).join(', ')+' y otras':s.join(', ')};
 const estDe=d=>d.fd?'<span class="chip e-ren">Fechas por confirmar</span>':`<span class="chip e-${d.e[0]}">${NOM[d.e[0]]}</span>`;
@@ -287,7 +303,7 @@ function pinta(keep){
   if(fe==='ok'&&es.some(e=>e!=='vig'))return false;if(fe&&fe!=='ok'&&!es.includes(fe))return false;
   if(q&&!norm(m.mo+' '+m.de+' '+m.ma+' '+m.ta).includes(q))return false;return true;});
  document.getElementById('cuenta').textContent=fmt(r.length)+' modelos';
- document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t">${esc(m.mo)} · ${esc(m.ma)}</div><div class="s">${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
+ document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t" style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start"><span>${esc(m.mo)} · ${esc(m.ma)}</span><button class="${SEL.has(m.id)?'':'sec'}" style="font-size:11px;padding:.15rem .5rem;flex-shrink:0" onclick="event.stopPropagation();pqToggle(${m.id})">${SEL.has(m.id)?'✓ En paquete':'+ Paquete'}</button></div><div class="s">${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
  <div class="sem">${m.d.map(d=>`<span class="sq" title="${esc(TIPO(d[0]))}: ${NOM[d[1]]}" style="background:${COL[d[1]]}"></span>`).join('')}</div>
  <div class="det"><table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${u?drive(u.dr):''}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
  document.getElementById('btnMas').style.display=r.length>lim?'':'none';
@@ -383,6 +399,38 @@ async function altaProducto(){
   ['a_modelo','a_desc'].forEach(id=>document.getElementById(id).value='');document.getElementById('a_dup').textContent='';await recargar();
  }catch(e){out.innerHTML='<div class="alerta">No se pudo dar de alta: '+esc(e.message)+'</div>'}
  bt.disabled=false;
+}
+
+function pqToggle(id){SEL.has(id)?SEL.delete(id):SEL.add(id);pqPinta();pinta(true)}
+function pqBuscar(){
+ const q=norm(document.getElementById('pq_q').value);const box=document.getElementById('pq_sug');
+ if(q.length<2){box.innerHTML='';return}
+ const r=A.mods.filter(m=>norm(m.mo+' '+m.de+' '+m.ma+' '+m.ta).includes(q)).slice(0,12);
+ box.innerHTML=r.map(m=>`<div class="mod" style="display:flex;justify-content:space-between;align-items:center;gap:.5rem" onclick="pqToggle(${m.id});pqBuscar()"><span><b>${esc(m.mo)}</b> · ${esc(m.ma)} <span class="s">${esc(m.de)}</span></span><span class="chip ${SEL.has(m.id)?'e-vig':'e-pdef'}">${SEL.has(m.id)?'Agregado':'Agregar'}</span></div>`).join('')||'<div class="s" style="padding:.4rem 0">Sin coincidencias</div>';
+}
+function pqPinta(){
+ if(!A)return;const ids=[...SEL];const solo=document.getElementById('pq_solo').checked;
+ document.getElementById('pq_n').textContent='('+ids.length+')';
+ document.getElementById('pq_sel').innerHTML=ids.map(i=>{const m=MID[i];return m?`<span class="chip e-pdef" style="font-size:12px;padding:.25rem .6rem">${esc(m.mo)} <a href="#" onclick="event.preventDefault();pqToggle(${i})" style="color:#b3261e;text-decoration:none;margin-left:.3rem">×</a></span>`:''}).join('')||'<span class="s">Todavía no hay productos; búsquenlos arriba o usen "+ Paquete" en Explorar por producto.</span>';
+ const docs=new Set();let ven=0,sin=0,ren=0;
+ ids.forEach(i=>{const m=MID[i];if(!m)return;m.d.forEach(d=>{if(d[1]==='pdef')sin++;else if(d[1]==='ven'){ven++;if(!solo&&d[3])docs.add(d[3])}else{if(d[1]==='ren')ren++;if(d[3])docs.add(d[3])}})});
+ const res=document.getElementById('pq_res');
+ if(!ids.length){res.style.display='none';return}
+ res.style.display='';res.innerHTML=`El paquete lleva <b>${docs.size}</b> documentos para ${ids.length} productos.${ren?` ${ren} están por renovar.`:''}${ven?` <b>${ven}</b> requisitos están vencidos${solo?' y no se incluyen':''}.`:''}${sin?` <b>${sin}</b> están sin documento.`:''} Todo queda anotado en el índice.`;
+}
+async function descargarPaquete(){
+ const st=document.getElementById('pq_estado'),bt=document.getElementById('btnPaq');
+ if(!SEL.size){st.textContent='Agreguen al menos un producto.';return}
+ bt.disabled=true;const t0=Date.now();const tick=setInterval(()=>st.textContent='Armando el paquete… '+Math.round((Date.now()-t0)/1000)+' s',1000);
+ try{
+  const r=await fetch(PAQ,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,productos:[...SEL],solo_vigentes:document.getElementById('pq_solo').checked,usuario:USR})});
+  if(!r.ok)throw new Error('el servidor respondió '+r.status);
+  const blob=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const mm=/filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd);
+  const nombre=mm?decodeURIComponent(mm[1]):'Paquete_documental_Pharmacur_'+new Date().toISOString().slice(0,10)+'.zip';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  st.textContent='Listo en '+Math.round((Date.now()-t0)/1000)+' s · '+(blob.size/1048576).toFixed(1)+' MB · '+nombre;
+ }catch(e){st.textContent='No se pudo armar el paquete: '+e.message}
+ finally{clearInterval(tick);bt.disabled=false}
 }
 function activarMenu(){
  const links=[...document.querySelectorAll('#menu a')];
