@@ -139,10 +139,12 @@ body.ed .tarea:hover,body.ed.fer tr[data-t]:hover td,body.ed.fer tr[data-g]:hove
 }
 </style></head><body>
 <div class="barra"><div class="top"><div class="marca">Alondra 25<small>Remodelación y mudanza</small></div><span class="chip" id="chip">Cargando…</span><button class="btn-ed no-print" id="btnRec" aria-label="Recargar" title="Recargar">↻</button><button class="btn-ed no-print" id="btnEd">Editar</button></div>
-<nav class="tabs no-print" id="tabs"><button data-v="resumen" class="on">Resumen</button><button data-v="gastos">Gastos</button><button data-v="pendientes">Pendientes</button><button data-v="presupuesto">Presupuesto</button><button data-v="mudanza">Mudanza</button></nav></div>
+<nav class="tabs no-print" id="tabs"><button data-v="resumen" class="on">Resumen</button><button data-v="gastos">Gastos</button><button data-v="caja">Dinero de Jorge</button><button data-v="pendientes">Pendientes</button><button data-v="presupuesto">Presupuesto</button><button data-v="mudanza">Mudanza</button></nav></div>
 <main class="wrap">
 <section class="vista on" id="v-resumen"><h2>Resumen</h2><p class="ayuda">Tope de la remodelación, lo estimado, lo gastado y cómo vamos por fase.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><button class="btn sec" onclick="abrirAjustes()">Ajustes</button></div><div id="resumen"></div></section>
 <section class="vista" id="v-gastos"><h2>Gastos</h2><p class="ayuda">Todo lo que se ha pagado, del más reciente al más antiguo.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><span class="ayuda" style="margin:0;align-self:center">Toca un gasto para corregirlo o borrarlo.</span></div><div id="gastos"></div></section>
+<section class="vista" id="v-caja"><h2>Dinero de Jorge</h2><p class="ayuda">Lo que le has dado a Jorge para compras y en qué lo ha gastado, para aclarar cualquier duda al momento.</p>
+<div class="acciones solo-ed no-print"><button class="btn" onclick="abrirEntrega()">Registrar entrega</button><button class="btn sec" onclick="abrirGasto(null,true)">Registrar compra de Jorge</button></div><div id="caja"></div></section>
 <section class="vista" id="v-pendientes"><h2>Pendientes</h2><p class="ayuda">Los pendientes de la obra en el orden en que conviene hacerlos. Toca una categoría para abrirla.</p>
 <div class="acciones solo-edt no-print"><button class="btn" onclick="abrirTarea()">Agregar pendiente</button><span class="ayuda" style="margin:0;align-self:center">Toca el círculo para terminar un paso o regresarlo a pendiente; usa las flechas para ordenarlos por prioridad y toca el texto para editarlo.</span></div><div class="seg no-print" id="filtro"><button data-f="todos" class="on">Todos</button><button data-f="Jorge">Jorge</button><button data-f="Fer">Fer</button><button data-f="abiertos">Sin terminar</button></div><div id="pendientes"></div></section>
 <section class="vista" id="v-presupuesto"><h2>Presupuesto</h2><p class="ayuda">Cuánto creemos que costará cada pendiente (material más mano de obra) contra lo que ya se gastó en él. Los que no tienen cotización dicen "por estimar". Toca una categoría para abrirla.</p><div class="acciones solo-ed no-print"><span class="ayuda" style="margin:0">Toca un paso para poner su estimado.</span></div><div id="presupuesto"></div></section>
@@ -201,6 +203,7 @@ function pintar(){
   const gs=[...G].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   $('gastos').innerHTML=gs.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th class="m">Monto<span class="th-tot">${mx(gas)}</span></th></tr></thead><tbody>${gs.map(g=>`<tr data-g="${g.id}"><td style="white-space:nowrap">${fecha(g.fecha)}</td><td>${esc(g.concepto)}<span class="sub">${esc(tn[g.tarea]||'Sin pendiente asignado')}${g.proveedor?' · '+esc(g.proveedor):''}${g.nota?' · '+esc(g.nota):''}</span></td><td>${esc(g.tipo)}</td><td class="m">${mx(g.monto)}</td></tr>`).join('')}
    <tr class="tot"><td colspan="3">Total</td><td class="m">${mx(gas)}</td></tr></tbody></table></div>`:'<div class="tarjeta vacio">Todavía no hay gastos registrados.</div>';
+  pintarCaja();
   if(D.actualizado)$('pie').textContent='Actualizado el '+new Date(D.actualizado).toLocaleString('es-MX',{dateStyle:'long',timeStyle:'short'});
 }
 let filtro='todos';
@@ -262,7 +265,8 @@ document.addEventListener('click',e=>{if(!document.body.classList.contains('ed')
   const tc=e.target.closest('.tarea .cuerpo');if(tc){abrirTarea(tc.parentElement.dataset.id);return;}
   if(!document.body.classList.contains('fer'))return;
   const tr=e.target.closest('tr[data-t]');if(tr){abrirTarea(tr.dataset.t);return;}
-  const gr=e.target.closest('tr[data-g]');if(gr){abrirGasto(gr.dataset.g);return;}});
+  const gr=e.target.closest('tr[data-g]');if(gr){abrirGasto(gr.dataset.g);return;}
+  const er=e.target.closest('tr[data-e]');if(er){abrirEntrega(er.dataset.e);return;}});
 function abrirTarea(id){const t=id?D.tareas.find(t=>t.id===id):{fase:0,resp:'Jorge',estado:'pendiente'};
   const op=(arr,v)=>arr.map((x,i)=>`<option value="${typeof x==='string'&&arr===ESTADOS?x:i}" ${(arr===ESTADOS?x===v:i===v)?'selected':''}>${esc(arr===ESTADOS?x[0].toUpperCase()+x.slice(1):(i+1)+'. '+x)}</option>`).join('');
   modal(`<h3>${id?'Editar pendiente':'Nuevo pendiente'}</h3>
@@ -284,7 +288,7 @@ function abrirTarea(id){const t=id?D.tareas.find(t=>t.id===id):{fase:0,resp:'Jor
   if(id)$('bDel').onclick=async()=>{if((D.gastos||[]).some(g=>g.tarea===id)){$('mMsg').textContent='Este paso tiene gastos; muévelos a otro paso antes de borrarlo.';return;}
     if($('bDel').dataset.ok!=='1'){$('bDel').dataset.ok='1';$('bDel').textContent='¿Seguro? Toca otra vez';return;}
     if(await guardar(X=>{X.tareas=X.tareas.filter(t=>t.id!==id);}))cerrar();};}
-function abrirGasto(id){const g=id?D.gastos.find(g=>g.id===id):{fecha:new Date().toLocaleDateString('en-CA'),tipo:'Material'};
+function abrirGasto(id,caja){const g=id?D.gastos.find(g=>g.id===id):{fecha:new Date().toLocaleDateString('en-CA'),tipo:'Material',caja:!!caja,proveedor:caja?'Jorge':undefined};
   const ops=(D.fases||[]).map((f,i)=>`<optgroup label="${i+1}. ${esc(f)}">${D.tareas.filter(t=>t.fase===i).map(t=>`<option value="${t.id}" ${t.id===g.tarea?'selected':''}>${esc(t.titulo)} · ${esc(t.zona)}</option>`).join('')}</optgroup>`).join('');
   modal(`<h3>${id?'Editar gasto':'Nuevo gasto'}</h3>
   <div class="dos"><div class="campo"><label>Fecha</label><input id="gFec" type="date" value="${esc(g.fecha)}"></div>
@@ -294,10 +298,11 @@ function abrirGasto(id){const g=id?D.gastos.find(g=>g.id===id):{fecha:new Date()
   <div class="dos"><div class="campo"><label>Tipo</label><select id="gTip"><option ${g.tipo==='Material'?'selected':''}>Material</option><option ${g.tipo==='Mano de obra'?'selected':''}>Mano de obra</option></select></div>
   <div class="campo"><label>Proveedor</label><input id="gPro" value="${esc(g.proveedor)}"></div></div>
   <div class="campo"><label>Nota</label><input id="gNot" value="${esc(g.nota)}"></div>
+  <label class="campo" style="display:flex;gap:.5rem;align-items:center;font-size:14px;font-weight:600"><input id="gCaja" type="checkbox" style="width:20px;min-height:20px" ${g.caja?'checked':''}> Lo pagó Jorge con el dinero que le diste</label>
   <div class="msg" id="mMsg"></div>
   <div class="pie-m">${id?'<button class="btn peligro izq" id="bDel">Borrar</button>':''}<button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="bOk">Guardar</button></div>`);
   $('bOk').onclick=async()=>{const m=num($('gMon').value),c=$('gCon').value.trim();if(!m||!c){$('mMsg').textContent='Falta el concepto o el monto';return;}
-    const v={fecha:$('gFec').value,monto:m,concepto:c,tarea:$('gTar').value||undefined,tipo:$('gTip').value,proveedor:$('gPro').value.trim()||undefined,nota:$('gNot').value.trim()||undefined};
+    const v={fecha:$('gFec').value,monto:m,concepto:c,tarea:$('gTar').value||undefined,tipo:$('gTip').value,proveedor:$('gPro').value.trim()||undefined,nota:$('gNot').value.trim()||undefined,caja:$('gCaja').checked||undefined};
     $('bOk').disabled=true;if(await guardar(X=>{X.gastos=X.gastos||[];const o=Object.assign({id:id||nid('g')},v);for(const k in o)if(o[k]===undefined)delete o[k];
       if(id){const i=X.gastos.findIndex(x=>x.id===id);X.gastos[i]=o;}else X.gastos.push(o);}))cerrar();};
   if(id)$('bDel').onclick=async()=>{if($('bDel').dataset.ok!=='1'){$('bDel').dataset.ok='1';$('bDel').textContent='¿Seguro? Toca otra vez';return;}
@@ -333,6 +338,28 @@ function abrirItem(id){const i=id?M.items.find(x=>x.id===id):{cantidad:1,estado:
     $('bOk').disabled=true;if(await guardarM(X=>{X.items=X.items||[];if(id){const k=X.items.findIndex(x=>x.id===id);X.items[k]=Object.assign({id},v);}else X.items.push(Object.assign({id:nid('m')},v));}))cerrar();};
   if(id)$('bDel').onclick=async()=>{if($('bDel').dataset.ok!=='1'){$('bDel').dataset.ok='1';$('bDel').textContent='¿Seguro? Toca otra vez';return;}
     if(await guardarM(X=>{X.items=X.items.filter(x=>x.id!==id);}))cerrar();};}
+function pintarCaja(){const E=[...(D.entregas_jorge||[])].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const C=(D.gastos||[]).filter(g=>g.caja).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const dado=E.reduce((a,e)=>a+(+e.monto||0),0),usado=C.reduce((a,g)=>a+(+g.monto||0),0),saldo=dado-usado;
+  const tn=Object.fromEntries((D.tareas||[]).map(t=>[t.id,t.titulo]));
+  $('caja').innerHTML=`<div class="kpis"><div class="kpi"><div class="l">Tiene ahorita</div><div class="n ${saldo<0?'over':''}">${mx(saldo)}</div><div class="s">${saldo<0?'Gastó más de lo que le diste':'Lo que le queda por comprobar'}</div></div>
+   <div class="kpi"><div class="l">Comprobado</div><div class="n">${mx(usado)}</div><div class="s">${C.length} compras</div></div>
+   <div class="kpi"><div class="l">Le has dado</div><div class="n">${mx(dado)}</div><div class="s">${E.length} entregas</div></div>
+   <div class="kpi"><div class="l">Última entrega</div><div class="n">${E[0]?mx(E[0].monto):'—'}</div><div class="s">${E[0]?fecha(E[0].fecha):''}</div></div></div>
+   <div class="seccion-t">En qué se gastó</div>${C.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Concepto</th><th class="m">Monto<span class="th-tot">${mx(usado)}</span></th></tr></thead><tbody>${C.map(g=>`<tr data-g="${g.id}"><td style="white-space:nowrap">${fecha(g.fecha)}</td><td>${esc(g.concepto)}<span class="sub">${[g.proveedor&&g.proveedor!=='Jorge'?g.proveedor:'',tn[g.tarea]||'',g.nota||''].filter(Boolean).map(esc).join(' · ')}</span></td><td class="m">${mx(g.monto)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="tarjeta vacio">Todavía no hay compras comprobadas.</div>'}
+   <div class="seccion-t">Lo que le has dado</div>${E.length?`<div class="tabla-w"><table><thead><tr><th>Fecha</th><th>Nota</th><th class="m">Monto<span class="th-tot">${mx(dado)}</span></th></tr></thead><tbody>${E.map(e=>`<tr data-e="${e.id}"><td style="white-space:nowrap">${fecha(e.fecha)}</td><td>${esc(e.nota)}</td><td class="m">${mx(e.monto)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="tarjeta vacio">Todavía no hay entregas.</div>'}`;}
+function abrirEntrega(id){const e=id?(D.entregas_jorge||[]).find(x=>x.id===id):{fecha:new Date().toLocaleDateString('en-CA')};
+  modal(`<h3>${id?'Editar entrega':'Nueva entrega a Jorge'}</h3>
+  <div class="dos"><div class="campo"><label>Fecha</label><input id="eFec" type="date" value="${esc(e.fecha)}"></div>
+  <div class="campo"><label>Monto</label><input id="eMon" inputmode="decimal" value="${e.monto??''}" placeholder="$"></div></div>
+  <div class="campo"><label>Nota</label><input id="eNot" value="${esc(e.nota)}"></div><div class="msg" id="mMsg"></div>
+  <div class="pie-m">${id?'<button class="btn peligro izq" id="bDel">Borrar</button>':''}<button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="bOk">Guardar</button></div>`);
+  $('bOk').onclick=async()=>{const m=num($('eMon').value);if(!m){$('mMsg').textContent='Falta el monto';return;}
+    const v={fecha:$('eFec').value,monto:m,nota:$('eNot').value.trim()||undefined};
+    $('bOk').disabled=true;if(await guardar(X=>{X.entregas_jorge=X.entregas_jorge||[];const o=Object.assign({id:id||nid('e')},v);if(o.nota===undefined)delete o.nota;
+      if(id){const k=X.entregas_jorge.findIndex(x=>x.id===id);X.entregas_jorge[k]=o;}else X.entregas_jorge.push(o);}))cerrar();};
+  if(id)$('bDel').onclick=async()=>{if($('bDel').dataset.ok!=='1'){$('bDel').dataset.ok='1';$('bDel').textContent='¿Seguro? Toca otra vez';return;}
+    if(await guardar(X=>{X.entregas_jorge=X.entregas_jorge.filter(x=>x.id!==id);}))cerrar();};}
 $('velo').addEventListener('click',e=>{if(e.target.id==='velo')cerrar();});
 cargar();
 </script></body></html>
