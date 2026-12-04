@@ -134,6 +134,9 @@ details.mas[open] summary{margin-bottom:8px}
 .viaje-card .folio.pendiente{color:var(--bermellon)}
 .viaje-card .socio{font-weight:500}
 .viaje-card .det{font-size:13px;color:var(--texto2)}
+.btn-idioma{font:inherit;font-size:12px;letter-spacing:.08em;background:transparent;border:1px solid rgba(246,243,238,.5);color:#F6F3EE;border-radius:999px;padding:6px 14px;cursor:pointer}
+.btn-idioma:hover{background:rgba(246,243,238,.12)}
+.kana{font-size:.82em;opacity:.75;font-weight:400}
 .btn-refrescar{font:inherit;font-size:inherit;background:none;border:none;padding:0;color:var(--indigo);text-decoration:underline;cursor:pointer}
 .columna.soltar{outline:2px dashed var(--indigo);outline-offset:-4px}
 .viaje-card.arrastrando{opacity:.45}
@@ -260,6 +263,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
       <a href="#t-prosp">Prospectos</a>
       <a href="#t-tareas">Pendientes</a>
       <a href="#t-viajes">Viajes</a>
+      <button type="button" class="btn-idioma no-print" id="btn-idioma" title="日本語 / Español">日本語</button>
       <span class="usuario no-print">
         <button type="button" id="btn-usuario" aria-haspopup="true" aria-expanded="false">Mi cuenta</button>
         <div class="menu-usuario" id="menu-usuario" hidden>
@@ -362,20 +366,72 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     clearTimeout(aviso._t); aviso._t = setTimeout(function () { a.hidden = true; }, 4200);
   }
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  // ---------- idioma: toda la pantalla en japonés con un solo botón ----------
+  var JA = {
+    'Hoy': '今日', 'Respuestas': '返信', 'Acercamientos': 'アプローチ', 'Prospectos': '見込み客', 'Pendientes': '保留事項', 'Viajes': '旅行',
+    'Mi cuenta': 'マイアカウント', 'Actualizar datos': 'データを更新', 'Cambiar contraseña': 'パスワード変更', 'Imprimir': '印刷', 'Salir': 'ログアウト',
+    'Vista del día': '本日のビュー', 'Lo que necesita una decisión hoy aparece primero; lo demás sigue su curso.': '今日判断が必要なものが先に表示されます。その他はそのまま進行します。',
+    'Acceso de solo lectura: puedes consultar todo, sin aprobar ni modificar.': '閲覧専用アクセス：すべて確認できますが、承認や変更はできません。',
+    'Actualizar': '更新', 'Viajes activos': '進行中の旅行', 'Alertas': 'アラート', 'Atención': '対応', 'Respuestas por revisar': '確認待ちの返信',
+    'Motor comercial': '営業エンジン', 'Acercamientos por aprobar': '承認待ちのアプローチ', 'Prospectos y su calificación': '見込み客と評価',
+    'Agregar prospecto': '見込み客を追加', 'Operación': 'オペレーション', 'Pendientes del equipo': 'チームの保留事項', 'Memoria': 'メモリー',
+    'Viajes por etapa': '段階別の旅行', 'Cargando la memoria…': '読み込み中…',
+    'ENSO OS · datos en vivo de la memoria empresarial. Ningún correo sale sin aprobación humana.': 'ENSO OS ・ 企業メモリーのライブデータ。人の承認なしにメールが送信されることはありません。',
+    'Situación': '状況', 'Impacto': '影響', 'Recomendación': '推奨', 'Decisión': '判断', 'Para dirección': '経営向け', 'Para operaciones': 'オペレーション向け',
+    'Nivel': 'レベル', 'Atendida': '対応済み', 'Descartar': '却下', 'Resuelta': '解決済み', 'Todas': 'すべて', 'Asignar folio': 'フォリオを設定',
+    'Ver menos': '表示を減らす', 'Sin pendientes.': '保留事項はありません。', 'Detalle': '詳細', 'Correo: ': 'メール：',
+    'Folio pendiente': 'フォリオ未設定', 'Por confirmar': '確認待ち', 'Referencia no resuelta': '未解決の参照', 'Cliente directo · ': '直接顧客・',
+    'Sin agencia ligada': 'エージェンシー未設定', 'Nadie viajando hoy': '本日旅行中の方はいません',
+    'Sin viajes terminados en los últimos 30 días': '過去30日間に終了した旅行はありません', 'Sin viajes activos.': '進行中の旅行はありません。',
+    'Agencia': 'エージェンシー', 'Red': 'ネットワーク', 'Contacto principal': '主担当者', 'Fechas': '日程', 'Viajeros': '人数', 'Presupuesto': '予算',
+    'Ocasión': '目的', 'Pago': '支払い', 'Origen': '経路', 'En esta etapa desde': 'この段階の開始日', 'Referencias anteriores': '以前の参照番号',
+    'Correos ligados': '関連メール数', 'Sin fechas': '日程未定', ' (cliente directo)': '（直接顧客）', 'Intereses': '興味・関心',
+    'Personas en el viaje': '旅行の関係者', 'Pendientes abiertos': '未対応の保留事項', 'prioridad ': '優先度 ', 'Sin pendientes abiertos.': '未対応の保留事項はありません。',
+    'Notas fuera del correo': 'メール以外のメモ', 'Correos resumidos': 'メールの要約', 'Enviado': '送信', 'Recibido': '受信', '(sin asunto)': '（件名なし）',
+    'Sin correos ligados todavía.': '関連メールはまだありません。', 'Historial de cambios': '変更履歴', 'Se registró en la memoria': 'メモリーに登録',
+    'Etapa': '段階', 'Ficha del viaje': '旅行の詳細', 'Consultando la memoria…': '読み込み中…', 'Resultado: ': '結果：',
+    'Cambiar etapa': '段階を変更', 'Cambiar': '変更', 'Cancelar': 'キャンセル',
+    'alta': '高', 'media': '中', 'baja': '低',
+    'Alertas de viajes': '旅行アラート', 'Todas de nivel 1': 'すべてレベル1', 'Ninguna escalada': 'エスカレーションなし', 'Motor comercial apagado': '営業エンジン停止中',
+    'Sin viajes en curso': '進行中の旅行なし', 'Ninguno urgente': '緊急なし', 'Memoria al día': 'メモリー最新',
+    'No hay respuestas por revisar. Cuando llegue una consulta nueva a info@, su borrador aparecerá aquí y dentro del mismo hilo en Gmail.': '確認待ちの返信はありません。info@ に新しい問い合わせが届くと、下書きがここと Gmail の同じスレッドに表示されます。',
+    'No hay acercamientos por aprobar.': '承認待ちのアプローチはありません。',
+    'El motor comercial está apagado. Cuando se encienda con la primera fuente, aquí aparecerá cada acercamiento con su cuenta, la razón de su calificación, las señales y el borrador para aprobar, editar o rechazar.': '営業エンジンは停止中です。稼働後は、各アプローチがアカウント、評価の理由、シグナル、下書きとともにここに表示され、承認・編集・却下できます。',
+    'Todavía no hay prospectos. Con "Agregar prospecto" el equipo registra una agencia o advisor con su sitio; el sistema lee el sitio, lo califica A, B, C o D y explica por qué. En esta etapa no se redacta ni se envía nada.': '見込み客はまだありません。「見込み客を追加」でエージェンシーやアドバイザーをサイトとともに登録すると、システムがサイトを読み取り、A・B・C・Dで評価し理由を説明します。この段階では何も作成・送信されません。'
+  };
+  var ETAPAS_JA = { nueva: '新規', en_calificacion: '評価中', en_diseno: '設計中', propuesta_enviada: '提案送付済み', en_ajustes: '調整中', esperando_cliente: '顧客の返答待ち', confirmada: '確定', en_operacion: '手配中', en_viaje: '旅行中', post_viaje: '旅行後' };
+  var ROLES_JA = { operaciones: 'オペレーション', direccion: '経営', aprobador: '承認', excelentia: 'ExcelentIA', sin_rol: '担当なし' };
+  var ROL_PART_JA = { advisor: 'アドバイザー', viajero: '旅行者', pagador: '支払者', referente: '紹介者', administracion: '管理', otro: 'その他' };
+  var ORIGEN_JA = { correo: 'メール', historial_folio: 'フォリオ履歴', lista_canonica: '旅行リスト', manual: '手動入力', sitio_web: 'ウェブサイトのフォーム' };
+  var CAMPOS_HIST_JA = { estado: '段階', folio: 'フォリオ', fecha_llegada: '到着日', fecha_salida: '出発日', pax: '人数', cuenta_id: 'エージェンシー', contacto_principal_id: '担当者', resultado_comercial: '結果', validacion: '確認状況', nombre: '名称', pago_estado: '支払い', presupuesto: '予算' };
+  function L(es) { return verJapones() && JA[es] ? JA[es] : es; }
+  function kana(k) { return verJapones() && k && k !== '-' ? ' <span class="kana" lang="ja">［' + esc(k) + '］</span>' : ''; }
+  function aplicarIdioma() {
+    var ja = verJapones();
+    document.documentElement.lang = ja ? 'ja' : 'es';
+    var b = $('btn-idioma'); if (b) { b.textContent = ja ? 'Español' : '日本語'; b.setAttribute('aria-pressed', String(ja)); }
+    document.querySelectorAll('nav a, #btn-usuario, #menu-usuario button, .saludo .etiqueta, .saludo p, #aviso-lectura, #btn-refrescar, .bloque-titulo .etiqueta, .bloque-titulo h2, #btn-prospecto, #cargando, main footer').forEach(function (e) {
+      if (e.dataset.es === undefined) e.dataset.es = e.textContent;
+      e.textContent = ja ? (JA[e.dataset.es] || e.dataset.es) : e.dataset.es;
+    });
+    reloj();
+  }
   function fechaCorta(iso) {
     if (!iso) return '';
     var p = String(iso).slice(0, 10).split('-');
+    if (verJapones()) return (p[0] !== String(new Date().getFullYear()) ? p[0] + '年' : '') + parseInt(p[1], 10) + '月' + parseInt(p[2], 10) + '日';
     return parseInt(p[2], 10) + ' ' + MESES[parseInt(p[1], 10) - 1] + (p[0] !== String(new Date().getFullYear()) ? ' ' + p[0] : '');
   }
   function hace(iso) {
     if (!iso) return '';
     var min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (min < 1) return 'hace un momento';
-    if (min < 60) return 'hace ' + min + ' min';
+    var ja = verJapones();
+    if (min < 1) return ja ? 'たった今' : 'hace un momento';
+    if (min < 60) return ja ? min + '分前' : 'hace ' + min + ' min';
     var h = Math.round(min / 60);
-    if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+    if (h < 24) return ja ? h + '時間前' : 'hace ' + h + (h === 1 ? ' hora' : ' horas');
     var d = Math.round(h / 24);
-    return 'hace ' + d + (d === 1 ? ' día' : ' días');
+    return ja ? d + '日前' : 'hace ' + d + (d === 1 ? ' día' : ' días');
   }
   function limpiarNombreViaje(n, folio) {
     var s = String(n || '');
@@ -448,21 +504,23 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   function pintar() {
     var d = estado.datos, u = d.usuario || {};
     var h = new Date().getHours();
-    var saludo = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
-    $('saludo-h1').textContent = saludo + ', ' + String(u.nombre || '').split(' ')[0];
+    var ja = verJapones(), nom = String(u.nombre || '').split(' ')[0];
+    var saludo = ja ? (h < 11 ? 'おはようございます' : (h < 18 ? 'こんにちは' : 'こんばんは')) : (h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches'));
+    $('saludo-h1').textContent = ja ? nom + 'さん、' + saludo : saludo + ', ' + nom;
+    aplicarIdioma();
     $('quien').textContent = (u.nombre || '') + ' · ' + (u.rol_nombre || u.rol || '');
     document.body.classList.toggle('solo-lectura', !!u.solo_lectura);
     $('aviso-lectura').hidden = !u.solo_lectura;
     var i = d.indicadores || {};
-    $('estado-memoria').innerHTML = (i.correos_sin_procesar ? '<span>' + i.correos_sin_procesar + ' correos por leer</span> · ' : '<span>Memoria al día</span> · ') +
-      '<span>correo revisado ' + esc(hace(d.ultima_lectura)) + '</span>';
+    $('estado-memoria').innerHTML = (i.correos_sin_procesar ? '<span>' + i.correos_sin_procesar + (ja ? '件のメール未読' : ' correos por leer') + '</span> · ' : '<span>' + L('Memoria al día') + '</span> · ') +
+      '<span>' + (ja ? 'メール確認 ' : 'correo revisado ') + esc(hace(d.ultima_lectura)) + '</span>';
     pintarIndicadores(d); pintarAlertas(d); pintarAtencion(d); pintarAcercamientos(d); pintarProspectos(d); pintarTareas(d); pintarTablero(d);
   }
 
   var ESTADOS_COM = { por_calificar: 'Por calificar', calificando: 'Calificando', calificada: 'Calificada', descartada: 'Descartada', en_acercamiento: 'En acercamiento', en_conversacion: 'En conversación', sin_respuesta: 'Sin respuesta', pausada: 'Pausada' };
   function pintarProspectos(d) {
     var lista = d.prospectos || [];
-    if (!lista.length) { $('lista-prosp').innerHTML = '<div class="vacio">Todavía no hay prospectos. Con "Agregar prospecto" el equipo registra una agencia o advisor con su sitio; el sistema lee el sitio, lo califica A, B, C o D y explica por qué. En esta etapa no se redacta ni se envía nada.</div>'; return; }
+    if (!lista.length) { $('lista-prosp').innerHTML = '<div class="vacio">' + esc(L('Todavía no hay prospectos. Con "Agregar prospecto" el equipo registra una agencia o advisor con su sitio; el sistema lee el sitio, lo califica A, B, C o D y explica por qué. En esta etapa no se redacta ni se envía nada.')) + '</div>'; return; }
     $('lista-prosp').innerHTML = lista.map(function (p) {
       var pos = (p.senales_positivas || []).map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('');
       var neg = (p.senales_descarte || []).map(function (s) { return '<span class="chip neg">' + esc(s) + '</span>'; }).join('');
@@ -485,12 +543,13 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   function pintarIndicadores(d) {
     var i = d.indicadores || {}, c = d.cupos || {}, m = d.motor || {};
     var html = '';
-    if (i.alertas) html += indicador(i.alertas, 'Alertas de viajes', i.alertas_nivel2 ? i.alertas_nivel2 + ' para dirección' : 'Todas de nivel 1', !!i.alertas_nivel2, 't-alertas');
-    html += indicador(i.respuestas || 0, 'Respuestas por revisar', i.respuestas_escaladas ? i.respuestas_escaladas + (i.respuestas_escaladas === 1 ? ' requiere dirección' : ' requieren dirección') : 'Ninguna escalada', !!i.respuestas_escaladas, 't-atencion');
-    html += indicador(i.acercamientos || 0, 'Acercamientos por aprobar', m.activo ? (c.primeros_mes || 0) + ' de ' + (c.tope_primeros || 30) + ' primeros correos este mes' : 'Motor comercial apagado', false, 't-acerc');
-    var partes = []; if (i.en_viaje) partes.push(i.en_viaje + ' en viaje'); if (i.en_operacion) partes.push(i.en_operacion + ' en operación'); if (i.folio_pendiente) partes.push(i.folio_pendiente + ' con folio pendiente');
-    html += indicador(i.viajes_activos || 0, 'Viajes activos', partes.join(' · ') || 'Sin viajes en curso', false, 't-viajes');
-    html += indicador(i.tareas || 0, 'Pendientes abiertos', i.tareas_alta ? i.tareas_alta + ' de prioridad alta' : 'Ninguno urgente', !!i.tareas_alta, 't-tareas');
+    var ja = verJapones();
+    if (i.alertas) html += indicador(i.alertas, L('Alertas de viajes'), i.alertas_nivel2 ? i.alertas_nivel2 + (ja ? '件は経営向け' : ' para dirección') : L('Todas de nivel 1'), !!i.alertas_nivel2, 't-alertas');
+    html += indicador(i.respuestas || 0, L('Respuestas por revisar'), i.respuestas_escaladas ? i.respuestas_escaladas + (ja ? '件は経営の判断待ち' : (i.respuestas_escaladas === 1 ? ' requiere dirección' : ' requieren dirección')) : L('Ninguna escalada'), !!i.respuestas_escaladas, 't-atencion');
+    html += indicador(i.acercamientos || 0, L('Acercamientos por aprobar'), m.activo ? (ja ? '今月の初回メール ' + (c.primeros_mes || 0) + ' / ' + (c.tope_primeros || 30) : (c.primeros_mes || 0) + ' de ' + (c.tope_primeros || 30) + ' primeros correos este mes') : L('Motor comercial apagado'), false, 't-acerc');
+    var partes = []; if (i.en_viaje) partes.push(ja ? '旅行中 ' + i.en_viaje : i.en_viaje + ' en viaje'); if (i.en_operacion) partes.push(ja ? '手配中 ' + i.en_operacion : i.en_operacion + ' en operación'); if (i.folio_pendiente) partes.push(ja ? 'フォリオ未設定 ' + i.folio_pendiente : i.folio_pendiente + ' con folio pendiente');
+    html += indicador(i.viajes_activos || 0, L('Viajes activos'), partes.join(' · ') || L('Sin viajes en curso'), false, 't-viajes');
+    html += indicador(i.tareas || 0, L('Pendientes abiertos'), i.tareas_alta ? (ja ? '優先度高 ' + i.tareas_alta + '件' : i.tareas_alta + ' de prioridad alta') : L('Ninguno urgente'), !!i.tareas_alta, 't-tareas');
     $('indicadores').innerHTML = html;
   }
 
@@ -499,20 +558,21 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     $('bloque-alertas').hidden = !lista.length;
     $('titulo-atencion').style.marginTop = lista.length ? '28px' : '';
     $('lista-alertas').innerHTML = lista.map(function (a) {
-      var campos = [['Situación', a.situacion], ['Impacto', a.impacto], ['Recomendación', a.recomendacion], ['Decisión', a.decision]]
-        .filter(function (c) { return c[1]; }).map(function (c) { return '<dt>' + c[0] + '</dt><dd>' + esc(c[1]) + '</dd>'; }).join('');
-      return '<article class="tarjeta" data-id="' + esc(a.id) + '"><div class="tarjeta-cab"><div><div class="titulo">' + esc(a.ref || '') + (a.viaje ? ' · ' + esc(limpiarNombreViaje(a.viaje, a.folio)) : '') + '</div>' +
-        '<div class="meta">' + esc(a.nivel === 2 ? 'Para dirección' : 'Para operaciones') + ' · ' + esc(hace(a.creado_en)) + '</div></div>' +
-        '<span class="pill ' + (a.nivel === 2 ? 'pill-alerta' : 'pill-indigo') + '">Nivel ' + esc(a.nivel) + '</span></div>' +
+      var ja = verJapones() && a.situacion_ja;
+      var campos = [['Situación', ja ? a.situacion_ja : a.situacion], ['Impacto', ja ? a.impacto_ja : a.impacto], ['Recomendación', ja ? a.recomendacion_ja : a.recomendacion], ['Decisión', ja ? a.decision_ja : a.decision]]
+        .filter(function (c) { return c[1]; }).map(function (c) { return '<dt>' + L(c[0]) + '</dt><dd' + (ja ? ' lang="ja"' : '') + '>' + esc(c[1]) + '</dd>'; }).join('');
+      return '<article class="tarjeta" data-id="' + esc(a.id) + '"><div class="tarjeta-cab"><div><div class="titulo">' + esc(a.ref || '') + (a.viaje ? ' · ' + esc(limpiarNombreViaje(a.viaje, a.folio)) + kana(a.viaje_kana) : '') + '</div>' +
+        '<div class="meta">' + esc(L(a.nivel === 2 ? 'Para dirección' : 'Para operaciones')) + ' · ' + esc(hace(a.creado_en)) + '</div></div>' +
+        '<span class="pill ' + (a.nivel === 2 ? 'pill-alerta' : 'pill-indigo') + '">' + L('Nivel') + ' ' + esc(a.nivel) + '</span></div>' +
         '<dl class="alerta-campos">' + campos + '</dl>' +
-        '<div class="acciones no-print"><button type="button" class="btn btn-secundario btn-chico" data-acc="tarea-resuelta">Atendida</button>' +
-        '<button type="button" class="btn btn-terciario btn-chico" data-acc="tarea-descartada">Descartar</button></div></article>';
+        '<div class="acciones no-print"><button type="button" class="btn btn-secundario btn-chico" data-acc="tarea-resuelta">' + L('Atendida') + '</button>' +
+        '<button type="button" class="btn btn-terciario btn-chico" data-acc="tarea-descartada">' + L('Descartar') + '</button></div></article>';
     }).join('');
   }
 
   function pintarAtencion(d) {
     var lista = d.atencion || [];
-    if (!lista.length) { $('lista-atencion').innerHTML = '<div class="vacio">No hay respuestas por revisar. Cuando llegue una consulta nueva a info@, su borrador aparecerá aquí y dentro del mismo hilo en Gmail.</div>'; return; }
+    if (!lista.length) { $('lista-atencion').innerHTML = '<div class="vacio">' + L('No hay respuestas por revisar. Cuando llegue una consulta nueva a info@, su borrador aparecerá aquí y dentro del mismo hilo en Gmail.') + '</div>'; return; }
     $('lista-atencion').innerHTML = lista.map(function (b) {
       var jap = b.estado === 'escalado_japones';
       var quien = b.de_nombre ? b.de_nombre + ' (' + b.de_email + ')' : b.de_email;
@@ -539,7 +599,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   function pintarAcercamientos(d) {
     var lista = d.acercamientos || [], u = d.usuario || {}, m = d.motor || {};
     if (!lista.length) {
-      $('lista-acerc').innerHTML = '<div class="vacio">' + (m.activo ? 'No hay acercamientos por aprobar.' : 'El motor comercial está apagado. Cuando se encienda con la primera fuente, aquí aparecerá cada acercamiento con su cuenta, la razón de su calificación, las señales y el borrador para aprobar, editar o rechazar.') + '</div>';
+      $('lista-acerc').innerHTML = '<div class="vacio">' + L(m.activo ? 'No hay acercamientos por aprobar.' : 'El motor comercial está apagado. Cuando se encienda con la primera fuente, aquí aparecerá cada acercamiento con su cuenta, la razón de su calificación, las señales y el borrador para aprobar, editar o rechazar.') + '</div>';
       return;
     }
     var TIPOS = { primer: 'Primer acercamiento', seguimiento_1: 'Seguimiento 1', seguimiento_2: 'Seguimiento 2' };
@@ -578,27 +638,26 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   }
   function pintarTareas(d) {
     var todas = d.tareas || [], por = d.tareas_por_rol || {};
-    var f = '<button type="button" class="filtro' + (estado.filtroRol === 'todas' ? ' activo' : '') + '" data-rol="todas">Todas · ' + todas.length + '</button>';
-    Object.keys(por).forEach(function (r) { f += '<button type="button" class="filtro' + (estado.filtroRol === r ? ' activo' : '') + '" data-rol="' + esc(r) + '">' + esc(ROLES[r] || r) + ' · ' + por[r] + '</button>'; });
+    var f = '<button type="button" class="filtro' + (estado.filtroRol === 'todas' ? ' activo' : '') + '" data-rol="todas">' + L('Todas') + ' · ' + todas.length + '</button>';
+    Object.keys(por).forEach(function (r) { f += '<button type="button" class="filtro' + (estado.filtroRol === r ? ' activo' : '') + '" data-rol="' + esc(r) + '">' + esc((verJapones() && ROLES_JA[r]) || ROLES[r] || r) + ' · ' + por[r] + '</button>'; });
     var hayJa = todas.some(function (t) { return t.titulo_ja; });
-    if (hayJa) f += '<button type="button" class="filtro idioma' + (verJapones() ? ' activo' : '') + '" data-ja="1" title="Ver los pendientes en japonés">日本語</button>';
     $('filtros-tareas').innerHTML = f;
     var lista = todas.filter(function (t) { return estado.filtroRol === 'todas' || (t.rol || 'sin_rol') === estado.filtroRol; });
     var visibles = estado.tareasTodas ? lista : lista.slice(0, 8);
-    if (!lista.length) { $('lista-tareas').innerHTML = '<li class="meta">Sin pendientes.</li>'; $('ver-mas-tareas').hidden = true; return; }
+    if (!lista.length) { $('lista-tareas').innerHTML = '<li class="meta">' + L('Sin pendientes.') + '</li>'; $('ver-mas-tareas').hidden = true; return; }
     $('lista-tareas').innerHTML = visibles.map(function (t) {
-      var ref = t.folio || (t.entidad === 'oportunidad' && t.viaje ? 'Folio pendiente · ' + limpiarNombreViaje(t.viaje) : '') || (t.mensaje_asunto ? 'Correo: ' + t.mensaje_asunto : '');
+      var ref = t.folio || (t.entidad === 'oportunidad' && t.viaje ? L('Folio pendiente') + ' · ' + limpiarNombreViaje(t.viaje) : '') || (t.mensaje_asunto ? L('Correo: ') + t.mensaje_asunto : '');
       var ja = verJapones(), tit = (ja && t.titulo_ja) || t.titulo, det = (ja && t.detalle_ja) || t.detalle;
-      return '<li data-id="' + esc(t.id) + '"><div class="tarea-cab"><strong' + (ja && t.titulo_ja ? ' lang="ja"' : '') + '>' + esc(tit) + '</strong><span class="prio' + (t.prioridad === 'alta' ? ' alta' : '') + '">' + esc(t.prioridad || '') + '</span></div>' +
-        '<div class="meta">' + esc(ROLES[t.rol] || t.rol || '') + ' · ' + esc(hace(t.creado_en)) + (ref ? ' · ' + esc(ref) : '') + '</div>' +
+      return '<li data-id="' + esc(t.id) + '"><div class="tarea-cab"><strong' + (ja && t.titulo_ja ? ' lang="ja"' : '') + '>' + esc(tit) + '</strong><span class="prio' + (t.prioridad === 'alta' ? ' alta' : '') + '">' + esc(L(t.prioridad || '')) + '</span></div>' +
+        '<div class="meta">' + esc((ja && ROLES_JA[t.rol]) || ROLES[t.rol] || t.rol || '') + ' · ' + esc(hace(t.creado_en)) + (ref ? ' · ' + esc(ref) : '') + '</div>' +
         (det ? '<details class="mas"><summary>' + (ja && t.detalle_ja ? '詳細' : 'Detalle') + '</summary><div class="meta">' + esc(det) + '</div></details>' : '') +
         '<div class="tarea-acciones">' +
-        (t.asignar_folio ? '<form class="folio-form" data-opp="' + esc(t.entidad_id) + '"><input type="text" placeholder="EJ-26-045" aria-label="Folio ENSO" required><button class="btn btn-primario btn-chico" type="submit">Asignar folio</button></form>' : '') +
-        '<button type="button" class="btn btn-secundario btn-chico" data-acc="tarea-resuelta">Resuelta</button>' +
-        '<button type="button" class="btn btn-terciario btn-chico" data-acc="tarea-descartada">Descartar</button></div></li>';
+        (t.asignar_folio ? '<form class="folio-form" data-opp="' + esc(t.entidad_id) + '"><input type="text" placeholder="EJ-26-045" aria-label="Folio ENSO" required><button class="btn btn-primario btn-chico" type="submit">' + L('Asignar folio') + '</button></form>' : '') +
+        '<button type="button" class="btn btn-secundario btn-chico" data-acc="tarea-resuelta">' + L('Resuelta') + '</button>' +
+        '<button type="button" class="btn btn-terciario btn-chico" data-acc="tarea-descartada">' + L('Descartar') + '</button></div></li>';
     }).join('');
     var b = $('ver-mas-tareas');
-    if (lista.length > 8) { b.hidden = false; b.textContent = estado.tareasTodas ? 'Ver menos' : 'Ver los ' + lista.length + ' pendientes'; } else b.hidden = true;
+    if (lista.length > 8) { b.hidden = false; b.textContent = estado.tareasTodas ? L('Ver menos') : (verJapones() ? lista.length + '件すべて表示' : 'Ver los ' + lista.length + ' pendientes'); } else b.hidden = true;
   }
 
   function pintarTablero(d) {
@@ -607,32 +666,33 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
       var vs = viajes.filter(function (v) { return v.estado === e.codigo; });
       var siempre = e.codigo === 'en_viaje' || e.codigo === 'post_viaje';
       if (!vs.length && !siempre) return '';
-      return '<div class="columna' + (e.codigo === 'en_viaje' ? ' viaje' : '') + '" data-etapa="' + esc(e.codigo) + '"><div class="etiqueta">' + esc(e.nombre) + ' · ' + vs.length + '</div>' +
-        (vs.length ? '' : '<div class="vacia">' + (e.codigo === 'en_viaje' ? 'Nadie viajando hoy' : 'Sin viajes terminados en los últimos 30 días') + '</div>') +
+      return '<div class="columna' + (e.codigo === 'en_viaje' ? ' viaje' : '') + '" data-etapa="' + esc(e.codigo) + '"><div class="etiqueta">' + esc(nombreEtapa(e.codigo)) + ' · ' + vs.length + '</div>' +
+        (vs.length ? '' : '<div class="vacia">' + L(e.codigo === 'en_viaje' ? 'Nadie viajando hoy' : 'Sin viajes terminados en los últimos 30 días') + '</div>') +
         vs.map(function (v) {
-          var socio = v.cuenta ? (v.cuenta_tipo === 'particular' ? 'Cliente directo · ' + v.cuenta : v.cuenta) : (v.contacto || 'Sin agencia ligada');
+          var socio = v.cuenta ? (v.cuenta_tipo === 'particular' ? L('Cliente directo · ') + v.cuenta : v.cuenta) : (v.contacto || L('Sin agencia ligada'));
+          var socioKana = v.cuenta ? v.cuenta_kana : v.contacto_kana;
           var fecha = v.fecha_llegada ? fechaCorta(v.fecha_llegada) + (v.fecha_salida ? ' – ' + fechaCorta(v.fecha_salida) : '') : '';
           var det = limpiarNombreViaje(v.nombre, v.folio) + (fecha ? ' · ' + fecha : '') + (v.pax ? ' · ' + v.pax + ' pax' : '');
-          var marca = v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : '');
-          return '<div class="viaje-card" data-viaje="' + esc(v.id) + '" data-estado="' + esc(v.estado) + '"' + (document.body.classList.contains('solo-lectura') ? '' : ' draggable="true"') + ' role="button" tabindex="0" title="Ver la ficha del viaje"><span class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || 'Folio pendiente') + '</span>' +
-            '<span class="socio">' + esc(socio) + (v.red && v.cuenta_tipo !== 'red' ? ' <span class="det">· ' + esc(v.red) + '</span>' : '') + '</span>' +
+          var marca = L(v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : ''));
+          return '<div class="viaje-card" data-viaje="' + esc(v.id) + '" data-estado="' + esc(v.estado) + '"' + (document.body.classList.contains('solo-lectura') ? '' : ' draggable="true"') + ' role="button" tabindex="0" title="Ver la ficha del viaje"><span class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || L('Folio pendiente')) + '</span>' +
+            '<span class="socio">' + esc(socio) + kana(socioKana) + (v.red && v.cuenta_tipo !== 'red' ? ' <span class="det">· ' + esc(v.red) + '</span>' : '') + '</span>' +
             '<span class="det">' + esc(det) + '</span>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>';
         }).join('') + '</div>';
     }).join('');
-    $('tablero').innerHTML = html || '<div class="vacio">Sin viajes activos.</div>';
+    $('tablero').innerHTML = html || '<div class="vacio">' + L('Sin viajes activos.') + '</div>';
   }
 
   // ---------- ficha del viaje ----------
   var CAMPOS_HIST = { estado: 'Etapa', folio: 'Folio', fecha_llegada: 'Llegada', fecha_salida: 'Salida', pax: 'Viajeros', cuenta_id: 'Agencia', contacto_principal_id: 'Contacto', resultado_comercial: 'Resultado', validacion: 'Validación', nombre: 'Nombre', pago_estado: 'Pago', presupuesto: 'Presupuesto' };
   var ROL_PART = { advisor: 'Advisor', viajero: 'Viajero', pagador: 'Pagador', referente: 'Referente', administracion: 'Administración', otro: 'Otro' };
   var ORIGEN = { correo: 'Correo', historial_folio: 'Historial de folios', lista_canonica: 'Lista de viajes', manual: 'Captura manual', sitio_web: 'Formulario del sitio web' };
-  function nombreEtapa(c) { var e = ((estado.datos && estado.datos.etapas) || []).filter(function (x) { return x.codigo === c; })[0]; return e ? e.nombre : c; }
+  function nombreEtapa(c) { if (verJapones() && ETAPAS_JA[c]) return ETAPAS_JA[c]; var e = ((estado.datos && estado.datos.etapas) || []).filter(function (x) { return x.codigo === c; })[0]; return e ? e.nombre : c; }
   function fechaHora(iso) {
     if (!iso) return '';
     try { return new Intl.DateTimeFormat('es-MX', { timeZone: 'Asia/Tokyo', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)); } catch (e) { return iso; }
   }
   async function abrirFicha(id) {
-    abrirDialogo('<div class="ficha-cab"><h3>Ficha del viaje</h3><button type="button" class="ficha-cerrar" data-cerrar-ficha="1" aria-label="Cerrar">×</button></div><div class="cargando">Consultando la memoria…</div>', null, 'ancho');
+    abrirDialogo('<div class="ficha-cab"><h3>' + L('Ficha del viaje') + '</h3><button type="button" class="ficha-cerrar" data-cerrar-ficha="1" aria-label="Cerrar">×</button></div><div class="cargando">' + L('Consultando la memoria…') + '</div>', null, 'ancho');
     try {
       var j = await api({ accion: 'viaje', token: estado.token, id: id });
       if ($('velo').hidden) return;
@@ -642,40 +702,39 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   }
   function pintarFicha(v) {
     var ja = verJapones();
-    var fechas = v.fecha_llegada ? fechaCorta(v.fecha_llegada) + (v.fecha_salida ? ' – ' + fechaCorta(v.fecha_salida) : '') : 'Sin fechas';
-    var cuenta = v.cuenta ? v.cuenta.nombre + (v.cuenta.tipo === 'particular' ? ' (cliente directo)' : '') : 'Sin agencia ligada';
-    var dato = function (t, val) { return val ? '<div><dt>' + esc(t) + '</dt><dd>' + esc(val) + '</dd></div>' : ''; };
-    var marca = v.resultado ? 'Resultado: ' + v.resultado : (v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : ''));
-    var hayJa = (v.correos || []).some(function (c) { return c.resumen_ja; }) || (v.pendientes || []).some(function (p) { return p.titulo_ja; });
-    var h = '<div class="ficha-cab"><div><div class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || 'Folio pendiente') + ' · ' + esc(v.etapa || nombreEtapa(v.estado)) + '</div>' +
-      '<h3>' + esc(limpiarNombreViaje(v.nombre, v.folio)) + '</h3>' +
-      '<label class="ficha-etapa">Etapa <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(e.nombre) + '</option>'; }).join('') + '</select></label>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
+    var fechas = v.fecha_llegada ? fechaCorta(v.fecha_llegada) + (v.fecha_salida ? ' – ' + fechaCorta(v.fecha_salida) : '') : L('Sin fechas');
+    var cuenta = v.cuenta ? v.cuenta.nombre + (v.cuenta.tipo === 'particular' ? L(' (cliente directo)') : '') : L('Sin agencia ligada');
+    var dato = function (t, val, k) { return val ? '<div><dt>' + esc(L(t)) + '</dt><dd>' + esc(val) + (k ? kana(k) : '') + '</dd></div>' : ''; };
+    var marca = v.resultado ? L('Resultado: ') + v.resultado : L(v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : ''));
+    var h = '<div class="ficha-cab"><div><div class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || L('Folio pendiente')) + ' · ' + esc(nombreEtapa(v.estado)) + '</div>' +
+      '<h3>' + esc(limpiarNombreViaje(v.nombre, v.folio)) + kana(v.nombre_kana) + '</h3>' +
+      '<label class="ficha-etapa">' + L('Etapa') + ' <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(nombreEtapa(e.codigo)) + '</option>'; }).join('') + '</select></label>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
       '<button type="button" class="ficha-cerrar" data-cerrar-ficha="1" aria-label="Cerrar">×</button></div>';
-    h += '<dl class="ficha-datos">' + dato('Agencia', cuenta) + dato('Red', v.cuenta && v.cuenta.red) + dato('Contacto principal', v.contacto && v.contacto.nombre) +
+    h += '<dl class="ficha-datos">' + dato('Agencia', cuenta, v.cuenta && v.cuenta.kana) + dato('Red', v.cuenta && v.cuenta.red, v.cuenta && v.cuenta.red_kana) + dato('Contacto principal', v.contacto && v.contacto.nombre, v.contacto && v.contacto.kana) +
       dato('Fechas', fechas) + dato('Viajeros', v.pax ? v.pax + ' pax' : '') + dato('Presupuesto', v.presupuesto) + dato('Ocasión', v.ocasion) +
-      dato('Pago', v.pago) + dato('Origen', ORIGEN[v.origen] || v.origen) + dato('En esta etapa desde', v.estado_desde ? fechaCorta(v.estado_desde) : '') +
+      dato('Pago', v.pago) + dato('Origen', (verJapones() && ORIGEN_JA[v.origen]) || ORIGEN[v.origen] || v.origen) + dato('En esta etapa desde', v.estado_desde ? fechaCorta(v.estado_desde) : '') +
       dato('Referencias anteriores', (v.alias || []).join(', ')) + dato('Correos ligados', String(v.total_correos || 0)) + '</dl>';
-    if ((v.intereses || []).length) h += '<div class="ficha-sec"><h4>Intereses</h4><div class="chips">' + v.intereses.map(function (i) { return '<span class="chip">' + esc(i) + '</span>'; }).join('') + '</div></div>';
-    if ((v.participantes || []).length) h += '<div class="ficha-sec"><h4>Personas en el viaje</h4><div class="chips">' + v.participantes.map(function (p) { return '<span class="chip">' + esc(p.nombre) + (p.rol && p.rol !== 'otro' ? ' · ' + esc(ROL_PART[p.rol] || p.rol) : '') + '</span>'; }).join('') + '</div></div>';
-    h += '<div class="ficha-sec"><h4>Pendientes abiertos · ' + (v.pendientes || []).length + (hayJa ? '<button type="button" class="filtro idioma' + (ja ? ' activo' : '') + '" data-ja-ficha="1">日本語</button>' : '') + '</h4>' +
+    if ((v.intereses || []).length) h += '<div class="ficha-sec"><h4>' + L('Intereses') + '</h4><div class="chips">' + v.intereses.map(function (i) { return '<span class="chip">' + esc(i) + '</span>'; }).join('') + '</div></div>';
+    if ((v.participantes || []).length) h += '<div class="ficha-sec"><h4>' + L('Personas en el viaje') + '</h4><div class="chips">' + v.participantes.map(function (p) { return '<span class="chip">' + esc(p.nombre) + kana(p.kana) + (p.rol && p.rol !== 'otro' ? ' · ' + esc((ja && ROL_PART_JA[p.rol]) || ROL_PART[p.rol] || p.rol) : '') + '</span>'; }).join('') + '</div></div>';
+    h += '<div class="ficha-sec"><h4>' + L('Pendientes abiertos') + ' · ' + (v.pendientes || []).length + '</h4>' +
       ((v.pendientes || []).length ? '<ul class="ficha-lista">' + v.pendientes.map(function (p) {
         var t = (ja && p.titulo_ja) || p.titulo;
-        return '<li><span' + (ja && p.titulo_ja ? ' lang="ja"' : '') + '>' + esc(t) + '</span><span class="meta">' + esc(ROLES[p.rol] || p.rol || '') + ' · prioridad ' + esc(p.prioridad || '') + ' · ' + esc(hace(p.creado_en)) + '</span></li>';
-      }).join('') + '</ul>' : '<div class="meta">Sin pendientes abiertos.</div>') + '</div>';
-    if ((v.notas || []).length) h += '<div class="ficha-sec"><h4>Notas fuera del correo</h4><ul class="ficha-lista">' + v.notas.map(function (n) {
+        return '<li><span' + (ja && p.titulo_ja ? ' lang="ja"' : '') + '>' + esc(t) + '</span><span class="meta">' + esc((ja && ROLES_JA[p.rol]) || ROLES[p.rol] || p.rol || '') + ' · ' + L('prioridad ') + esc(L(p.prioridad || '')) + ' · ' + esc(hace(p.creado_en)) + '</span></li>';
+      }).join('') + '</ul>' : '<div class="meta">' + L('Sin pendientes abiertos.') + '</div>') + '</div>';
+    if ((v.notas || []).length) h += '<div class="ficha-sec"><h4>' + L('Notas fuera del correo') + '</h4><ul class="ficha-lista">' + v.notas.map(function (n) {
       return '<li><span class="meta">' + esc(fechaHora(n.fecha)) + ' · ' + esc(n.canal) + '</span><span style="white-space:pre-line">' + esc(n.resumen) + '</span></li>'; }).join('') + '</ul></div>';
     var cs = v.correos || [];
-    h += '<div class="ficha-sec"><h4>Correos resumidos · ' + cs.length + (v.total_correos > cs.length ? ' de ' + v.total_correos : '') + '</h4>' +
+    h += '<div class="ficha-sec"><h4>' + L('Correos resumidos') + ' · ' + cs.length + (v.total_correos > cs.length ? ' / ' + v.total_correos : '') + '</h4>' +
       (cs.length ? '<ul class="ficha-lista">' + cs.map(function (c) {
         var r = (ja && c.resumen_ja) || c.resumen || '';
-        return '<li><span class="meta"><span class="dir' + (c.direccion === 'saliente' ? ' sal' : '') + '">' + (c.direccion === 'saliente' ? 'Enviado' : 'Recibido') + '</span> · ' + esc(fechaHora(c.fecha)) + (c.de ? ' · ' + esc(c.de) : '') + '</span>' +
-          '<span class="asunto">' + esc(c.asunto || '(sin asunto)') + '</span>' + (r ? '<span' + (ja && c.resumen_ja ? ' lang="ja"' : '') + '>' + esc(r) + '</span>' : '') + '</li>';
-      }).join('') + '</ul>' : '<div class="meta">Sin correos ligados todavía.</div>') + '</div>';
+        return '<li><span class="meta"><span class="dir' + (c.direccion === 'saliente' ? ' sal' : '') + '">' + L(c.direccion === 'saliente' ? 'Enviado' : 'Recibido') + '</span> · ' + esc(fechaHora(c.fecha)) + (c.de ? ' · ' + esc(c.de) : '') + '</span>' +
+          '<span class="asunto">' + esc(c.asunto || L('(sin asunto)')) + '</span>' + (r ? '<span' + (ja && c.resumen_ja ? ' lang="ja"' : '') + '>' + esc(r) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>' : '<div class="meta">' + L('Sin correos ligados todavía.') + '</div>') + '</div>';
     var hs = v.historial || [];
-    if (hs.length) h += '<div class="ficha-sec"><details class="mas"><summary>Historial de cambios · ' + hs.length + '</summary><ul class="historial">' + hs.map(function (x) {
-      if (x.campo === 'creado') return '<li>' + esc(fechaHora(x.fecha)) + ' · Se registró en la memoria' + (x.razon ? ' · ' + esc(x.razon) : '') + '</li>';
+    if (hs.length) h += '<div class="ficha-sec"><details class="mas"><summary>' + L('Historial de cambios') + ' · ' + hs.length + '</summary><ul class="historial">' + hs.map(function (x) {
+      if (x.campo === 'creado') return '<li>' + esc(fechaHora(x.fecha)) + ' · ' + L('Se registró en la memoria') + (x.razon ? ' · ' + esc(x.razon) : '') + '</li>';
       var antes = x.campo === 'estado' ? nombreEtapa(x.antes) : x.antes, despues = x.campo === 'estado' ? nombreEtapa(x.despues) : x.despues;
-      return '<li>' + esc(fechaHora(x.fecha)) + ' · <strong>' + esc(CAMPOS_HIST[x.campo] || x.campo) + '</strong>: ' + esc(antes || '—') + ' → ' + esc(despues || '—') + (x.razon ? ' · ' + esc(x.razon) : '') + '</li>';
+      return '<li>' + esc(fechaHora(x.fecha)) + ' · <strong>' + esc((ja && CAMPOS_HIST_JA[x.campo]) || CAMPOS_HIST[x.campo] || x.campo) + '</strong>: ' + esc(antes || '—') + ' → ' + esc(despues || '—') + (x.razon ? ' · ' + esc(x.razon) : '') + '</li>';
     }).join('') + '</ul></details></div>';
     var d = $('velo').querySelector('.dialogo'); if (d) { var top = d.scrollTop; d.innerHTML = h; d.scrollTop = top; }
   }
@@ -690,7 +749,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     var s = ev.target.closest && ev.target.closest('[data-etapa-ficha]');
     if (!s) return;
     var id = s.getAttribute('data-etapa-ficha'), nuevo = s.value, antes = estado.ficha ? estado.ficha.estado : null;
-    confirmar('Cambiar etapa', 'El viaje pasa a "' + nombreEtapa(nuevo) + '". El cambio queda en el historial con tu nombre.', 'Cambiar', function () { cambiarEtapa(id, nuevo, 'ficha'); });
+    confirmar(L('Cambiar etapa'), verJapones() ? '旅行を「' + nombreEtapa(nuevo) + '」に移します。変更はあなたの名前で履歴に残ります。' : 'El viaje pasa a "' + nombreEtapa(nuevo) + '". El cambio queda en el historial con tu nombre.', L('Cambiar'), function () { cambiarEtapa(id, nuevo, 'ficha'); });
     if (antes) s.value = antes;
   });
   var arrastre = null;
@@ -719,14 +778,10 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     ev.preventDefault(); col.classList.remove('soltar');
     var a = arrastre, nuevo = col.getAttribute('data-etapa'); arrastre = null;
     if (nuevo === a.estado) return;
-    confirmar('Cambiar etapa', 'El viaje pasa a "' + nombreEtapa(nuevo) + '". El cambio queda en el historial con tu nombre.', 'Cambiar', function () { cambiarEtapa(a.id, nuevo, 'tablero'); });
+    confirmar(L('Cambiar etapa'), verJapones() ? '旅行を「' + nombreEtapa(nuevo) + '」に移します。変更はあなたの名前で履歴に残ります。' : 'El viaje pasa a "' + nombreEtapa(nuevo) + '". El cambio queda en el historial con tu nombre.', L('Cambiar'), function () { cambiarEtapa(a.id, nuevo, 'tablero'); });
   });
 
   // ---------- refresco automático cada 5 minutos (si la pestaña está a la vista y no hay ventana abierta) ----------
-  setInterval(function () {
-    if (!estado.token || document.hidden || !$('velo').hidden || arrastre) return;
-    cargar(true);
-  }, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && estado.token && estado.datos && $('velo').hidden) cargar(true);
   });
@@ -768,6 +823,10 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
 
   function cerrarMenu() { $('menu-usuario').hidden = true; $('btn-usuario').setAttribute('aria-expanded', 'false'); }
   $('btn-usuario').addEventListener('click', function () { var m = $('menu-usuario'); m.hidden = !m.hidden; $('btn-usuario').setAttribute('aria-expanded', String(!m.hidden)); });
+  $('btn-idioma').addEventListener('click', function () {
+    estado.ja = !verJapones(); try { localStorage.setItem('enso_ja', estado.ja ? '1' : '0'); } catch (e) {}
+    aplicarIdioma(); if (estado.datos) pintar(); if (estado.ficha && !$('velo').hidden) pintarFicha(estado.ficha);
+  });
   $('btn-refrescar').addEventListener('click', function () { var b = this; b.disabled = true; cargar(true).then(function () { aviso('Datos actualizados'); b.disabled = false; }); });
   $('btn-recargar').addEventListener('click', function () { cerrarMenu(); cargar(true).then(function () { aviso('Datos actualizados'); }); });
   $('btn-imprimir').addEventListener('click', function () { cerrarMenu(); window.print(); });
@@ -821,7 +880,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.viaje-card[data-viaje]')) { ev.preventDefault(); abrirFicha(ev.target.getAttribute('data-viaje')); }
   });
   function confirmar(titulo, texto, boton, alAceptar) {
-    abrirDialogo('<h3>' + esc(titulo) + '</h3><p class="porque">' + esc(texto) + '</p><div class="acciones"><button type="button" class="btn btn-primario" id="dlg-ok">' + esc(boton) + '</button><button type="button" class="btn btn-terciario" id="dlg-no">Cancelar</button></div>',
+    abrirDialogo('<h3>' + esc(titulo) + '</h3><p class="porque">' + esc(texto) + '</p><div class="acciones"><button type="button" class="btn btn-primario" id="dlg-ok">' + esc(boton) + '</button><button type="button" class="btn btn-terciario" id="dlg-no">' + L('Cancelar') + '</button></div>',
       function () { $('dlg-ok').addEventListener('click', function () { cerrarDialogo(); alAceptar(); }); });
   }
   function pedirTexto(titulo, etiqueta, boton, alAceptar) {
@@ -833,6 +892,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   // ---------- reloj ----------
   function reloj() {
     try {
+      if (verJapones()) { $('reloj').textContent = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + '（東京）'; return; }
       var s = new Intl.DateTimeFormat('es-MX', { timeZone: 'Asia/Tokyo', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
       $('reloj').textContent = s.charAt(0).toUpperCase() + s.slice(1) + ' en Tokio';
     } catch (e) {}
