@@ -45,6 +45,11 @@
     input:focus,select:focus{border-color:var(--accent)}
     input[readonly]{background:#f8fafd;color:var(--muted);cursor:default}
     .section-label{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:24px 0 14px;display:flex;align-items:center;gap:8px}
+    .grupo-opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+    .grupo-op{display:flex;align-items:center;gap:10px;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;font-weight:700;color:var(--text);background:#fff}
+    .grupo-op input{width:18px;height:18px;accent-color:var(--primary)}
+    .grupo-op:has(input:checked){border-color:var(--primary);background:var(--accent-lt)}
+    @media (max-width:600px){.grupo-opciones{grid-template-columns:1fr}}
     .section-label::after{content:'';flex:1;height:1px;background:var(--border)}
     .upload-zone{border:2px dashed var(--border);border-radius:10px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;background:#f8fafd;position:relative}
     .upload-zone:hover,.upload-zone.drag-over,.upload-zone.paste-active{border-color:var(--accent);background:var(--accent-lt)}
@@ -142,6 +147,11 @@
       </div>
     </div>
     <div class="form-body">
+      <div class="section-label">¿De quién es este estudio?</div>
+      <div class="grupo-opciones" id="grupo-opciones">
+        <label class="grupo-op"><input type="radio" name="grupo" value="dr-andres" /><span>Dr. Andrés Pérez</span></label>
+        <label class="grupo-op"><input type="radio" name="grupo" value="global-cardio" /><span>Global Cardio</span></label>
+      </div>
       <div class="section-label">Datos del estudio</div>
       <div class="field-group">
         <div class="field">
@@ -322,6 +332,8 @@
     if(!nombre)return showStatus('Por favor ingresa el nombre del paciente.','error');
     if(!fecha)return showStatus('Por favor selecciona la fecha del estudio.','error');
     if(!selectedFiles.length)return showStatus('Por favor adjunta al menos una imagen del estudio.','error');
+    const grupoSel=document.querySelector('input[name="grupo"]:checked');
+    if(!grupoSel)return showStatus('Elige si el estudio es tuyo (Dr. Andrés Pérez) o de Global Cardio.','error');
     const btn=document.getElementById('submit-btn');btn.disabled=true;btn.classList.add('loading');document.getElementById('status-msg').style.display='none';
     const fd=new FormData();
     fd.append('nombre_paciente',nombre);fd.append('fecha_estudio',fecha);fd.append('tipo_estudio',tipo);
@@ -333,6 +345,7 @@
     fd.append('talla',document.getElementById('talla').value);
     fd.append('asc',document.getElementById('asc').value);
     fd.append('total_imagenes',selectedFiles.length);
+    fd.append('grupo',grupoSel.value);
     // CAMBIO 4: identificadores del doctor
     fd.append('doctor_id','dr-andres');
     fd.append('id_carpeta_drive','1Twab3nBAK3cRNv2egmEwSBsXun4UqT54');
@@ -344,6 +357,7 @@
         ['nombre','sexo','fecha_nacimiento','edad','peso','talla','asc'].forEach(id=>document.getElementById(id).value='');
         ['tipo'].forEach(id=>document.getElementById(id).value='');
         document.getElementById('fecha').valueAsDate=new Date();
+        document.querySelectorAll('input[name="grupo"]').forEach(r=>r.checked=false);
         selectedFiles=[];renderPreviews();
       } else showStatus(`Error al enviar (${res.status}). Intenta de nuevo.`,'error');
     }catch(e){showStatus('Error de conexión. Verifica tu internet e intenta de nuevo.','error')}
