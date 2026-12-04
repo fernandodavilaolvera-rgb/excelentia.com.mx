@@ -9,7 +9,7 @@
   var base = script && script.src ? script.src.replace(/auth\.js(\?.*)?$/, '') : (location.origin + '/crm/');
   var LOGIN_PAGE = base + 'login.html';
   // Webhooks que NO llevan candado (agentes de clientes y el propio login)
-  var LIBRES = /\/webhook(-test)?\/(crm-login|eco-ia-dashboard|4pl-|berimbau-)/;
+  var LIBRES = /\/webhook(-test)?\/(crm-login|4pl-|berimbau-)/;
 
   function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function borrar() { [K, KE].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }

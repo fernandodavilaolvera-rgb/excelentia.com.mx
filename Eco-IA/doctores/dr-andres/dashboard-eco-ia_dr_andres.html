@@ -358,8 +358,16 @@
       th, td { padding: .65rem .75rem; }
     }
   </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+<div id="login-dash" style="position:fixed;inset:0;background:#f5f6f8;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:'Manrope',sans-serif">
+  <div style="background:#fff;border:1px solid #dde1e9;border-radius:12px;padding:28px 24px;max-width:420px;width:100%;text-align:center">
+    <div style="font-weight:800;font-size:1.2rem;color:#1a3a6b;margin-bottom:6px">Dashboard Eco IA</div>
+    <div id="login-dash-msg" style="color:#4a5068;font-size:.92rem;margin-bottom:18px">Entra con tu cuenta de Google para ver tus reportes.</div>
+    <button onclick="entrarDash()" style="font:inherit;font-weight:700;background:#1a3a6b;color:#fff;border:none;border-radius:8px;padding:12px 20px;cursor:pointer">Entrar con Google</button>
+  </div>
+</div>
 
 <!-- ═══ HEADER ═══ -->
 <header class="header">
@@ -459,6 +467,19 @@
 ══════════════════════════════════════════ */
 const DASHBOARD_API_URL = 'https://n8n.excelentia.com.mx/webhook/eco-ia-dashboard';
 const DOCTOR_ID = 'dr-andres';
+// 4 dic 2026 — el dashboard ya no se abre sin entrar: n8n valida con Google el pase.
+const CLIENT_ID_DASH = '225295370714-iboaslggsvgtbjfenjg71ml8i97gk9ap.apps.googleusercontent.com';
+let gtokenDash = '';
+function entrarDash() {
+  google.accounts.oauth2.initTokenClient({ client_id: CLIENT_ID_DASH, scope: 'openid email profile',
+    callback: function (t) { if (!t.error) { gtokenDash = t.access_token; document.getElementById('login-dash').style.display = 'none'; cargarDatos(); } }
+  }).requestAccessToken();
+}
+function pedirLoginDash(msg) {
+  gtokenDash = '';
+  document.getElementById('login-dash-msg').textContent = msg || 'Entra con tu cuenta de Google para ver tus reportes.';
+  document.getElementById('login-dash').style.display = 'flex';
+}
 
 let todosLosReportes = [];
 let ultimasFilasRenderizadas = [];
@@ -495,7 +516,9 @@ function fechaMXISO(rawTimestamp) {
 async function cargarDatos() {
   mostrarCargando();
   try {
-    const res = await fetch(DASHBOARD_API_URL + '?doctor_id=' + encodeURIComponent(DOCTOR_ID));
+    if (!gtokenDash) { pedirLoginDash(); return; }
+    const res = await fetch(DASHBOARD_API_URL + '?doctor_id=' + encodeURIComponent(DOCTOR_ID) + '&g=' + encodeURIComponent(gtokenDash));
+    if (res.status === 401) { pedirLoginDash('Tu sesión venció o esta cuenta no tiene acceso. Vuelve a entrar.'); return; }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     todosLosReportes = Array.isArray(data.reportes) ? data.reportes : [];
@@ -678,7 +701,7 @@ function escapeHtml(str) {
 /* ══════════════════════════════════════════
    INIT
 ══════════════════════════════════════════ */
-cargarDatos();
+// cargarDatos() se llama al entrar con Google (entrarDash)
 // Actualización automática cada 5 minutos
 setInterval(cargarDatos, 5 * 60 * 1000);
 </script>
