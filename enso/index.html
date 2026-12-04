@@ -393,6 +393,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     'Etapa': '段階', 'Ficha del viaje': '旅行の詳細', 'Consultando la memoria…': '読み込み中…', 'Resultado: ': '結果：',
     'Equipo y contraseñas': 'チームとパスワード', 'Resetear contraseña': 'パスワードをリセット', 'Nunca ha entrado': '未ログイン', 'Último acceso': '最終ログイン',
     'Contraseña temporal': '仮パスワード', 'Cerrar': '閉じる', 'Bloqueado por intentos': 'ログイン試行によりロック中',
+    'Corregir fechas': '日程を修正', 'Llegada': '到着日', 'Regreso': '出発日', 'Guardar': '保存',
     'Cambiar etapa': '段階を変更', 'Cambiar': '変更', 'Cancelar': 'キャンセル',
     'alta': '高', 'media': '中', 'baja': '低',
     'Alertas de viajes': '旅行アラート', 'Todas de nivel 1': 'すべてレベル1', 'Ninguna escalada': 'エスカレーションなし', 'Motor comercial apagado': '営業エンジン停止中',
@@ -712,7 +713,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     var marca = v.resultado ? L('Resultado: ') + v.resultado : L(v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : ''));
     var h = '<div class="ficha-cab"><div><div class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || L('Folio pendiente')) + ' · ' + esc(nombreEtapa(v.estado)) + '</div>' +
       '<h3>' + esc(limpiarNombreViaje(v.nombre, v.folio)) + kana(v.nombre_kana) + '</h3>' +
-      '<label class="ficha-etapa">' + L('Etapa') + ' <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(nombreEtapa(e.codigo)) + '</option>'; }).join('') + '</select></label>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
+      '<label class="ficha-etapa">' + L('Etapa') + ' <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(nombreEtapa(e.codigo)) + '</option>'; }).join('') + '</select></label> <button type="button" class="btn btn-terciario btn-chico ficha-etapa" data-fechas="' + esc(v.id) + '" data-fl="' + esc(v.fecha_llegada || '') + '" data-fs="' + esc(v.fecha_salida || '') + '">' + L('Corregir fechas') + '</button>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
       '<button type="button" class="ficha-cerrar" data-cerrar-ficha="1" aria-label="Cerrar">×</button></div>';
     h += '<dl class="ficha-datos">' + dato('Agencia', cuenta, v.cuenta && v.cuenta.kana) + dato('Red', v.cuenta && v.cuenta.red, v.cuenta && v.cuenta.red_kana) + dato('Contacto principal', v.contacto && v.contacto.nombre, v.contacto && v.contacto.kana) +
       dato('Fechas', fechas) + dato('Viajeros', v.pax ? v.pax + ' pax' : '') + dato('Presupuesto', v.presupuesto) + dato('Ocasión', v.ocasion) +
@@ -889,6 +890,24 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     });
   });
   $('btn-equipo').addEventListener('click', abrirEquipo);
+
+  // ---------- corregir fechas del viaje desde la ficha ----------
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-fechas]');
+    if (!b) return;
+    var id = b.getAttribute('data-fechas'), ja = verJapones();
+    abrirDialogo('<h3>' + L('Corregir fechas') + '</h3>' +
+      '<div class="campo"><label class="etiqueta" for="f-lleg">' + L('Llegada') + '</label><input id="f-lleg" type="date" value="' + esc(b.getAttribute('data-fl')) + '"></div>' +
+      '<div class="campo"><label class="etiqueta" for="f-sal">' + L('Regreso') + '</label><input id="f-sal" type="date" value="' + esc(b.getAttribute('data-fs')) + '"></div>' +
+      '<p class="meta">' + (ja ? '変更はあなたの名前で履歴に残ります。' : 'El cambio queda en el historial con tu nombre.') + '</p>' +
+      '<div class="acciones"><button type="button" class="btn btn-primario" id="dlg-ok">' + L('Guardar') + '</button><button type="button" class="btn btn-terciario" id="dlg-no">' + L('Cancelar') + '</button></div>',
+      function () {
+        $('dlg-ok').addEventListener('click', async function () {
+          var ok = await accion({ accion: 'fechas', id: id, fecha_llegada: $('f-lleg').value, fecha_salida: $('f-sal').value }, $('dlg-ok'));
+          if (ok) abrirFicha(id);
+        });
+      });
+  });
 
   $('btn-contrasena').addEventListener('click', function () {
     cerrarMenu();
