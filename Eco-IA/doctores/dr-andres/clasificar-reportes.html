@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Clasificar reportes · Eco IA</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f5f6f8;--card:#ffffff;--borde:#dde1e9;--hover:#e8f0fb;--cab:#dce8f7;
+    --azul:#1a3a6b;--azul-osc:#0d1b3e;--acento:#4a9fd4;
+    --txt:#1a2035;--txt2:#4a5068;--gris:#8a90a0;
+    --alerta-bg:#f0f6ff;--alerta-borde:#c8d9f0;
+    --nota-bg:#eef4fc;
+    --ok:#2e7d5b;--gc:#2b86c5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Manrope',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;font-size:15px;line-height:1.5}
+  header{background:linear-gradient(135deg,#0d1b3e 0%,#1a3a6b 60%,#1e5096 100%);border-bottom:3px solid var(--acento);padding:1rem 1.5rem}
+  .header-in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .logo-header-wrap{display:flex;align-items:center;gap:.9rem}
+  .logo-box{background:#fff;border-radius:10px;padding:.4rem .75rem;display:flex;align-items:center;justify-content:center;min-width:80px;min-height:52px;flex-shrink:0}
+  .logo-box img{height:48px;width:auto;display:block}
+  .logo-fallback{font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;color:#1a3a6b;display:none}
+  .logo-slogan{font-family:'Manrope',sans-serif;font-size:13px;font-weight:500;color:#fff;letter-spacing:.2px}
+  .usuario{color:#fff;font-size:13px;text-align:right}
+  .usuario button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:.2rem .6rem;font:inherit;font-size:12px;cursor:pointer;margin-top:.25rem}
+
+  main{max-width:720px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  h1{font-size:1.45rem;font-weight:800;color:var(--azul);margin-bottom:.3rem}
+  .sub{color:var(--txt2);margin-bottom:1.2rem}
+  .card{background:var(--card);border:1px solid var(--borde);border-radius:12px;margin:0 auto 1rem;max-width:720px;overflow:hidden}
+  .card-cab{background:var(--cab);padding:.7rem 1rem;font-weight:700;color:var(--azul);display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .card-body{padding:1rem}
+  .nota{background:var(--alerta-bg);border:1px solid var(--alerta-borde);border-left:4px solid var(--acento);border-radius:8px;padding:.8rem 1rem;color:var(--txt2);font-size:14px;margin-bottom:1rem}
+  .btn{font:inherit;font-weight:700;border:none;border-radius:8px;padding:.7rem 1.2rem;cursor:pointer}
+  .btn-prim{background:var(--azul);color:#fff}
+  .btn-prim:disabled{background:#b8c2d3;cursor:not-allowed}
+  .btn-google{display:inline-flex;align-items:center;gap:.6rem;background:#fff;border:1px solid var(--borde);color:var(--txt);padding:.75rem 1.2rem}
+  .centro{text-align:center}
+
+  .resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem}
+  .dato{background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:.7rem;text-align:center}
+  .dato b{display:block;font-size:1.4rem;color:var(--azul)}
+  .dato span{font-size:12px;color:var(--gris)}
+  .dato.pend b{color:#b5651d}
+
+  .barra{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
+  .barra input{flex:1;min-width:180px;font:inherit;padding:.6rem .8rem;border:1px solid var(--borde);border-radius:8px;background:#fff}
+  .barra select{font:inherit;padding:.6rem .8rem;border:1px solid var(--borde);border-radius:8px;background:#fff}
+
+  .fila{display:grid;grid-template-columns:88px 1fr auto;gap:.75rem;align-items:center;padding:.6rem 1rem;border-top:1px solid var(--borde)}
+  .fila:hover{background:var(--hover)}
+  .fecha{color:var(--txt2);font-size:13px}
+  .pac{font-weight:600}
+  .pac a{color:var(--acento);font-size:12px;font-weight:600;text-decoration:none;margin-left:.4rem}
+  .opciones{display:flex;border:1px solid var(--borde);border-radius:8px;overflow:hidden}
+  .opciones button{font:inherit;font-size:13px;font-weight:600;background:#fff;color:var(--txt2);border:none;padding:.45rem .7rem;cursor:pointer;white-space:nowrap}
+  .opciones button+button{border-left:1px solid var(--borde)}
+  .opciones button.sel-dr{background:var(--azul);color:#fff}
+  .opciones button.sel-gc{background:var(--gc);color:#fff}
+  .opciones button:disabled{cursor:not-allowed;opacity:.8}
+  .mes-acc{display:flex;gap:.4rem;flex-wrap:wrap}
+  .mini{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--azul);color:var(--azul);background:#fff;border-radius:6px;padding:.25rem .55rem;cursor:pointer}
+  .movido{font-size:12px;color:var(--ok);font-weight:700}
+
+  .estado{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--azul-osc);color:#fff;padding:.55rem 1rem;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+  .estado.ver{opacity:1}
+  .final{background:var(--nota-bg);border-left:4px solid var(--azul);border-radius:8px;padding:1rem;margin-top:1rem}
+  .oculto{display:none!important}
+
+  @media (max-width:600px){
+    header{padding:.8rem 1rem}
+    .header-in{flex-direction:column;align-items:flex-start}
+    .logo-header-wrap{flex-direction:column;align-items:flex-start;gap:.3rem}
+    .logo-slogan{font-size:11px}
+    .usuario{text-align:left}
+    main{padding:1rem 1rem 3rem}
+    h1{font-size:1.2rem}
+    .resumen{grid-template-columns:repeat(2,1fr)}
+    .fila{grid-template-columns:1fr;gap:.35rem}
+    .opciones{width:100%}
+    .opciones button{flex:1}
+  }
+
+  @media print{
+    @page{size:Letter;margin:13mm}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{background:#fff;font-size:11px}
+    .no-print,.barra,.estado,.usuario button,.mes-acc,#btn-confirmar{display:none!important}
+    main,section,.card,div{break-inside:auto}
+    .fila,.dato,.nota,.final{break-inside:avoid}
+    h1,h2,h3,h4,.card-cab{break-after:avoid}
+    p,li{orphans:3;widows:3}
+    a[href]:after{content:none}
+    .fila{grid-template-columns:80px 1fr auto}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <div class="logo-header-wrap">
+      <div class="logo-box">
+        <img src="https://raw.githubusercontent.com/fernandodavilaolvera-rgb/excelentia.com.mx/main/assets/logo_excelentIA_clean.png" alt="ExcelentIA"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span class="logo-fallback">Excelent<span style="color:#4a9fd4">IA</span></span>
+      </div>
+      <span class="logo-slogan">Inteligencia Artificial con esencia Humana</span>
+    </div>
+    <div class="usuario oculto" id="usuario">
+      <div id="usuario-nombre"></div>
+      <button onclick="salir()">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>Clasificar reportes de Eco IA</h1>
+  <p class="sub">Dr. Andrés Pérez Bañuelos · elige a quién pertenece cada estudio</p>
+
+  <!-- Entrada -->
+  <section id="sec-login" class="card">
+    <div class="card-body centro">
+      <p class="sub">Entra con tu cuenta de Google para ver tus reportes.</p>
+      <button class="btn btn-google" onclick="entrar()">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Entrar con Google
+      </button>
+    </div>
+  </section>
+
+  <section id="sec-denegado" class="card oculto">
+    <div class="card-body centro">
+      <p class="sub">Esta cuenta no tiene acceso a estos reportes.</p>
+      <button class="btn btn-prim" onclick="salir()">Entrar con otra cuenta</button>
+    </div>
+  </section>
+
+  <section id="sec-cargando" class="card oculto"><div class="card-body centro sub">Cargando reportes…</div></section>
+
+  <!-- Lista -->
+  <section id="sec-lista" class="oculto">
+    <div class="nota">
+      Marca cada estudio como <b>Dr. Andrés Pérez</b> (tus estudios) o <b>Global Cardio</b>. Cada clic se guarda solo. Cuando ya no quede ninguno sin elegir, da clic en <b>Ya revisé todos</b> al final; los de Global Cardio se pasan a su carpeta después de eso, no antes.
+    </div>
+
+    <div class="resumen">
+      <div class="dato"><b id="n-total">0</b><span>Reportes</span></div>
+      <div class="dato"><b id="n-dr">0</b><span>Dr. Andrés Pérez</span></div>
+      <div class="dato"><b id="n-gc">0</b><span>Global Cardio</span></div>
+      <div class="dato pend"><b id="n-pend">0</b><span>Sin elegir</span></div>
+    </div>
+
+    <div class="barra no-print">
+      <input id="buscar" type="search" placeholder="Buscar paciente…" oninput="pintar()" />
+      <select id="filtro" onchange="pintar()">
+        <option value="todos">Todos</option>
+        <option value="pend">Sin elegir</option>
+        <option value="dr-andres">Dr. Andrés Pérez</option>
+        <option value="global-cardio">Global Cardio</option>
+      </select>
+    </div>
+
+    <div id="meses"></div>
+
+    <div class="final">
+      <p id="final-txt" class="sub" style="margin-bottom:.8rem"></p>
+      <button id="btn-confirmar" class="btn btn-prim" onclick="confirmar()" disabled>Ya revisé todos</button>
+    </div>
+  </section>
+</main>
+
+<div class="estado" id="estado"></div>
+
+<script>
+  const CLIENT_ID = '225295370714-iboaslggsvgtbjfenjg71ml8i97gk9ap.apps.googleusercontent.com';
+  const API = 'https://n8n.excelentia.com.mx/webhook/eco-ia-clasificar';
+  const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  let gtoken = '', reportes = [], confirmado = false;
+  let cola = {}, timer = null;
+
+  function ver(id, si) { document.getElementById(id).classList.toggle('oculto', !si); }
+  function aviso(t) { const e = document.getElementById('estado'); e.textContent = t; e.classList.add('ver'); clearTimeout(e._t); e._t = setTimeout(function () { e.classList.remove('ver'); }, 2200); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  function entrar() {
+    google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID, scope: 'openid email profile',
+      callback: function (t) { if (!t.error) { gtoken = t.access_token; cargar(); } }
+    }).requestAccessToken();
+  }
+  function salir() {
+    try { if (gtoken) google.accounts.oauth2.revoke(gtoken, function () {}); } catch (e) {}
+    gtoken = ''; reportes = [];
+    ver('usuario', false); ver('sec-lista', false); ver('sec-denegado', false); ver('sec-cargando', false); ver('sec-login', true);
+  }
+
+  async function api(cuerpo) {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ gtoken: gtoken }, cuerpo)) });
+    if (r.status === 401) { const e = new Error('sin_acceso'); e.codigo = 401; throw e; }
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }
+
+  async function cargar() {
+    ver('sec-login', false); ver('sec-cargando', true);
+    try {
+      const d = await api({ accion: 'listar' });
+      reportes = d.reportes || [];
+      confirmado = (d.confirmaciones || []).length > 0;
+      document.getElementById('usuario-nombre').textContent = d.quien || '';
+      ver('usuario', true); ver('sec-cargando', false); ver('sec-lista', true);
+      pintar();
+    } catch (e) {
+      ver('sec-cargando', false);
+      if (e.codigo === 401) ver('sec-denegado', true);
+      else { ver('sec-login', true); aviso('No se pudo cargar; intenta de nuevo'); }
+    }
+  }
+
+  function fechaCorta(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', timeZone: 'America/Mexico_City' });
+  }
+  function claveMes(iso) {
+    const d = new Date(new Date(iso).toLocaleString('en-US', { timeZone: 'America/Mexico_City' }));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+
+  function pintar() {
+    const q = document.getElementById('buscar').value.trim().toLowerCase();
+    const f = document.getElementById('filtro').value;
+    const n = { total: reportes.length, dr: 0, gc: 0, pend: 0 };
+    reportes.forEach(function (r) { if (r.grupo === 'dr-andres') n.dr++; else if (r.grupo === 'global-cardio') n.gc++; else n.pend++; });
+    document.getElementById('n-total').textContent = n.total;
+    document.getElementById('n-dr').textContent = n.dr;
+    document.getElementById('n-gc').textContent = n.gc;
+    document.getElementById('n-pend').textContent = n.pend;
+
+    const visibles = reportes.filter(function (r) {
+      if (q && String(r.nombre_paciente || '').toLowerCase().indexOf(q) < 0) return false;
+      if (f === 'pend') return !r.grupo;
+      if (f === 'dr-andres' || f === 'global-cardio') return r.grupo === f;
+      return true;
+    });
+    const grupos = {};
+    visibles.forEach(function (r) { const k = claveMes(r.fecha_hora); (grupos[k] = grupos[k] || []).push(r); });
+
+    let html = '';
+    Object.keys(grupos).sort().reverse().forEach(function (k) {
+      const [a, m] = k.split('-');
+      const lista = grupos[k];
+      html += '<div class="card"><div class="card-cab"><span>' + MESES[Number(m) - 1].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + a + ' · ' + lista.length + '</span>' +
+        '<span class="mes-acc"><button class="mini" onclick="mesTodo(\'' + k + '\',\'dr-andres\')">Todo el mes: Dr. Andrés</button>' +
+        '<button class="mini" onclick="mesTodo(\'' + k + '\',\'global-cardio\')">Todo el mes: Global Cardio</button></span></div>';
+      lista.forEach(function (r) {
+        const bloq = !!r.movido_en;
+        html += '<div class="fila"><span class="fecha">' + fechaCorta(r.fecha_hora) + '</span>' +
+          '<span class="pac">' + esc(r.nombre_paciente) + (r.url_reporte ? '<a href="' + esc(r.url_reporte) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</span>' +
+          (bloq ? '<span class="movido">Ya en Global Cardio</span>' :
+          '<span class="opciones">' +
+            '<button class="' + (r.grupo === 'dr-andres' ? 'sel-dr' : '') + '" onclick="elegir(\'' + r.id + '\',\'dr-andres\')">Dr. Andrés Pérez</button>' +
+            '<button class="' + (r.grupo === 'global-cardio' ? 'sel-gc' : '') + '" onclick="elegir(\'' + r.id + '\',\'global-cardio\')">Global Cardio</button>' +
+          '</span>') + '</div>';
+      });
+      html += '</div>';
+    });
+    document.getElementById('meses').innerHTML = html || '<div class="card"><div class="card-body centro sub">No hay reportes con ese filtro.</div></div>';
+
+    const btn = document.getElementById('btn-confirmar');
+    btn.disabled = n.pend > 0;
+    document.getElementById('final-txt').textContent = n.pend > 0
+      ? 'Faltan ' + n.pend + ' por elegir.'
+      : (confirmado ? 'Ya confirmaste la revisión; si cambias algo vuelve a dar clic.' : 'Todos tienen grupo. Cuando estés seguro, confirma.');
+  }
+
+  function elegir(id, grupo) {
+    const r = reportes.find(function (x) { return x.id === id; });
+    if (!r || r.movido_en) return;
+    r.grupo = grupo; cola[id] = grupo; pintar(); programar();
+  }
+  function mesTodo(k, grupo) {
+    const lista = reportes.filter(function (r) { return claveMes(r.fecha_hora) === k && !r.movido_en; });
+    const nombre = grupo === 'dr-andres' ? 'Dr. Andrés Pérez' : 'Global Cardio';
+    if (!confirm('¿Marcar los ' + lista.length + ' reportes de este mes como ' + nombre + '?')) return;
+    lista.forEach(function (r) { r.grupo = grupo; cola[r.id] = grupo; });
+    pintar(); programar();
+  }
+  function programar() { clearTimeout(timer); timer = setTimeout(guardar, 600); }
+  async function guardar() {
+    const cambios = Object.keys(cola).map(function (id) { return { id: id, grupo: cola[id] }; });
+    if (!cambios.length) return;
+    cola = {};
+    try { await api({ accion: 'guardar', cambios: cambios }); aviso('Guardado'); }
+    catch (e) {
+      cambios.forEach(function (c) { if (!cola[c.id]) cola[c.id] = c.grupo; });
+      if (e.codigo === 401) { aviso('Tu sesión venció; vuelve a entrar'); salir(); }
+      else { aviso('No se guardó; reintentando…'); setTimeout(guardar, 3000); }
+    }
+  }
+  async function confirmar() {
+    await guardar();
+    try {
+      const d = await api({ accion: 'confirmar' });
+      if (d.ok) { confirmado = true; pintar(); aviso('Confirmado, gracias'); }
+      else aviso('Faltan ' + d.pendientes + ' por elegir');
+    } catch (e) { aviso('No se pudo confirmar; intenta de nuevo'); }
+  }
+  window.addEventListener('beforeunload', function (e) { if (Object.keys(cola).length) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
