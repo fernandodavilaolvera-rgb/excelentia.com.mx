@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero del Portal IA · Caintra (demo)</title>
+<link rel="icon" href="https://raw.githubusercontent.com/fernandodavilaolvera-rgb/excelentia.com.mx/main/assets/ExcelentiA_favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',sans-serif;background:#f5f6f8;color:#1a2035;font-size:15px;line-height:1.5}
+.demo-bar{background:#1a2035;color:#cfd8ea;font-size:12.5px;text-align:center;padding:.45rem 1rem}
+.demo-bar a{color:#fff;font-weight:700;margin:0 .35rem;text-decoration:none;border-bottom:1px solid #4a9fd4}
+.demo-bar a.on{color:#4a9fd4}
+header{background:linear-gradient(135deg,#0d1b3e 0%,#1a3a6b 60%,#1e5096 100%);border-bottom:4px solid #4a9fd4;color:#fff;padding:1rem 1.25rem}
+.hwrap{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.logo-header-wrap{display:flex;align-items:center;gap:.9rem}
+.logo-box{background:#fff;border-radius:10px;padding:.4rem .75rem;display:flex;align-items:center;justify-content:center;min-width:80px;min-height:52px;flex-shrink:0}
+.logo-box img{height:48px;width:auto;display:block}
+.logo-fallback{font-size:15px;font-weight:800;color:#1a3a6b;display:none}
+.logo-slogan{font-size:13px;font-weight:500;color:#fff;letter-spacing:.2px}
+.htitle{text-align:right}
+.htitle h1{font-size:18px;font-weight:800;line-height:1.2}
+.htitle p{font-size:12.5px;color:#cfe3f5}
+main{max-width:960px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.top h2{font-size:20px;font-weight:800;color:#1a3a6b}
+.top p{color:#4a5068;font-size:13.5px}
+select{font-family:inherit;font-size:14px;padding:.5rem .7rem;border:1px solid #dde1e9;border-radius:10px;background:#fff;color:#1a2035;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:1rem}
+.kpi{background:#fff;border:1px solid #dde1e9;border-radius:14px;padding:.9rem 1rem}
+.kpi span{display:block;font-size:12.5px;font-weight:700;color:#4a5068}
+.kpi b{display:block;font-size:26px;font-weight:800;color:#1a3a6b;line-height:1.2;margin:.15rem 0}
+.kpi small{font-size:12px;font-weight:700;color:#1f7a4d}
+.kpi small.neg{color:#8a90a0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.card{background:#fff;border:1px solid #dde1e9;border-radius:14px;margin-bottom:1rem;overflow:hidden}
+.card-h{background:#dce8f7;padding:.7rem 1rem;font-weight:800;color:#1a3a6b;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.card-h small{font-weight:600;color:#4a5068;font-size:12.5px}
+.card-b{padding:1rem}
+.hb{display:grid;grid-template-columns:150px 1fr 56px;align-items:center;gap:.6rem;margin:.45rem 0;font-size:13.5px}
+.hb .t{height:14px;background:#eef1f6;border-radius:99px;overflow:hidden}
+.hb .t i{display:block;height:100%;border-radius:99px;background:#1e5096;transition:width .5s}
+.hb b{text-align:right;font-weight:800;color:#1a2035}
+svg.line{width:100%;height:auto;display:block}
+.legend{display:flex;gap:1rem;font-size:12.5px;color:#4a5068;margin-top:.4rem;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
+thead{display:table-header-group}
+th{background:#dce8f7;color:#1a3a6b;text-align:left;padding:.55rem .6rem;font-size:12.5px}
+td{padding:.55rem .6rem;border-bottom:1px solid #eef1f6}
+tr:hover td{background:#e8f0fb}
+.pill{display:inline-block;border-radius:999px;padding:.1rem .55rem;font-size:11.5px;font-weight:800}
+.p-b{background:#eef1f6;color:#4a5068}.p-p{background:#e8f0fb;color:#1e5096}.p-e{background:#1a3a6b;color:#fff}
+.mini{height:8px;background:#eef1f6;border-radius:99px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:.4rem}
+.mini i{display:block;height:100%;background:#4a9fd4}
+.mini i.full{background:#1a3a6b}
+.alert{background:#f0f6ff;border:1px solid #c8d9f0;border-left:4px solid #4a9fd4;border-radius:10px;padding:.75rem .9rem;font-size:13.5px;color:#4a5068;margin-bottom:.6rem}
+.alert b{color:#1a2035}
+.memb{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.mb{border:1px solid #dde1e9;border-radius:12px;padding:.75rem;text-align:center}
+.mb b{display:block;font-size:22px;color:#1a3a6b;font-weight:800}
+.mb span{font-size:12.5px;color:#4a5068;font-weight:700}
+.mb small{display:block;color:#8a90a0;font-size:12px}
+.note{background:#eef4fc;border-left:4px solid #1a3a6b;border-radius:8px;padding:.6rem .85rem;font-size:13px;color:#4a5068}
+footer{text-align:center;color:#8a90a0;font-size:12px;padding:1rem}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .hwrap{flex-direction:column;align-items:flex-start}
+  .logo-header-wrap{flex-direction:column;align-items:flex-start;gap:.3rem}
+  .logo-slogan{font-size:11px}
+  .htitle{text-align:left}
+  main{padding:1rem .75rem 2.5rem}
+  .kpi b{font-size:21px}
+  .hb{grid-template-columns:110px 1fr 48px;font-size:12.5px}
+  .memb{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:Letter;margin:13mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:13px}
+  .no-print,.demo-bar{display:none!important}
+  main,section,.card,div,.grid2{break-inside:auto}
+  .kpi,.alert,.mb,tr,svg,.hb{break-inside:avoid}
+  h1,h2,h3,h4,.card-h{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a[href]:after{content:none}
+  .grid2{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar no-print">Demo interactiva preparada por ExcelentIA · datos ficticios · <a href="portal.html">Portal del socio</a>|<a href="tablero.html" class="on">Tablero de Caintra</a></div>
+<header>
+  <div class="hwrap">
+    <div class="logo-header-wrap">
+      <div class="logo-box">
+        <img src="https://raw.githubusercontent.com/fernandodavilaolvera-rgb/excelentia.com.mx/main/assets/logo_excelentIA_clean.png" alt="ExcelentIA" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <span class="logo-fallback">Excelent<span style="color:#4a9fd4">IA</span></span>
+      </div>
+      <span class="logo-slogan">Inteligencia Artificial con esencia Humana</span>
+    </div>
+    <div class="htitle"><h1>Tablero del Portal IA</h1><p>Caintra · Demo</p></div>
+  </div>
+</header>
+
+<main>
+  <div class="top">
+    <div><h2>Uso del portal por los socios</h2><p>Cómo están aprovechando las Pymes la herramienta y cuánto valor reciben</p></div>
+    <select id="mes" class="no-print"><option value="0">Octubre 2026</option><option value="1">Noviembre 2026</option><option value="2" selected>Diciembre 2026</option></select>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h">Creaciones por herramienta <small id="totC"></small></div><div class="card-b" id="porHerr"></div></div>
+    <div class="card"><div class="card-h">Socios activos por sector</div><div class="card-b" id="porSector"></div></div>
+  </div>
+
+  <div class="card"><div class="card-h">Creaciones por semana <small>últimas 12 semanas</small></div>
+    <div class="card-b"><svg class="line" id="linea" viewBox="0 0 900 260"></svg>
+      <div class="legend"><span><i style="background:#1e5096"></i>Logos</span><span><i style="background:#4a9fd4"></i>Publicaciones</span><span><i style="background:#8a90a0"></i>Textos</span></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-h">Créditos por membresía</div><div class="card-b"><div class="memb" id="memb"></div>
+      <div class="note" style="margin-top:.8rem">Cada membresía trae sus créditos del mes; los paquetes extra son un ingreso adicional para Caintra.</div></div></div>
+    <div class="card"><div class="card-h">Oportunidades</div><div class="card-b" id="alertas"></div></div>
+  </div>
+
+  <div class="card"><div class="card-h">Socios más activos del mes</div>
+    <div class="card-b tbl"><table><thead><tr><th>Socio</th><th>Sector</th><th>Municipio</th><th>Membresía</th><th>Creaciones</th><th>Créditos usados</th><th>Última actividad</th></tr></thead><tbody id="tabla"></tbody></table></div>
+  </div>
+
+  <div class="note">Los números de este tablero son ficticios y sirven para mostrar cómo Caintra mediría el uso y el valor del portal.</div>
+</main>
+<footer>Demo desarrollada por ExcelentIA · excelentia.com.mx</footer>
+
+<script>
+const M=[
+ {socios:1184,activos:512,crea:3120,cred:7480,horas:1870,ingreso:29800,sat:4.5,herr:[1010,1240,870],agot:58,inact:672,sec:[118,96,84,71,52,41,30,20]},
+ {socios:1221,activos:648,crea:4210,cred:9960,horas:2510,ingreso:41200,sat:4.6,herr:[1180,1760,1270],agot:81,inact:573,sec:[149,121,103,92,68,53,38,24]},
+ {socios:1248,activos:732,crea:4915,cred:11380,horas:2950,ingreso:48600,sat:4.6,herr:[1240,2190,1485],agot:94,inact:516,sec:[168,138,117,104,77,59,43,26]}];
+const SEC=["Alimentos y bebidas","Comercio","Manufactura e industria","Servicios profesionales","Construcción","Moda y belleza","Tecnología","Salud"];
+const SOC=[["Maquinados Garza Industrial","Manufactura","Apodaca","Empresarial",58,92,100,"Hoy"],["Boutique Alma Norteña","Moda y belleza","San Pedro","Plus",31,40,40,"Hoy"],["Café de Barrio Linda Vista","Alimentos","Guadalupe","Plus",27,38,40,"Ayer"],["Constructora Sierra Madre","Construcción","Santa Catarina","Empresarial",25,61,100,"Hoy"],["Despacho Contable Treviño","Servicios","Monterrey","Básica",22,20,20,"Hace 2 días"],["Tortillería La Regia","Alimentos","Guadalupe","Básica",19,20,20,"Ayer"],["Clínica Dental Sonrisa NL","Salud","San Nicolás","Plus",17,29,40,"Hace 3 días"],["Ferretera El Tornillo","Comercio","Escobedo","Básica",15,18,20,"Hoy"]];
+const fmt=n=>n.toLocaleString('es-MX'),$=id=>document.getElementById(id);
+function pinta(i){const d=M[i],p=i?M[i-1]:null;
+ const v=(a,b)=>p?`<small>▲ ${Math.round((a/b-1)*100)}% vs mes anterior</small>`:'<small class="neg">Primer mes</small>';
+ $('kpis').innerHTML=[
+  ['Socios registrados',fmt(d.socios),v(d.socios,p?.socios)],
+  ['Socios activos este mes',fmt(d.activos),`<small class="neg">${Math.round(d.activos/d.socios*100)}% de adopción</small>`],
+  ['Creaciones del mes',fmt(d.crea),v(d.crea,p?.crea)],
+  ['Créditos consumidos',fmt(d.cred),v(d.cred,p?.cred)],
+  ['Horas de trabajo ahorradas',fmt(d.horas),'<small class="neg">Estimado de diseño y redacción</small>'],
+  ['Ingreso por paquetes extra','$'+fmt(d.ingreso),v(d.ingreso,p?.ingreso)],
+  ['Satisfacción de socios',d.sat+' / 5','<small class="neg">Encuesta dentro del portal</small>'],
+  ['Promedio por socio activo',(d.crea/d.activos).toFixed(1),'<small class="neg">Creaciones al mes</small>']
+ ].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b>${k[2]}</div>`).join('');
+ const tot=d.herr.reduce((a,b)=>a+b,0);$('totC').textContent=fmt(tot)+' en total';
+ const H=[['🎨 Logos',d.herr[0],'#1e5096'],['📱 Publicaciones',d.herr[1],'#4a9fd4'],['✍️ Textos',d.herr[2],'#8a90a0']],mx=Math.max(...d.herr);
+ $('porHerr').innerHTML=H.map(h=>`<div class="hb"><span>${h[0]}</span><div class="t"><i style="width:${h[1]/mx*100}%;background:${h[2]}"></i></div><b>${fmt(h[1])}</b></div>`).join('')+
+  `<div class="note" style="margin-top:.7rem">Lo más pedido: publicaciones para redes, seguidas de correos y cotizaciones.</div>`;
+ const ms=Math.max(...d.sec);$('porSector').innerHTML=SEC.map((s,j)=>`<div class="hb"><span>${s}</span><div class="t"><i style="width:${d.sec[j]/ms*100}%"></i></div><b>${d.sec[j]}</b></div>`).join('');
+ linea(i);
+ const mb=[['Básica',20,Math.round(d.cred*.34)],['Plus',40,Math.round(d.cred*.38)],['Empresarial',100,Math.round(d.cred*.28)]];
+ $('memb').innerHTML=mb.map(m=>`<div class="mb"><span>${m[0]}</span><b>${fmt(m[2])}</b><small>créditos usados · ${m[1]} por socio al mes</small></div>`).join('');
+ $('alertas').innerHTML=`<div class="alert"><b>${d.agot} socios</b> agotaron sus créditos este mes; son candidatos para un paquete extra o para subir de membresía.</div>
+  <div class="alert"><b>${fmt(d.inact)} socios</b> registrados no han usado el portal este mes; conviene enviarles un recordatorio con ejemplos.</div>
+  <div class="alert"><b>Tecnología y Salud</b> son los sectores con menor uso; un taller corto de 30 minutos podría activarlos.</div>`;
+ $('tabla').innerHTML=SOC.map(s=>{const pc=s[5]/s[6]*100,c=s[3]==='Básica'?'p-b':s[3]==='Plus'?'p-p':'p-e';
+  return `<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td>${s[2]}</td><td><span class="pill ${c}">${s[3]}</span></td><td>${s[4]}</td><td><span class="mini"><i class="${pc>=100?'full':''}" style="width:${pc}%"></i></span>${s[5]}/${s[6]}</td><td>${s[7]}</td></tr>`}).join('')}
+function linea(i){const base=[[60,75,70,90,110],[95,120,140,150,170],[200,230,260,300,330]];
+ let L=[],P=[],T=[];for(let w=0;w<12;w++){const f=(w+1)/12*(0.6+i*0.2)+0.35;L.push(Math.round(70+w*14*f+(w%3)*9));P.push(Math.round(90+w*28*f+(w%2)*16));T.push(Math.round(65+w*20*f+(w%4)*7))}
+ const st=Math.ceil(Math.max(...P)*1.08/4/50)*50,mx=st*4,x0=50,x1=880,y0=225,y1=15,X=w=>x0+(x1-x0)*w/11,Y=v=>y0-(y0-y1)*v/mx;
+ let g='';for(let k=0;k<=4;k++){const v=st*k,y=Y(v);g+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#eef1f6"/><text x="${x0-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#8a90a0">${v}</text>`}
+ for(let w=0;w<12;w+=2)g+=`<text x="${X(w)}" y="248" text-anchor="middle" font-size="11" fill="#8a90a0">S${w+1}</text>`;
+ const path=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${a.map((v,w)=>X(w)+','+Y(v)).join(' ')}"/>`+a.map((v,w)=>w===11?`<circle cx="${X(w)}" cy="${Y(v)}" r="4.5" fill="${c}"/><text x="${X(w)-8}" y="${Y(v)-9}" text-anchor="end" font-size="12" font-weight="800" fill="${c}">${v}</text>`:'').join('');
+ $('linea').innerHTML=`<g font-family="Manrope, sans-serif">${g}${path(T,'#8a90a0')}${path(L,'#1e5096')}${path(P,'#4a9fd4')}</g>`}
+$('mes').onchange=e=>pinta(+e.target.value);pinta(2);
+</script>
+</body>
+</html>
