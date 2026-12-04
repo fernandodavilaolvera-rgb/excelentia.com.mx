@@ -269,6 +269,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
         <div class="menu-usuario" id="menu-usuario" hidden>
           <div class="quien" id="quien"></div>
           <button type="button" id="btn-recargar">Actualizar datos</button>
+          <button type="button" id="btn-equipo" hidden>Equipo y contraseñas</button>
           <button type="button" id="btn-contrasena">Cambiar contraseña</button>
           <button type="button" id="btn-imprimir">Imprimir</button>
           <button type="button" id="btn-salir">Salir</button>
@@ -390,6 +391,8 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     'Notas fuera del correo': 'メール以外のメモ', 'Correos resumidos': 'メールの要約', 'Enviado': '送信', 'Recibido': '受信', '(sin asunto)': '（件名なし）',
     'Sin correos ligados todavía.': '関連メールはまだありません。', 'Historial de cambios': '変更履歴', 'Se registró en la memoria': 'メモリーに登録',
     'Etapa': '段階', 'Ficha del viaje': '旅行の詳細', 'Consultando la memoria…': '読み込み中…', 'Resultado: ': '結果：',
+    'Equipo y contraseñas': 'チームとパスワード', 'Resetear contraseña': 'パスワードをリセット', 'Nunca ha entrado': '未ログイン', 'Último acceso': '最終ログイン',
+    'Contraseña temporal': '仮パスワード', 'Cerrar': '閉じる', 'Bloqueado por intentos': 'ログイン試行によりロック中',
     'Cambiar etapa': '段階を変更', 'Cambiar': '変更', 'Cancelar': 'キャンセル',
     'alta': '高', 'media': '中', 'baja': '低',
     'Alertas de viajes': '旅行アラート', 'Todas de nivel 1': 'すべてレベル1', 'Ninguna escalada': 'エスカレーションなし', 'Motor comercial apagado': '営業エンジン停止中',
@@ -511,6 +514,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     $('quien').textContent = (u.nombre || '') + ' · ' + (u.rol_nombre || u.rol || '');
     document.body.classList.toggle('solo-lectura', !!u.solo_lectura);
     $('aviso-lectura').hidden = !u.solo_lectura;
+    $('btn-equipo').hidden = !(u.permisos && u.permisos.usuarios);
     var i = d.indicadores || {};
     $('estado-memoria').innerHTML = (i.correos_sin_procesar ? '<span>' + i.correos_sin_procesar + (ja ? '件のメール未読' : ' correos por leer') + '</span> · ' : '<span>' + L('Memoria al día') + '</span> · ') +
       '<span>' + (ja ? 'メール確認 ' : 'correo revisado ') + esc(hace(d.ultima_lectura)) + '</span>';
@@ -852,6 +856,40 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
         });
       });
   });
+  // ---------- equipo: resetear contraseñas (dirección) ----------
+  async function abrirEquipo() {
+    cerrarMenu();
+    var ja = verJapones();
+    abrirDialogo('<h3>' + L('Equipo y contraseñas') + '</h3><div class="cargando">' + L('Consultando la memoria…') + '</div>', null, 'ancho');
+    var r = null; try { r = await api({ accion: 'usuarios', token: estado.token }); } catch (e) {}
+    if (!r || !r.ok) { cerrarDialogo(); aviso((r && r.error) || 'No se pudo consultar el equipo', true); return; }
+    var filas = (r.usuarios || []).map(function (x) {
+      var acceso = x.ultimo_acceso ? hace(x.ultimo_acceso) : L('Nunca ha entrado');
+      return '<li data-uid="' + esc(x.id) + '" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea, #e4ded3)">' +
+        '<div><strong>' + esc(x.nombre) + '</strong><div class="meta">' + esc(x.email) + ' · ' + esc(x.rol) + ' · ' + L('Último acceso') + ': ' + esc(acceso) +
+        (x.bloqueado ? ' · ' + L('Bloqueado por intentos') : '') + '</div></div>' +
+        (x.yo ? '' : '<button type="button" class="btn btn-secundario btn-chico" data-reset="' + esc(x.id) + '" data-nombre="' + esc(x.nombre) + '">' + L('Resetear contraseña') + '</button>') + '</li>';
+    }).join('');
+    abrirDialogo('<div class="ficha-cab"><h3>' + L('Equipo y contraseñas') + '</h3><button type="button" class="ficha-cerrar" id="dlg-no" aria-label="Cerrar">×</button></div>' +
+      '<p class="meta">' + (ja ? 'リセットすると仮パスワードが発行されます。本人に WhatsApp で伝え、ログイン後に「マイアカウント」で変更してもらってください。' : 'Al resetear se genera una contraseña temporal; compártela por WhatsApp y pide que la cambie en Mi cuenta al entrar.') + '</p>' +
+      '<ul style="list-style:none;margin:0;padding:0">' + filas + '</ul>', null, 'ancho');
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-reset]');
+    if (!b) return;
+    var id = b.getAttribute('data-reset'), nombre = b.getAttribute('data-nombre'), ja = verJapones();
+    confirmar(L('Resetear contraseña'), ja ? nombre + ' さんの現在のパスワードは使えなくなり、開いているセッションも終了します。' : 'La contraseña actual de ' + nombre + ' deja de funcionar y se cierran sus sesiones abiertas.', L('Resetear contraseña'), async function () {
+      var r = null; try { r = await api({ accion: 'resetear_contrasena', id: id, token: estado.token }); } catch (e) {}
+      if (!r || !r.ok) { aviso((r && r.error) || 'No se pudo resetear', true); return; }
+      abrirDialogo('<h3>' + L('Contraseña temporal') + '</h3>' +
+        '<p>' + esc(r.nombre) + ' · ' + esc(r.email) + '</p>' +
+        '<p style="font-size:22px;letter-spacing:.06em;margin:14px 0"><code>' + esc(r.temporal) + '</code></p>' +
+        '<p class="meta">' + (ja ? 'このパスワードはこの画面でのみ表示されます。本人に伝え、ログイン後に変更してもらってください。' : 'Solo se muestra esta vez. Compártela con la persona y pide que la cambie en Mi cuenta al entrar.') + '</p>' +
+        '<div class="acciones"><button type="button" class="btn btn-primario" id="dlg-no">' + L('Cerrar') + '</button></div>');
+    });
+  });
+  $('btn-equipo').addEventListener('click', abrirEquipo);
+
   $('btn-contrasena').addEventListener('click', function () {
     cerrarMenu();
     abrirDialogo('<h3>Cambiar contraseña</h3>' +
