@@ -217,6 +217,10 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   .tablero{grid-auto-flow:row;grid-template-columns:repeat(3,1fr)}
   .tareas li{max-width:none}
 }
+.viaje-card .etapa-chip{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--indigo)}
+.viaje-card .pend{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--borde);display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--texto2)}
+.viaje-card .pend li::before{content:'· ';color:var(--bermellon)}
+.columna.mes-pasado .etiqueta{color:var(--bermellon)}
 .columna .vacia{font-size:12px;opacity:.6;padding:10px 4px;font-style:italic}
 </style>
 </head>
@@ -339,6 +343,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
           <div class="etiqueta">Memoria</div>
           <h2 id="t-viajes">Viajes por etapa</h2>
         </div>
+        <div class="filtros no-print" id="vista-viajes"><button type="button" class="filtro activo" data-vista="etapa">Por etapa</button><button type="button" class="filtro" data-vista="mes">Por mes</button></div>
         <div class="tablero-scroll"><div class="tablero" id="tablero"></div></div>
       </section>
 
@@ -376,7 +381,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     'Actualizar': '更新', 'Viajes activos': '進行中の旅行', 'Alertas': 'アラート', 'Atención': '対応', 'Respuestas por revisar': '確認待ちの返信',
     'Motor comercial': '営業エンジン', 'Acercamientos por aprobar': '承認待ちのアプローチ', 'Prospectos y su calificación': '見込み客と評価',
     'Agregar prospecto': '見込み客を追加', 'Operación': 'オペレーション', 'Pendientes del equipo': 'チームの保留事項', 'Memoria': 'メモリー',
-    'Viajes por etapa': '段階別の旅行', 'Cargando la memoria…': '読み込み中…',
+    'Viajes por etapa': '段階別の旅行', 'Viajes por mes': '月別の旅行', 'Por etapa': '段階別', 'Por mes': '月別', 'Sin fechas todavía': '日程未定', 'Fechas pasadas · revisar': '過去の日程・要確認', 'pendientes abiertos': '件の未完了', 'Sin pendientes abiertos': '未完了なし', 'Asignar folio': 'フォリオを設定', 'Corregir folio': 'フォリオを修正', 'Folio ENSO': 'ENSOフォリオ', 'El folio anterior queda como referencia del viaje.': '以前のフォリオは参照として残ります。', 'Cargando la memoria…': '読み込み中…',
     'ENSO OS · datos en vivo de la memoria empresarial. Ningún correo sale sin aprobación humana.': 'ENSO OS ・ 企業メモリーのライブデータ。人の承認なしにメールが送信されることはありません。',
     'Situación': '状況', 'Impacto': '影響', 'Recomendación': '推奨', 'Decisión': '判断', 'Para dirección': '経営向け', 'Para operaciones': 'オペレーション向け',
     'Nivel': 'レベル', 'Atendida': '対応済み', 'Descartar': '却下', 'Resuelta': '解決済み', 'Todas': 'すべて', 'Asignar folio': 'フォリオを設定',
@@ -552,7 +557,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     if (i.alertas) html += indicador(i.alertas, L('Alertas de viajes'), i.alertas_nivel2 ? i.alertas_nivel2 + (ja ? '件は経営向け' : ' para dirección') : L('Todas de nivel 1'), !!i.alertas_nivel2, 't-alertas');
     html += indicador(i.respuestas || 0, L('Respuestas por revisar'), i.respuestas_escaladas ? i.respuestas_escaladas + (ja ? '件は経営の判断待ち' : (i.respuestas_escaladas === 1 ? ' requiere dirección' : ' requieren dirección')) : L('Ninguna escalada'), !!i.respuestas_escaladas, 't-atencion');
     html += indicador(i.acercamientos || 0, L('Acercamientos por aprobar'), m.activo ? (ja ? '今月の初回メール ' + (c.primeros_mes || 0) + ' / ' + (c.tope_primeros || 30) : (c.primeros_mes || 0) + ' de ' + (c.tope_primeros || 30) + ' primeros correos este mes') : L('Motor comercial apagado'), false, 't-acerc');
-    var partes = []; if (i.en_viaje) partes.push(ja ? '旅行中 ' + i.en_viaje : i.en_viaje + ' en viaje'); if (i.en_operacion) partes.push(ja ? '手配中 ' + i.en_operacion : i.en_operacion + ' en operación'); if (i.folio_pendiente) partes.push(ja ? 'フォリオ未設定 ' + i.folio_pendiente : i.folio_pendiente + ' con folio pendiente');
+    var partes = []; if (i.en_viaje) partes.push(ja ? '旅行中 ' + i.en_viaje : i.en_viaje + ' en viaje'); if (i.en_operacion) partes.push(ja ? '手配中 ' + i.en_operacion : i.en_operacion + ' en preparación'); if (i.folio_pendiente) partes.push(ja ? 'フォリオ未設定 ' + i.folio_pendiente : i.folio_pendiente + ' con folio pendiente');
     html += indicador(i.viajes_activos || 0, L('Viajes activos'), partes.join(' · ') || L('Sin viajes en curso'), false, 't-viajes');
     html += indicador(i.tareas || 0, L('Pendientes abiertos'), i.tareas_alta ? (ja ? '優先度高 ' + i.tareas_alta + '件' : i.tareas_alta + ' de prioridad alta') : L('Ninguno urgente'), !!i.tareas_alta, 't-tareas');
     $('indicadores').innerHTML = html;
@@ -666,6 +671,10 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
   }
 
   function pintarTablero(d) {
+    var vista = estado.vistaViajes || 'etapa';
+    document.querySelectorAll('#vista-viajes [data-vista]').forEach(function (b) { var dv = b.getAttribute('data-vista'); b.classList.toggle('activo', dv === vista); b.textContent = L(dv === 'mes' ? 'Por mes' : 'Por etapa'); });
+    var h2 = $('t-viajes'); if (h2) { h2.dataset.es = vista === 'mes' ? 'Viajes por mes' : 'Viajes por etapa'; h2.textContent = L(h2.dataset.es); }
+    if (vista === 'mes') return pintarPorMes(d);
     var etapas = d.etapas || [], viajes = d.viajes || [];
     var html = etapas.map(function (e) {
       var vs = viajes.filter(function (v) { return v.estado === e.codigo; });
@@ -686,6 +695,47 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     }).join('');
     $('tablero').innerHTML = html || '<div class="vacio">' + L('Sin viajes activos.') + '</div>';
   }
+
+  // ---------- viajes por mes (pedido de Luis, 5-dic) ----------
+  var MESES_LARGOS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  function pintarPorMes(d) {
+    var viajes = (d.viajes || []).filter(function (v) { return v.estado !== 'post_viaje'; });
+    var tareas = d.tareas || [], ja = verJapones();
+    var hoy = new Date(), actual = hoy.getFullYear() * 100 + hoy.getMonth() + 1;
+    var grupos = {};
+    viajes.forEach(function (v) {
+      var k = 'sin';
+      if (v.fecha_llegada) { var p = String(v.fecha_llegada).slice(0, 10).split('-'); var ym = parseInt(p[0], 10) * 100 + parseInt(p[1], 10); k = (ym < actual && v.estado !== 'en_viaje') ? 'pasado' : String(ym); }
+      if (k !== 'sin' && k !== 'pasado' && parseInt(k, 10) < actual) k = String(actual);
+      (grupos[k] = grupos[k] || []).push(v);
+    });
+    var claves = Object.keys(grupos).filter(function (k) { return k !== 'sin' && k !== 'pasado'; }).sort();
+    if (grupos.pasado) claves.unshift('pasado');
+    if (grupos.sin) claves.push('sin');
+    var html = claves.map(function (k) {
+      var vs = grupos[k].sort(function (a, b) { return String(a.fecha_llegada || '').localeCompare(String(b.fecha_llegada || '')); });
+      var titulo = k === 'sin' ? L('Sin fechas todavía') : (k === 'pasado' ? L('Fechas pasadas · revisar') : (ja ? k.slice(0, 4) + '年' + parseInt(k.slice(4), 10) + '月' : MESES_LARGOS[parseInt(k.slice(4), 10) - 1] + ' ' + k.slice(0, 4)));
+      return '<div class="columna' + (k === String(actual) ? ' viaje' : '') + (k === 'pasado' ? ' mes-pasado' : '') + '" data-mes="' + esc(k) + '"><div class="etiqueta">' + esc(titulo) + ' · ' + vs.length + '</div>' +
+        vs.map(function (v) {
+          var socio = v.cuenta ? (v.cuenta_tipo === 'particular' ? L('Cliente directo · ') + v.cuenta : v.cuenta) : (v.contacto || L('Sin agencia ligada'));
+          var fecha = v.fecha_llegada ? fechaCorta(v.fecha_llegada) + (v.fecha_salida ? ' – ' + fechaCorta(v.fecha_salida) : '') : '';
+          var det = limpiarNombreViaje(v.nombre, v.folio) + (fecha ? ' · ' + fecha : '') + (v.pax ? ' · ' + v.pax + ' pax' : '');
+          var ps = tareas.filter(function (t) { return (t.viajes || []).indexOf(v.id) >= 0 || (t.entidad === 'oportunidad' && t.entidad_id === v.id); });
+          var pend = ps.length ? '<ul class="pend">' + ps.slice(0, 4).map(function (t) { var tt = (ja && t.titulo_ja) || t.titulo; return '<li' + (ja && t.titulo_ja ? ' lang="ja"' : '') + '>' + esc(tt) + '</li>'; }).join('') + (ps.length > 4 ? '<li>' + (ja ? '他' + (ps.length - 4) + '件' : 'y ' + (ps.length - 4) + ' más') + '</li>' : '') + '</ul>' : '';
+          return '<div class="viaje-card" data-viaje="' + esc(v.id) + '" role="button" tabindex="0" title="Ver la ficha del viaje"><span class="etapa-chip">' + esc(nombreEtapa(v.estado)) + '</span><span class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || L('Folio pendiente')) + '</span>' +
+            '<span class="socio">' + esc(socio) + kana(v.cuenta ? v.cuenta_kana : v.contacto_kana) + '</span><span class="det">' + esc(det) + '</span>' + pend + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    $('tablero').innerHTML = html || '<div class="vacio">' + L('Sin viajes activos.') + '</div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('#vista-viajes [data-vista]');
+    if (!b) return;
+    estado.vistaViajes = b.getAttribute('data-vista');
+    try { localStorage.setItem('enso_vista_viajes', estado.vistaViajes); } catch (e) {}
+    if (estado.datos) pintarTablero(estado.datos);
+  });
+  try { estado.vistaViajes = localStorage.getItem('enso_vista_viajes') || 'etapa'; } catch (e) {}
 
   // ---------- ficha del viaje ----------
   var CAMPOS_HIST = { estado: 'Etapa', folio: 'Folio', fecha_llegada: 'Llegada', fecha_salida: 'Salida', pax: 'Viajeros', cuenta_id: 'Agencia', contacto_principal_id: 'Contacto', resultado_comercial: 'Resultado', validacion: 'Validación', nombre: 'Nombre', pago_estado: 'Pago', presupuesto: 'Presupuesto' };
@@ -713,7 +763,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     var marca = v.resultado ? L('Resultado: ') + v.resultado : L(v.validacion === 'por_confirmar' ? 'Por confirmar' : (v.validacion === 'no_resuelta' ? 'Referencia no resuelta' : ''));
     var h = '<div class="ficha-cab"><div><div class="folio' + (v.folio ? '' : ' pendiente') + '">' + esc(v.folio || L('Folio pendiente')) + ' · ' + esc(nombreEtapa(v.estado)) + '</div>' +
       '<h3>' + esc(limpiarNombreViaje(v.nombre, v.folio)) + kana(v.nombre_kana) + '</h3>' +
-      '<label class="ficha-etapa">' + L('Etapa') + ' <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(nombreEtapa(e.codigo)) + '</option>'; }).join('') + '</select></label> <button type="button" class="btn btn-terciario btn-chico ficha-etapa" data-fechas="' + esc(v.id) + '" data-fl="' + esc(v.fecha_llegada || '') + '" data-fs="' + esc(v.fecha_salida || '') + '">' + L('Corregir fechas') + '</button>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
+      '<label class="ficha-etapa">' + L('Etapa') + ' <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(nombreEtapa(e.codigo)) + '</option>'; }).join('') + '</select></label> <button type="button" class="btn btn-terciario btn-chico ficha-etapa" data-fechas="' + esc(v.id) + '" data-fl="' + esc(v.fecha_llegada || '') + '" data-fs="' + esc(v.fecha_salida || '') + '">' + L('Corregir fechas') + '</button> <button type="button" class="btn btn-terciario btn-chico ficha-etapa" data-folio-ficha="' + esc(v.id) + '" data-folio-actual="' + esc(v.folio || '') + '">' + L(v.folio ? 'Corregir folio' : 'Asignar folio') + '</button>' + (marca ? '<span class="marca-viaje">' + esc(marca) + '</span>' : '') + '</div>' +
       '<button type="button" class="ficha-cerrar" data-cerrar-ficha="1" aria-label="Cerrar">×</button></div>';
     h += '<dl class="ficha-datos">' + dato('Agencia', cuenta, v.cuenta && v.cuenta.kana) + dato('Red', v.cuenta && v.cuenta.red, v.cuenta && v.cuenta.red_kana) + dato('Contacto principal', v.contacto && v.contacto.nombre, v.contacto && v.contacto.kana) +
       dato('Fechas', fechas) + dato('Viajeros', v.pax ? v.pax + ' pax' : '') + dato('Presupuesto', v.presupuesto) + dato('Ocasión', v.ocasion) +
@@ -904,6 +954,23 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
       function () {
         $('dlg-ok').addEventListener('click', async function () {
           var ok = await accion({ accion: 'fechas', id: id, fecha_llegada: $('f-lleg').value, fecha_salida: $('f-sal').value }, $('dlg-ok'));
+          if (ok) abrirFicha(id);
+        });
+      });
+  });
+
+  // ---------- asignar o corregir folio desde la ficha ----------
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-folio-ficha]');
+    if (!b) return;
+    var id = b.getAttribute('data-folio-ficha'), act = b.getAttribute('data-folio-actual');
+    abrirDialogo('<h3>' + L(act ? 'Corregir folio' : 'Asignar folio') + '</h3>' +
+      '<div class="campo"><label class="etiqueta" for="f-folio">' + L('Folio ENSO') + '</label><input id="f-folio" type="text" placeholder="EJ-26-045" value="' + esc(act) + '" style="text-transform:uppercase"></div>' +
+      '<p class="meta">' + (act ? L('El folio anterior queda como referencia del viaje.') + ' ' : '') + (verJapones() ? '変更はあなたの名前で履歴に残ります。' : 'El cambio queda en el historial con tu nombre.') + '</p>' +
+      '<div class="acciones"><button type="button" class="btn btn-primario" id="dlg-ok">' + L('Guardar') + '</button><button type="button" class="btn btn-terciario" id="dlg-no">' + L('Cancelar') + '</button></div>',
+      function () {
+        $('dlg-ok').addEventListener('click', async function () {
+          var ok = await accion({ accion: 'asignar_folio', oportunidad_id: id, folio: $('f-folio').value }, $('dlg-ok'));
           if (ok) abrirFicha(id);
         });
       });
