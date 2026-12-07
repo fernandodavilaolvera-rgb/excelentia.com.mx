@@ -51,6 +51,16 @@ th{background:#dce8f7;color:#1a3a6b;text-align:left;padding:.45rem .55rem;font-w
 td{border-top:1px solid #eef1f6;padding:.42rem .55rem;vertical-align:top}
 tr{break-inside:avoid}
 .tw{overflow-x:auto}
+.zona{border:2px dashed #c8d9f0;border-radius:10px;padding:1rem;text-align:center;font-size:13px;color:#4a5068;background:#f8fbff;transition:background .15s,border-color .15s}
+.zona.sobre{background:#e8f0fb;border-color:#4a9fd4}
+.cola{margin:.6rem 0 .2rem}
+.cola-it{display:flex;align-items:center;gap:.6rem;padding:.45rem .6rem;border:1px solid #dde1e9;border-radius:8px;margin:.3rem 0;background:#fff;font-size:13px}
+.cola-it.activo{border-color:#4a9fd4;background:#f0f6ff}
+.cola-it .nom{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cola-it .peso{color:#8a90a0;font-size:12px;white-space:nowrap}
+.cola-it .x{background:none;border:0;color:#b3261e;font-size:18px;line-height:1;padding:0 .2rem;cursor:pointer}
+.cola-it .x:disabled{color:#c8ccd6;cursor:default}
+@media (max-width:600px){.cola-it{flex-wrap:wrap}.cola-it .nom{flex-basis:100%;white-space:normal}}
 .chip{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:.1rem .5rem;white-space:nowrap}
 .e-vig{background:#e3f4ea;color:#1e7d46}.e-ven{background:#fbe5e3;color:#b3261e}.e-ren{background:#fff1d9;color:#9a5b00}.e-pdef{background:#eef0f4;color:#6a7080}
 .filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem}
@@ -166,11 +176,15 @@ h2[id]{scroll-margin-top:16px}
 
 <section class="no-print">
  <h2 id="s-subir">2. Subir y actualizar un documento</h2>
- <p>Suban el PDF; la IA lo lee, lo compara contra el acervo y propone qué documento actualizar o si es uno nuevo. Revisen los datos, corrijan lo necesario y aprueben: la actualización llega a todos los modelos ligados.</p>
+ <p>Suban uno o varios PDF; la IA los lee uno por uno, los compara contra el acervo y propone qué documento actualizar o si es uno nuevo. Revisen cada uno, corrijan lo necesario y aprueben: la actualización llega a todos los modelos ligados.</p>
  <div class="card"><div class="card-b">
-  <div class="filtros">
-   <input type="file" id="archivo" accept="application/pdf" style="flex:1 1 240px">
-   <button id="btnLeer" onclick="leerDoc()">Leer documento</button>
+  <div class="zona" id="zona">Arrastren aquí uno o varios PDF, o <button class="sec" onclick="document.getElementById('archivo').click()">Elegir archivos</button>
+   <input type="file" id="archivo" accept="application/pdf" multiple style="display:none" onchange="agregarCola(this.files);this.value=''">
+  </div>
+  <div class="cola" id="cola"></div>
+  <div class="filtros" id="colaAcc" style="display:none">
+   <button id="btnLeer" onclick="leerCola()">Leer documentos</button>
+   <button class="sec" onclick="vaciarCola()">Quitar todos</button>
   </div>
   <div id="estadoLeer" style="font-size:12.5px;color:#4a5068"></div>
   <div id="resLeer"></div>
@@ -313,21 +327,78 @@ function pinta(keep){
 // lectura en vivo y aprobación
 const TIPOS_IA=[[/13485/,[14,13]],[/9001/,[16,15]],[/libre venta|clv|cfg|free sale/i,[12,11]],[/pr[oó]rroga/i,[8,7]],[/modificaci/i,[9]],[/registro sanitario|registro/i,[6]],[/diario oficial|no registro/i,[10]],[/distribuci/i,[1]],[/manual/i,[3,2]],[/cat[aá]logo|folleto/i,[5,4]],[/buenas pr[aá]cticas|gmp/i,[18]],[/calificaci/i,[19]]];
 function tiposDe(t){t=String(t||'');for(const[r,ids]of TIPOS_IA)if(r.test(t))return ids;return[17]}
-async function leerDoc(){
- const f=document.getElementById('archivo').files[0],st=document.getElementById('estadoLeer'),out=document.getElementById('resLeer'),bt=document.getElementById('btnLeer');
- if(!f){st.textContent='Elijan un PDF.';return}
- if(f.size>25*1048576){st.textContent='El PDF pesa más de 25 MB; usen uno más ligero o divídanlo.';return}
- bt.disabled=true;out.innerHTML='';const t0=Date.now();
- const tick=setInterval(()=>st.textContent='Leyendo '+f.name+'… '+Math.round((Date.now()-t0)/1000)+' s',1000);
- try{
-  const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(f)});
-  const res=await fetch(LEER,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,nombre:f.name,pdf_b64:b64})});
-  const j=await res.json();if(!j.ok)throw new Error(j.error||'No se pudo leer');
-  st.textContent='Leído en '+Math.round((Date.now()-t0)/1000)+' s · costo aproximado $'+j.costo_mxn+' pesos';
-  ULT=j;pintaLectura(j);
- }catch(e){st.textContent='No se pudo leer el documento: '+e.message}
- finally{clearInterval(tick);bt.disabled=false}
+// Cola de documentos: varios PDF, se pueden quitar antes de leer; se leen uno por uno y se revisan uno por uno
+let COLA=[],ACT=null,colaSig=1;
+const EST_COLA={espera:['En espera','e-pdef'],leyendo:['Leyendo…','e-ren'],leido:['Listo para revisar','e-vig'],aprobado:['Aprobado','e-vig'],descartado:['Descartado','e-pdef'],error:['No se pudo leer','e-ven']};
+function agregarCola(files){
+ const st=document.getElementById('estadoLeer');let omitidos=0;
+ [...(files||[])].forEach(f=>{
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){omitidos++;return}
+  if(COLA.some(x=>x.f.name===f.name&&x.f.size===f.size))return;
+  const it={id:colaSig++,f,estado:'espera',j:null,err:''};
+  if(f.size>25*1048576){it.estado='error';it.err='pesa más de 25 MB; usen uno más ligero o divídanlo'}
+  COLA.push(it);
+ });
+ st.textContent=omitidos?`${omitidos} archivo(s) no son PDF y no se agregaron.`:'';
+ pintaCola();
 }
+function quitarCola(id){
+ const it=COLA.find(x=>x.id===id);if(!it||it.estado==='leyendo')return;
+ COLA=COLA.filter(x=>x.id!==id);
+ if(ACT===id){ACT=null;document.getElementById('resLeer').innerHTML=''}
+ pintaCola();
+}
+function vaciarCola(){
+ if(COLA.some(x=>x.estado==='leyendo'))return;
+ COLA=[];ACT=null;document.getElementById('resLeer').innerHTML='';document.getElementById('estadoLeer').textContent='';pintaCola();
+}
+function pintaCola(){
+ const kb=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+ document.getElementById('cola').innerHTML=COLA.map(it=>{const e=EST_COLA[it.estado];
+  const acc=it.estado==='leido'||it.estado==='aprobado'||it.estado==='descartado'?`<button class="sec" style="font-size:11.5px;padding:.2rem .55rem" onclick="revisarCola(${it.id})">${it.estado==='leido'?'Revisar':'Ver'}</button>`:'';
+  return`<div class="cola-it${ACT===it.id?' activo':''}"><span class="nom" title="${esc(it.f.name)}">📄 ${esc(it.f.name)}</span><span class="peso">${kb(it.f.size)}</span><span class="chip ${e[1]}" title="${esc(it.err||'')}">${e[0]}</span>${it.estado==='error'&&it.err?`<span class="peso" style="color:#b3261e;white-space:normal">${esc(it.err)}</span>`:''}${acc}<button class="x" title="Quitar de la lista" ${it.estado==='leyendo'?'disabled':''} onclick="quitarCola(${it.id})">×</button></div>`}).join('');
+ const hay=COLA.length,pend=COLA.filter(x=>x.estado==='espera').length,leyendo=COLA.some(x=>x.estado==='leyendo');
+ document.getElementById('colaAcc').style.display=hay?'':'none';
+ const bt=document.getElementById('btnLeer');bt.disabled=!pend||leyendo;bt.textContent=pend>1?`Leer ${pend} documentos`:'Leer documento';
+}
+async function leerCola(){
+ const st=document.getElementById('estadoLeer');const pend=COLA.filter(x=>x.estado==='espera');if(!pend.length)return;
+ let costo=0,ok=0;const t0=Date.now();
+ for(let k=0;k<pend.length;k++){
+  const it=pend[k];if(!COLA.includes(it))continue;
+  it.estado='leyendo';pintaCola();const t1=Date.now();
+  const tick=setInterval(()=>st.textContent=`Leyendo ${k+1} de ${pend.length}: ${it.f.name}… ${Math.round((Date.now()-t1)/1000)} s`,1000);
+  try{
+   const b64=await new Promise((res,ko)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(it.f)});
+   const res=await fetch(LEER,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,nombre:it.f.name,pdf_b64:b64})});
+   const j=await res.json();if(!j.ok)throw new Error(j.error||'No se pudo leer');
+   if(!j.nombre)j.nombre=it.f.name;
+   it.j=j;it.estado='leido';ok++;costo+=Number(j.costo_mxn)||0;
+  }catch(e){it.estado='error';it.err=e.message}
+  finally{clearInterval(tick);pintaCola()}
+ }
+ st.textContent=`${ok} de ${pend.length} leídos en ${Math.round((Date.now()-t0)/1000)} s · costo aproximado $${costo.toFixed(2)} pesos${ok?'; revisen y aprueben cada uno.':''}`;
+ if(!ACT||!COLA.some(x=>x.id===ACT&&x.estado==='leido')){const sig=COLA.find(x=>x.estado==='leido');if(sig)revisarCola(sig.id)}
+}
+function revisarCola(id){
+ const it=COLA.find(x=>x.id===id);if(!it||!it.j)return;
+ ACT=id;ULT=it.j;pintaLectura(it.j);pintaCola();
+ if(it.estado!=='leido'){const a=document.querySelector('#resLeer .acc');if(a)a.style.display='none';
+  document.getElementById('resAprobar').innerHTML=`<div class="nota">Este documento ya quedó ${it.estado==='aprobado'?'aprobado':'descartado'}; se muestra solo para consulta.</div>`}
+ document.getElementById('resLeer').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function marcarCola(estado){
+ const it=COLA.find(x=>x.id===ACT);if(it){it.estado=estado;pintaCola()}
+ const sig=COLA.find(x=>x.estado==='leido');
+ if(sig){document.getElementById('estadoLeer').textContent=`Sigue: ${sig.f.name} (${COLA.filter(x=>x.estado==='leido').length} por revisar).`}
+ return sig;
+}
+(function(){const z=document.getElementById('zona');if(!z)return;
+ ['dragenter','dragover'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.add('sobre')}));
+ ['dragleave','drop'].forEach(ev=>z.addEventListener(ev,e=>{e.preventDefault();z.classList.remove('sobre')}));
+ z.addEventListener('drop',e=>agregarCola(e.dataTransfer.files));
+ ['dragover','drop'].forEach(ev=>window.addEventListener(ev,e=>{if(!e.target.closest||!e.target.closest('#zona'))e.preventDefault()}));
+})();
 function pintaLectura(j){
  const d=j.datos||{};const tit=norm(txt(d.titular)+' '+txt(d.fabricante));
  const mar=marcas.filter(m=>{const w=norm(m).split(' ')[0];return w.length>2&&tit.split(' ').includes(w)});
@@ -353,7 +424,7 @@ function pintaLectura(j){
  <label class="mod" style="display:block;cursor:pointer"><input type="radio" name="cand" value="nuevo" ${cands.length?'':'checked'}> <b>Documento nuevo</b><div class="s">Se crea como ${esc(TIPO(tps[0]))} y se liga a los modelos que marquen abajo</div></label></div>
  <h3 style="margin-top:.8rem">Modelos a ligar <button class="sec no-print" style="font-size:11.5px;padding:.2rem .5rem" onclick="document.querySelectorAll('.mprod').forEach(x=>x.checked=x.dataset.enc==='1')">Marcar los ${enc.length} que coinciden</button> <span style="font-weight:500;color:#8a90a0;font-size:12px">(para un documento nuevo, o para agregar modelos al que se actualiza)</span></h3>
  <div style="max-height:220px;overflow:auto;border:1px solid #eef1f6;border-radius:8px;padding:.3rem .6rem">${mods.length?mods.map(m=>`<label style="display:block;font-size:12.5px;padding:.15rem 0"><input type="checkbox" class="mprod" value="${m.id}" data-enc="${enc.includes(m)?1:0}" ${enc.includes(m)&&!cands.length?'checked':''}> ${esc(m.mo)} <span style="color:#8a90a0">${esc(m.de)}</span></label>`).join(''):'<div style="font-size:12.5px;color:#8a90a0">Sin modelos sugeridos</div>'}</div>
- <div class="acc"><button id="btnAprobar" onclick="aprobar()">Aprobar actualización</button><button class="sec" onclick="document.getElementById('resLeer').innerHTML='';document.getElementById('estadoLeer').textContent='Lectura descartada; no se cambió nada.'">Descartar</button></div>
+ <div class="acc"><button id="btnAprobar" onclick="aprobar()">Aprobar actualización</button><button class="sec" onclick="document.getElementById('resLeer').innerHTML='';document.getElementById('estadoLeer').textContent='Lectura descartada; no se cambió nada.';const s=marcarCola('descartado');ACT=null;if(s)revisarCola(s.id);else pintaCola()">Descartar</button></div>
  <div id="resAprobar"></div>
  </div></div>`;
  ULT.tps=tps;
@@ -374,6 +445,8 @@ async function aprobar(){
   const j=await api({accion:'aprobar',datos});const r=j.resultado||{};
   document.getElementById('resAprobar').innerHTML=`<div class="nota">✓ Aprobado por ${esc(USR)}. ${nuevo?'Se creó el documento nuevo':'Se actualizó el documento'} (versión ${esc(r.version)}), ligado a ${esc(r.modelos)} modelos${Number(r.unidos)?' y unido con '+esc(r.unidos)+' copias':''}; el semáforo ya refleja el cambio.</div>`;
   document.querySelector('#resLeer .acc').style.display='none';
+  const sig=marcarCola('aprobado');
+  if(sig)document.getElementById('resAprobar').insertAdjacentHTML('beforeend',`<div class="acc"><button onclick="revisarCola(${sig.id})">Revisar el siguiente: ${esc(sig.f.name)}</button></div>`);
   await recargar();
  }catch(e){document.getElementById('resAprobar').innerHTML='<div class="alerta">No se pudo aprobar: '+esc(e.message)+'</div>';bt.disabled=false}
 }
