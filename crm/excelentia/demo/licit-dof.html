@@ -180,12 +180,12 @@
       id: id, fecha: fecha, fecha_legible: legible(fecha), estado: estado,
       total_licitaciones: total, tiene_medicas: medicas.length > 0,
       url_pdf: url, archivo_pdf: url ? archivoDe(url, fecha) : null,
-      ejecutado_por: 'demo', created_at: new Date().toISOString(),
+      ejecutado_por: 'demo', eliminado: false, created_at: new Date().toISOString(),
       datos: { licitaciones_medicas: clon(medicas), otras_licitaciones: clon(otras) }
     };
     db.dof_monitoreos.push(mon);
-    medicas.forEach(function (l) { db.licitaciones_medicas.push(Object.assign({ id: sigId.licitaciones_medicas++, monitoreo_id: id, fecha_dof: fecha, favorito: false }, clon(l))); });
-    otras.forEach(function (l) { db.licitaciones_otras.push(Object.assign({ id: sigId.licitaciones_otras++, monitoreo_id: id, fecha_dof: fecha, favorito: false }, clon(l))); });
+    medicas.forEach(function (l) { db.licitaciones_medicas.push(Object.assign({ id: sigId.licitaciones_medicas++, monitoreo_id: id, fecha_dof: fecha, favorito: false, eliminado: false }, clon(l))); });
+    otras.forEach(function (l) { db.licitaciones_otras.push(Object.assign({ id: sigId.licitaciones_otras++, monitoreo_id: id, fecha_dof: fecha, favorito: false, eliminado: false }, clon(l))); });
     return mon;
   }
   function borrarMonitoreo(id) {
@@ -1001,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function cargarHistorico() {
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/dof_monitoreos?select=*&order=fecha.desc&limit=60`,
+      `${SUPABASE_URL}/rest/v1/dof_monitoreos?select=*&eliminado=eq.false&order=fecha.desc&limit=60`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
     );
     const data = await res.json();
@@ -1504,12 +1504,15 @@ async function toggleDetalle(id, tr) {
       fetch(`${SUPABASE_URL}/rest/v1/licitaciones_otras?monitoreo_id=eq.${id}&select=*`, { headers: sbHeaders() })
     ]);
     const [mon] = await monitoreoRes.json();
-    const medicas = await medicasRes.json();
-    const otras   = await otrasRes.json();
+    const medicasTodas = await medicasRes.json();
+    const otrasTodas   = await otrasRes.json();
+    // Borrado suave: las marcadas como eliminadas no se muestran
+    const medicas = medicasTodas.filter(l => l.eliminado !== true);
+    const otras   = otrasTodas.filter(l => l.eliminado !== true);
 
-    // Fuente de verdad: tablas separadas primero, luego JSONB como fallback
-    const datosMedicas = medicas.length ? medicas : (mon.datos?.licitaciones_medicas || []);
-    const datosOtras   = otras.length   ? otras   : (mon.datos?.otras_licitaciones   || []);
+    // Fuente de verdad: tablas separadas; la copia JSONB solo si el día no tiene ningún renglón (ni quitado)
+    const datosMedicas = medicasTodas.length ? medicas : (mon.datos?.licitaciones_medicas || []);
+    const datosOtras   = otrasTodas.length   ? otras   : (mon.datos?.otras_licitaciones   || []);
     const hayLicit     = datosMedicas.length + datosOtras.length > 0;
 
     const detailRow = document.createElement('tr');
@@ -1629,14 +1632,13 @@ async function ejecutarAnalisis() {
 
 // ── BORRAR REGISTRO ───────────────────────────────────────
 async function borrarRegistro(id, fecha) {
-  if (!confirm(`¿Borrar el registro del ${fecha}?\n\nEsto eliminará el monitoreo y todas sus licitaciones de esta demostración (solo en tu navegador).`)) return;
+  if (!confirm(`¿Quitar del tablero el registro del ${fecha}?\n\nSe ocultan el monitoreo y todas sus licitaciones. Si vuelves a correr esa fecha, regresa completo (demostración, solo en tu navegador).`)) return;
 
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/dof_monitoreos?id=eq.${id}`,
-      { method: 'DELETE', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // Borrado suave: primero las licitaciones del día, luego el monitoreo
+    await marcarEliminado('licitaciones_medicas', `monitoreo_id=eq.${id}`);
+    await marcarEliminado('licitaciones_otras', `monitoreo_id=eq.${id}`);
+    await marcarEliminado('dof_monitoreos', `id=eq.${id}`);
 
     // Cerrar detalle si está abierto
     if (expandedRow == id) {
@@ -1710,11 +1712,7 @@ async function borrarLicitacion(uid) {
   }
 
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/${tabla}?id=eq.${rowId}`,
-      { method: 'DELETE', headers: sbHeaders() }
-    );
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    await marcarEliminado(tabla, `id=eq.${rowId}`);
     card.style.transition = 'opacity .25s';
     card.style.opacity = '0';
     setTimeout(() => card.remove(), 250);
@@ -1756,11 +1754,7 @@ async function limpiarNoFavoritas(id) {
   try {
     for (const tabla in porTabla) {
       const ids = porTabla[tabla].join(',');
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/${tabla}?id=in.(${ids})`,
-        { method: 'DELETE', headers: sbHeaders() }
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await marcarEliminado(tabla, `id=in.(${ids})`);
     }
     noFav.forEach(c => { c.style.transition = 'opacity .25s'; c.style.opacity = '0'; setTimeout(() => c.remove(), 250); });
     toast(`✅ ${noFav.length} licitación(es) quitadas · ${fav.length} favorita(s) conservadas`, 'success');
@@ -2005,6 +1999,16 @@ function construirPDF(d, resumenTxt, bases) {
 // ── HELPERS ───────────────────────────────────────────────
 function sbHeaders() {
   return { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+}
+
+// Borrado suave: marca eliminado = true (la llave pública ya no puede borrar)
+async function marcarEliminado(tabla, filtro) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${tabla}?${filtro}`, {
+    method: 'PATCH',
+    headers: { ...sbHeaders(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ eliminado: true })
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
 function formatFecha(iso) {
