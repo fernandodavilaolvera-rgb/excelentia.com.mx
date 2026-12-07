@@ -81,46 +81,69 @@ select.anio{
   background-repeat:no-repeat;background-position:right 9px center;
 }
 
-/* ---------- Rejilla de semana ---------- */
-.semana{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 14px;
-  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-.semana::-webkit-scrollbar{height:8px}
-.semana::-webkit-scrollbar-thumb{background:#e0d4c4;border-radius:4px}
-.dia{
-  flex:0 0 255px;scroll-snap-align:start;
-  background:var(--card);border:1px solid var(--line);border-radius:14px;
-  display:flex;flex-direction:column;overflow:hidden;
+/* ---------- Columnas de semana (los dias van apilados adentro) ---------- */
+.semanas{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;
+  padding:2px 2px 16px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.semanas::-webkit-scrollbar{height:8px}
+.semanas::-webkit-scrollbar-thumb{background:#e0d4c4;border-radius:4px}
+.sem{
+  flex:0 0 300px;scroll-snap-align:start;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   box-shadow:0 2px 10px rgba(180,140,90,.07);
 }
-.dia.hoy{border-color:var(--verde);box-shadow:0 0 0 2px rgba(18,161,80,.22)}
-.dia.finde .dia-h{background:#F4F7F4}
-.dia-h{
-  background:#F7F2EA;padding:8px 11px;display:flex;align-items:baseline;gap:6px;
-  border-bottom:1px solid var(--line);
-}
-.dia-h .dn{font-family:'Fredoka',sans-serif;font-size:15px;font-weight:600}
-.dia-h .dd{font-size:11.5px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.4px}
-.dia.hoy .dia-h{background:#E9F7EE}
+.sem.consem{border-color:var(--verde);box-shadow:0 0 0 2px rgba(18,161,80,.18)}
+.sem-h{background:var(--verde3);color:#fff;padding:8px 11px;display:flex;align-items:baseline;gap:7px}
+.sem-h .s1{font-family:'Fredoka',sans-serif;font-size:14.5px;font-weight:600;flex:1;min-width:0}
+.sem-h .s2{font-size:11px;font-weight:800;opacity:.85;white-space:nowrap}
+
+.dia{border-bottom:1px solid #F3EBE0}
+.dia:last-child{border-bottom:none}
+.dia.hoy{background:#F2FBF5}
+.dia.finde .dia-h{background:#F5F8F5}
+.dia-h{background:#FBF6EF;padding:5px 11px;display:flex;align-items:baseline;gap:6px}
+.dia-h .dn{font-family:'Fredoka',sans-serif;font-size:13.5px;font-weight:600}
+.dia-h .dd{font-size:10.5px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.dia.hoy .dia-h{background:#E4F6EB}
 .dia.hoy .dia-h .dn{color:var(--verde3)}
-.dia-b{padding:7px 8px;flex:1;min-height:76px}
+.dia-b{padding:3px 7px 2px;min-height:8px}
 .nota{
-  display:flex;align-items:flex-start;gap:7px;padding:6px 7px;border-radius:9px;
-  font-size:14px;line-height:1.38;cursor:pointer;position:relative;
+  display:flex;align-items:flex-start;gap:7px;padding:5px 7px;border-radius:8px;
+  font-size:13.8px;line-height:1.36;cursor:pointer;
 }
 .nota:hover{background:#FFFBF5}
-.nota .vi{color:var(--mut);flex:0 0 auto;font-weight:800;line-height:1.3}
+.nota .vi{color:#c3b9ab;flex:0 0 auto;font-weight:800;line-height:1.3}
 .nota .tx{flex:1;min-width:0;word-wrap:break-word;white-space:pre-wrap}
-.nota .xx{opacity:0;background:none;border:none;color:var(--mut);cursor:pointer;
-  font-size:14px;padding:0 2px;line-height:1;flex:0 0 auto}
-.nota:hover .xx{opacity:.7}
-.dia-f{padding:5px 8px 9px}
+.dia-f{padding:2px 7px 6px}
 .add{
-  width:100%;border:1.5px dashed var(--line);background:transparent;border-radius:10px;
-  padding:7px 9px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;
+  width:100%;border:1px dashed transparent;background:transparent;border-radius:8px;
+  padding:5px 7px;font-family:'Nunito',sans-serif;font-size:13.5px;font-weight:600;
   color:var(--ink);outline:none;
 }
+.dia:hover .add,.add:focus{border-color:var(--line)}
 .add:focus{border-style:solid;border-color:var(--naranja);background:#fff}
-.add::placeholder{color:#bdb4a8;font-weight:600}
+.add::placeholder{color:#cfc5b8;font-weight:600}
+
+/* ---------- Vista mensual ---------- */
+.mes{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(180,140,90,.07)}
+.mes-cab{display:grid;grid-template-columns:repeat(7,1fr);background:var(--verde3)}
+.mes-cab span{color:#fff;font-size:11px;font-weight:800;text-align:center;padding:7px 2px;
+  text-transform:uppercase;letter-spacing:.5px}
+.mes-g{display:grid;grid-template-columns:repeat(7,1fr)}
+.mc{
+  border-right:1px solid #F3EBE0;border-bottom:1px solid #F3EBE0;
+  min-height:94px;padding:5px 6px;cursor:pointer;overflow:hidden;
+}
+.mc:nth-child(7n){border-right:none}
+.mc:hover{background:#FFFBF5}
+.mc.fuera{background:#FAF6F0;opacity:.5}
+.mc.hoy{background:#E9F7EE}
+.mc .num{font-family:'Fredoka',sans-serif;font-size:13px;font-weight:600;color:var(--mut)}
+.mc.hoy .num{color:var(--verde3)}
+.mc .mn{font-size:11.5px;line-height:1.32;margin-top:2px;display:flex;gap:4px;align-items:flex-start}
+.mc .mn .pt{flex:0 0 auto;width:6px;height:6px;border-radius:50%;margin-top:4px;background:#d6ccbe}
+.mc .mn .mt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc .mas{font-size:10.5px;color:var(--mut);font-weight:800;margin-top:2px}
 
 /* ---------- Etiquetas de color ---------- */
 .et{flex:0 0 auto;width:9px;height:9px;border-radius:50%;margin-top:5px}
@@ -238,8 +261,13 @@ select.anio{
   .hrow{flex-wrap:wrap}
   .hrow .filtros{order:10;flex:1 1 100%;margin-top:3px}
   .hper{display:none}
-  .dia{flex:0 0 78vw}
+  .sem{flex:0 0 86vw}
   .tb{flex:0 0 86vw}
+  .mc{min-height:62px;padding:4px}
+  .mc .mn .mt{display:none}
+  .mc .mn{display:inline-flex;margin-right:3px}
+  .mc .mas{font-size:9.5px}
+  .mes-cab span{font-size:9.5px;padding:6px 1px}
   .navtit .s1{font-size:15.5px}
   .res .f{flex:0 0 74px;font-size:11px}
   .minibtn{padding:7px 10px;font-size:13px}
@@ -272,6 +300,7 @@ select.anio{
     <span class="hper" id="hper"></span>
     <div class="filtros" id="vistas" style="display:flex;gap:6px">
       <button class="fchip on" data-v="sem" onclick="setVista('sem')">Semanas</button>
+      <button class="fchip" data-v="mes" onclick="setVista('mes')">Mes</button>
       <button class="fchip" data-v="bus" onclick="setVista('bus')">Buscar</button>
       <button class="fchip" data-v="tab" onclick="setVista('tab')">Datos</button>
     </div>
@@ -286,25 +315,49 @@ select.anio{
   <!-- ====== VISTA SEMANAS ====== -->
   <div id="vistaSem">
     <div class="navbar no-print">
-      <button class="nav" onclick="moverSemana(-1)" title="Semana anterior">‹</button>
+      <button class="nav" onclick="moverSemana(-1)" title="Semana anterior">&lsaquo;</button>
       <div class="navtit">
-        <div class="s1" id="navTit">—</div>
-        <div class="s2" id="navSub">—</div>
+        <div class="s1" id="navTit">&mdash;</div>
+        <div class="s2" id="navSub">&mdash;</div>
       </div>
-      <button class="nav" onclick="moverSemana(1)" title="Semana siguiente">›</button>
+      <button class="nav" onclick="moverSemana(1)" title="Semana siguiente">&rsaquo;</button>
       <button class="minibtn" onclick="irHoy()">Hoy</button>
       <select class="anio" id="selAnio" onchange="irAnio(this.value)"></select>
     </div>
-    <div class="semana" id="semana"></div>
+    <div class="semanas" id="semanas"></div>
+  </div>
+
+  <!-- ====== VISTA MES ====== -->
+  <div id="vistaMes" style="display:none">
+    <div class="navbar no-print">
+      <button class="nav" onclick="moverMes(-1)" title="Mes anterior">&lsaquo;</button>
+      <div class="navtit">
+        <div class="s1" id="mesTit">&mdash;</div>
+        <div class="s2" id="mesSub">&mdash;</div>
+      </div>
+      <button class="nav" onclick="moverMes(1)" title="Mes siguiente">&rsaquo;</button>
+      <button class="minibtn" onclick="irHoy()">Hoy</button>
+    </div>
+    <div class="mes">
+      <div class="mes-cab"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span>
+        <span>Vie</span><span>Sáb</span><span>Dom</span></div>
+      <div class="mes-g" id="mesG"></div>
+    </div>
   </div>
 
   <!-- ====== VISTA BUSCAR ====== -->
   <div id="vistaBus" style="display:none">
     <div class="buscawrap">
       <div class="bcaja no-print">
-        <input id="qBuscar" type="text" placeholder="Busca en todo tu diario…"
+        <input id="qBuscar" type="text" placeholder="Busca una palabra…"
                autocomplete="off" oninput="buscar()">
-        <button class="minibtn" onclick="document.getElementById('qBuscar').value='';buscar()">Limpiar</button>
+        <button class="minibtn" onclick="limpiarBusqueda()">Limpiar</button>
+      </div>
+      <div class="bcaja no-print" style="align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="lb" style="margin:0 2px 0 0;flex:0 0 auto">Del</span>
+        <input id="bDesde" type="date" onchange="buscar()" style="flex:1;min-width:132px">
+        <span class="lb" style="margin:0 2px;flex:0 0 auto">al</span>
+        <input id="bHasta" type="date" onchange="buscar()" style="flex:1;min-width:132px">
       </div>
       <div class="etpick no-print" id="busEt"></div>
       <div class="cnt" id="busCnt"></div>
@@ -356,6 +409,7 @@ select.anio{
     Ponles el nombre que uses tú. Sirven para marcar lo que luego quieras encontrar rápido.
   </div>
   <div id="etLista"></div>
+  <div class="acts"><button class="btn" onclick="nuevaEtiqueta()">＋ Nueva etiqueta</button></div>
   <div class="acts"><button class="btn gris" onclick="cerrarTodo()">Listo</button></div>
 </div>
 
@@ -557,94 +611,105 @@ function cargarLocal(){
         if(!Array.isArray(S.etiquetas) || !S.etiquetas.length)
           S.etiquetas = JSON.parse(JSON.stringify(ET_BASE));
       }
-    } else {
-      sembrarEjemplo();
     }
   }catch(e){}
   indexar();
 }
 
-/* ---------- semilla de prueba (solo en espacio nuevo) ---------- */
-function sembrarEjemplo(){
-  const lun = lunesDe(new Date());
-  const ej = [
-    [0, [['Junta de arranque con el equipo','e1'], ['Work',null], ['Comida con Ana',null]]],
-    [1, [['Work',null], ['Entrega de la propuesta','e1'], ['Cita del dentista','e3']]],
-    [2, [['Work',null], ['Cine en la tarde','e2']]],
-    [3, [['Revisar el coche, toca verificación','e3'], ['Work',null]]],
-    [4, [['Work',null], ['Cena en el japonés nuevo','e2']]],
-    [5, [['Rodada temprano','e2'], ['Compras de la semana',null]]],
-    [6, [['Día tranquilo en casa',null]]]
-  ];
-  for(const [off, lista] of ej){
-    const iso = isoA(sumarDias(lun, off));
-    lista.forEach(([t, e], i) => {
-      /* id fijo a proposito: si la prueba se abre en el iPhone y en la compu,
-         la semilla no se duplica porque el merge los reconoce como la misma nota */
-      S.notas.push({ id:'ej-'+iso+'-'+i, d:iso, t, e, o:i, mt:1 });
-    });
-  }
-  S.tablas.push({id:'ej-t1', n:'Mi coche', o:0, mt:1});
-  S.regs.push({id:'ej-r1', tb:'ej-t1', a:'Placas', b:'ABC-123-D', o:0, mt:1});
-  S.regs.push({id:'ej-r2', tb:'ej-t1', a:'Verificación', b:'Mayo y noviembre', o:1, mt:1});
-  S.regs.push({id:'ej-r3', tb:'ej-t1', a:'Póliza vence', b:'14-mar-2027', o:2, mt:1});
-  S.tablas.push({id:'ej-t2', n:'Restaurantes', o:1, mt:1});
-  S.regs.push({id:'ej-r4', tb:'ej-t2', a:'Contramar', b:'Roma Norte', o:0, mt:1});
-  S.regs.push({id:'ej-r5', tb:'ej-t2', a:'Rokai', b:'Cuauhtémoc', o:1, mt:1});
-  guardarLocal();
-}
-
 /* ============ RENDER ============ */
+let MES_REF = new Date();          /* mes que se ve en la vista mensual */
+const SEMS_VISTA = 4;              /* cuantas columnas de semana se arman */
+
 function render(){
   document.getElementById('vistaSem').style.display = VISTA==='sem' ? '' : 'none';
+  document.getElementById('vistaMes').style.display = VISTA==='mes' ? '' : 'none';
   document.getElementById('vistaBus').style.display = VISTA==='bus' ? '' : 'none';
   document.getElementById('vistaTab').style.display = VISTA==='tab' ? '' : 'none';
   document.querySelectorAll('#vistas .fchip').forEach(b =>
     b.classList.toggle('on', b.dataset.v === VISTA));
   if(VISTA==='sem') renderSemana();
+  else if(VISTA==='mes') renderMes();
   else if(VISTA==='bus'){ renderEtBuscar(); buscar(); }
   else renderTablas();
   document.getElementById('hper').textContent = totalNotas() + ' notas';
 }
 function totalNotas(){ return S.notas.filter(n=>!n.del).length; }
 
-function renderSemana(){
-  const box = document.getElementById('semana');
+/* ---- una columna por semana, con los siete dias apilados adentro ---- */
+function colSemana(lunes){
   const hoy = hoyISO();
-  let h = '';
+  const dom = sumarDias(lunes, 6);
+  const mismoMes = lunes.getMonth()===dom.getMonth();
+  const rango = mismoMes
+    ? (lunes.getDate()+' al '+dom.getDate()+' '+MESES[lunes.getMonth()].slice(0,3))
+    : (lunes.getDate()+' '+MESES[lunes.getMonth()].slice(0,3)+' – '+dom.getDate()+' '+MESES[dom.getMonth()].slice(0,3));
+  let dentro = false, h = '';
   for(let i=0;i<7;i++){
-    const d = sumarDias(LUNES, i), iso = isoA(d);
+    const d = sumarDias(lunes, i), iso = isoA(d);
+    if(iso===hoy) dentro = true;
     const ns = notasDe(iso);
-    const finde = (i>=5);
-    h += '<div class="dia'+(iso===hoy?' hoy':'')+(finde?' finde':'')+'" data-d="'+iso+'">' +
+    h += '<div class="dia'+(iso===hoy?' hoy':'')+(i>=5?' finde':'')+'" data-d="'+iso+'">' +
       '<div class="dia-h"><span class="dn">'+DIAS[d.getDay()]+' '+d.getDate()+'</span>' +
       '<span class="dd">'+MESES[d.getMonth()].slice(0,3)+'</span></div>' +
       '<div class="dia-b">';
-    if(!ns.length) h += '<div style="color:#cfc5b8;font-size:13.5px;padding:6px 7px">—</div>';
     ns.forEach(n => {
       const e = n.e ? etDe(n.e) : null;
       const bg = e ? ' style="background:'+hexA(e.c,.13)+'"' : '';
       h += '<div class="nota'+(e?' conet':'')+'"'+bg+' onclick="abrirNota(\''+n.id+'\')">' +
-        (e ? '<span class="et" style="background:'+e.c+'"></span>'
-           : '<span class="vi">·</span>') +
+        (e ? '<span class="et" style="background:'+e.c+'"></span>' : '<span class="vi">·</span>') +
         '<span class="tx">'+esc(n.t)+'</span></div>';
     });
     h += '</div><div class="dia-f no-print">' +
-      '<input class="add" type="text" placeholder="＋ Agregar…" ' +
-      'data-d="'+iso+'" onkeydown="teclaAdd(event,this)" autocomplete="off">' +
-      '</div></div>';
+      '<input class="add" type="text" placeholder="＋" data-d="'+iso+'" ' +
+      'onkeydown="teclaAdd(event,this)" autocomplete="off"></div></div>';
   }
-  box.innerHTML = h;
+  return '<div class="sem'+(dentro?' consem':'')+'" data-l="'+isoA(lunes)+'">' +
+    '<div class="sem-h"><span class="s1">'+rango+'</span>' +
+    '<span class="s2">Sem '+semanaISO(lunes)+'</span></div>' + h + '</div>';
+}
 
-  const dom = sumarDias(LUNES,6);
-  const mismoMes = LUNES.getMonth()===dom.getMonth();
+function renderSemana(){
+  let h = '';
+  for(let k=0;k<SEMS_VISTA;k++) h += colSemana(sumarDias(LUNES, k*7));
+  document.getElementById('semanas').innerHTML = h;
+  const ult = sumarDias(LUNES, SEMS_VISTA*7 - 1);
   document.getElementById('navTit').textContent =
-    mismoMes ? (LUNES.getDate()+' al '+dom.getDate()+' de '+MESES[LUNES.getMonth()])
-             : (LUNES.getDate()+' '+MESES[LUNES.getMonth()].slice(0,3)+' al '+dom.getDate()+' '+MESES[dom.getMonth()].slice(0,3));
+    LUNES.getDate()+' '+MESES[LUNES.getMonth()].slice(0,3)+' al '+ult.getDate()+' '+MESES[ult.getMonth()].slice(0,3);
   document.getElementById('navSub').textContent =
-    'Semana '+semanaISO(LUNES)+' · '+LUNES.getFullYear();
+    'Semanas '+semanaISO(LUNES)+'–'+semanaISO(ult)+' · '+LUNES.getFullYear();
   pintarAnios();
 }
+
+/* ---- vista mensual ---- */
+function renderMes(){
+  const y = MES_REF.getFullYear(), m = MES_REF.getMonth();
+  const prim = new Date(y, m, 1);
+  const ini = lunesDe(prim);
+  const hoy = hoyISO();
+  let h = '', cuantos = 0;
+  for(let i=0;i<42;i++){
+    const d = sumarDias(ini, i), iso = isoA(d);
+    const fuera = d.getMonth() !== m;
+    if(i>=35 && fuera) continue;          /* sexta fila solo si hace falta */
+    const ns = notasDe(iso);
+    if(!fuera) cuantos += ns.length;
+    h += '<div class="mc'+(fuera?' fuera':'')+(iso===hoy?' hoy':'')+'" onclick="verDia(\''+iso+'\')">' +
+      '<div class="num">'+d.getDate()+'</div>';
+    ns.slice(0,3).forEach(n => {
+      const e = n.e ? etDe(n.e) : null;
+      h += '<div class="mn"><span class="pt"'+(e?' style="background:'+e.c+'"':'')+'></span>' +
+        '<span class="mt">'+esc(n.t)+'</span></div>';
+    });
+    if(ns.length > 3) h += '<div class="mas">+'+(ns.length-3)+' más</div>';
+    h += '</div>';
+  }
+  document.getElementById('mesG').innerHTML = h;
+  document.getElementById('mesTit').textContent =
+    MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1) + ' ' + y;
+  document.getElementById('mesSub').textContent =
+    cuantos ? (cuantos + (cuantos===1?' nota':' notas')) : 'Sin notas este mes';
+}
+function moverMes(n){ MES_REF = new Date(MES_REF.getFullYear(), MES_REF.getMonth()+n, 1); renderMes(); }
 
 function pintarAnios(){
   const sel = document.getElementById('selAnio');
@@ -719,7 +784,7 @@ function borrarNota(){
 /* ---------- navegacion ---------- */
 function setVista(v){ VISTA = v; render(); }
 function moverSemana(n){ LUNES = sumarDias(LUNES, n*7); renderSemana(); }
-function irHoy(){ LUNES = lunesDe(new Date()); VISTA='sem'; render(); }
+function irHoy(){ LUNES = lunesDe(new Date()); MES_REF = new Date(); render(); }
 function irAnio(a){
   const act = LUNES;
   const d = new Date(+a, act.getMonth(), Math.min(act.getDate(), 28));
@@ -733,23 +798,38 @@ function accIrFecha(){
 function irAFecha(){
   const v = document.getElementById('fcDia').value;
   if(!v) return;
-  LUNES = lunesDe(deISO(v)); VISTA='sem'; cerrarTodo(); render();
+  const d = deISO(v);
+  LUNES = lunesDe(d); MES_REF = new Date(d.getFullYear(), d.getMonth(), 1);
+  VISTA='sem'; cerrarTodo(); render();
 }
 
 /* ---------- buscar ---------- */
 function renderEtBuscar(){
   pintarEtPick('busEt', BUS_ET, v => { BUS_ET = v; renderEtBuscar(); buscar(); });
 }
+function limpiarBusqueda(){
+  document.getElementById('qBuscar').value = '';
+  document.getElementById('bDesde').value = '';
+  document.getElementById('bHasta').value = '';
+  BUS_ET = null; renderEtBuscar(); buscar();
+}
 function buscar(){
   const q = (document.getElementById('qBuscar').value || '').trim().toLowerCase();
+  const desde = document.getElementById('bDesde').value || '';
+  const hasta = document.getElementById('bHasta').value || '';
   const box = document.getElementById('busRes');
   let lista = S.notas.filter(n => !n.del);
   if(BUS_ET) lista = lista.filter(n => n.e === BUS_ET);
-  if(q) lista = lista.filter(n => String(n.t).toLowerCase().includes(q));
+  if(desde)  lista = lista.filter(n => n.d >= desde);
+  if(hasta)  lista = lista.filter(n => n.d <= hasta);
+  if(q)      lista = lista.filter(n => String(n.t).toLowerCase().includes(q));
   lista.sort((a,b) => b.d.localeCompare(a.d) || (b.o||0)-(a.o||0));
+
+  const filtrando = !!(q || desde || hasta || BUS_ET);
   document.getElementById('busCnt').textContent =
-    (!q && !BUS_ET) ? (lista.length + ' notas en total') :
+    !filtrando ? (lista.length + ' notas en total') :
     (lista.length ? lista.length + (lista.length===1?' resultado':' resultados') : 'Sin resultados');
+
   const top = lista.slice(0, 300);
   box.innerHTML = top.map(n => {
     const e = n.e ? etDe(n.e) : null;
@@ -766,7 +846,11 @@ function buscar(){
   if(lista.length > 300)
     box.insertAdjacentHTML('beforeend','<div class="cnt">Mostrando los 300 más recientes</div>');
 }
-function verDia(iso){ LUNES = lunesDe(deISO(iso)); VISTA='sem'; render(); }
+function verDia(iso){
+  const d = deISO(iso);
+  LUNES = lunesDe(d); MES_REF = new Date(d.getFullYear(), d.getMonth(), 1);
+  VISTA = 'sem'; render();
+}
 
 /* ---------- etiquetas ---------- */
 function accEtiquetas(){
@@ -776,18 +860,49 @@ function accEtiquetas(){
 }
 function pintarEtLista(){
   const box = document.getElementById('etLista');
-  box.innerHTML = etVivas().map(e =>
+  const l = etVivas();
+  if(!l.length){ box.innerHTML = '<div class="vacio">Sin etiquetas. Crea la primera abajo.</div>'; return; }
+  box.innerHTML = l.map(e =>
     '<div class="mrow">' +
-      '<input type="color" value="'+e.c+'" style="width:38px;height:34px;border:none;background:none;cursor:pointer;padding:0" ' +
+      '<input type="color" value="'+e.c+'" title="Cambiar color" ' +
+        'style="width:38px;height:34px;border:none;background:none;cursor:pointer;padding:0" ' +
         'onchange="cambiarEt(\''+e.id+'\',null,this.value)">' +
-      '<div class="tx"><input type="text" value="'+esc(e.n)+'" ' +
+      '<div class="tx"><input type="text" value="'+esc(e.n)+'" placeholder="Nombre" ' +
         'style="width:100%;border:1px solid transparent;background:transparent;border-radius:8px;padding:7px;' +
         'font-family:Nunito,sans-serif;font-size:15px;font-weight:700;outline:none" ' +
         'onfocus="this.style.borderColor=\'#FF7A1A\';this.style.background=\'#fff\'" ' +
         'onblur="this.style.borderColor=\'transparent\';this.style.background=\'transparent\'" ' +
         'oninput="cambiarEt(\''+e.id+'\',this.value,null)"></div>' +
-      '<span style="font-size:12px;color:#7b7f8a;font-weight:700">'+contarEt(e.id)+'</span>' +
+      '<span style="font-size:12px;color:#7b7f8a;font-weight:700;min-width:22px;text-align:right">'+contarEt(e.id)+'</span>' +
+      '<button onclick="borrarEtiqueta(\''+e.id+'\')" title="Eliminar etiqueta" ' +
+        'style="background:none;border:none;color:#d9cfc2;cursor:pointer;font-size:15px;padding:2px 4px">🗑</button>' +
     '</div>').join('');
+}
+function nuevaEtiqueta(){
+  const colores = ['#FF7A1A','#8B5CF6','#F2B705','#2F6FED','#17A398','#E5484D','#8E2E4B','#6D9F3E'];
+  const usados = etVivas().map(e=>e.c);
+  const c = colores.find(x=>!usados.includes(x)) || colores[etVivas().length % colores.length];
+  S.etiquetas.push({ id:uid(), n:'Nueva etiqueta', c, mt:ahora() });
+  tocar(); pintarEtLista();
+  setTimeout(()=>{
+    const ii = document.querySelectorAll('#etLista input[type=text]');
+    if(ii.length){ const u = ii[ii.length-1]; u.focus(); u.select(); }
+  }, 60);
+}
+function borrarEtiqueta(id){
+  const e = S.etiquetas.find(x=>x.id===id && !x.del);
+  if(!e) return;
+  const n = contarEt(id);
+  const aviso = n
+    ? '¿Eliminar «'+e.n+'»?\n\nLas '+n+(n===1?' nota que la usa se queda':' notas que la usan se quedan')+', nada más pierden el color.'
+    : '¿Eliminar «'+e.n+'»?';
+  if(!confirm(aviso)) return;
+  e.del = true; e.mt = ahora();
+  S.notas.forEach(x => { if(!x.del && x.e===id){ x.e = null; x.mt = ahora(); } });
+  if(BUS_ET === id) BUS_ET = null;
+  indexar(); tocar(); pintarEtLista();
+  if(VISTA!=='sem') render();
+  toast('Etiqueta eliminada');
 }
 function contarEt(id){ return S.notas.filter(n=>!n.del && n.e===id).length; }
 function cambiarEt(id, nombre, color){
