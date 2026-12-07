@@ -219,6 +219,14 @@
   .mx-al.ambar{background:#fff7ea;border-left:4px solid #c98a1d}.mx-al.ambar b{color:#99620c}
   .mx-al.ambar.activo{background:#ffe7bf}
   .mx-nota{margin-top:.6rem;font-size:.72rem;color:var(--gris);font-style:italic}
+  .mx-notas{margin-top:.8rem;background:#f0f6ff;border:1px solid #c8d9f0;border-left:4px solid #4a9fd4;border-radius:8px;padding:.5rem .75rem;break-inside:avoid}
+  .mx-notas b{color:var(--azul);font-size:.8rem}
+  .mx-notas ul{margin:.3rem 0 0 1.1rem;padding:0}
+  .mx-notas li{margin:.15rem 0;color:var(--texto2)}
+  .mx-ed{cursor:text;outline:none;border-bottom:1px dashed #9fb6d6}
+  .mx-ed:focus{background:#e8f0fb}
+  .mx-tip{font-weight:500;font-size:.68rem;color:var(--gris)}
+  @media print{ .mx-ed{border-bottom:0} .mx-tip{display:none} }
   @media (max-width:600px){ .mx-grid,.mx-alertas,.mx-id{grid-template-columns:1fr} .mx-tab{font-size:.75rem} }
   @media print{ .mx-tab tr,.mx-al,.mx-atn{break-inside:avoid} .mx-tit{break-after:avoid} .mx-bloque{break-inside:auto} }
   .fte{color:var(--gris);font-size:.78em;font-weight:500;white-space:normal}
@@ -1131,16 +1139,31 @@ const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oc
 const SIMB = { R: '✓', C: '◐', N: '—' };
 const est = x => ['R', 'C', 'N'].includes(String(x || '').toUpperCase()) ? String(x).toUpperCase() : 'N';
 // Decisiones internas: salen del formato del usuario (a quién pide la confirmación)
+// Los responsables se pueden editar en la vista previa; el navegador recuerda los últimos para la siguiente matriz
+const RESP_KEY = 'licit_responsables';
+const respGuardados = () => { try { const x = JSON.parse(localStorage.getItem(RESP_KEY) || 'null'); return Array.isArray(x) ? x : null; } catch (e) { return null; } };
 function dec(m) {
   if (Array.isArray(m.decisiones) && m.decisiones.length) return m.decisiones;
   const d = String((perfil && perfil.destinatarios) || 'Belem | Héctor').replace(/\s*\|\s*/g, ' / ');
-  return [
+  const g = respGuardados() || [];
+  const base = [
     { responsable: d, accion: 'Confirmar estrategia de participación e integradores' + (m.porRegion ? ' y regiones donde brindaremos apoyo' : '') },
     { responsable: d, accion: 'Definir equipos e insumos: marcas, modelos y códigos' },
     { responsable: 'Área de Licitaciones', accion: 'Verificar muestras y cumplimiento documental por partida' },
     { responsable: 'Canal único', accion: 'Enviar toda retroalimentación al Área de Licitaciones' }
   ];
+  return base.map((r, i) => g[i] ? { ...r, responsable: g[i] } : r);
 }
+// Edición en la vista previa: guarda en la matriz (copia, Word) y recuerda los responsables
+function editarDec(el) {
+  if (!matriz) return;
+  if (!Array.isArray(matriz.decisiones) || !matriz.decisiones.length) matriz.decisiones = dec(matriz).map(r => ({ ...r }));
+  const i = +el.dataset.dec, k = el.dataset.k;
+  if (!matriz.decisiones[i]) return;
+  matriz.decisiones[i][k] = el.textContent.replace(/\s+/g, ' ').trim();
+  if (k === 'responsable') { try { localStorage.setItem(RESP_KEY, JSON.stringify(matriz.decisiones.map(r => r.responsable))); } catch (e) {} }
+}
+document.addEventListener('input', e => { const el = e.target; if (el && el.dataset && el.dataset.dec !== undefined && el.closest('#txtMatriz')) editarDec(el); });
 const esMatriz = () => !!perfil && perfil.formato === 'matriz';
 const hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const corte = () => { const d = new Date(); return `${String(d.getDate()).padStart(2, '0')}/${MES3[d.getMonth()].toUpperCase()}/${d.getFullYear()}`; };
@@ -1153,6 +1176,7 @@ function ambar(m) {
   const prox = ev.sort((a, b) => a.dias - b.dias)[0];
   return { activo: false, texto: `Se activa cuando faltan 0–2 días naturales para un evento pendiente. Hoy no aplica${prox ? `; próximo evento: ${prox.evento.toLowerCase()} ${prox.fecha} (faltan ${prox.dias} días)` : ''}.` };
 }
+const notasM = m => (Array.isArray(m.notas) ? m.notas : []).map(x => String(x || '').trim()).filter(Boolean);
 function tablaM(titulo, cols, filas) {
   return `<div class="mx-bloque"><div class="mx-tit">${titulo}</div><table class="mx-tab"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table></div>`;
 }
@@ -1168,9 +1192,10 @@ function htmlMatriz(m) {
     ${tablaM('03 · Documentación y participación', ['Requisito', '', 'Condición'], (m.documentacion || []).map(filaE))}
     ${tablaM('04 · Equipos en comodato y soporte', ['Condición', '', 'Alcance'], (m.equipos || []).map(filaE))}
     ${tablaM('05 · Recepción y condiciones operativas', ['Concepto', 'Condición'], (m.recepcion || []).map(r => `<tr><td class="mx-c">${esc(r.concepto || '')}</td><td>${esc(r.texto || '')}</td></tr>`))}
-    ${tablaM('06 · Decisiones y comunicación interna', ['Responsable / control', 'Acción'], dec(m).map(r => `<tr><td class="mx-c">${esc(r.responsable || '')}</td><td>${esc(r.accion || '')}</td></tr>`))}
+    ${tablaM('06 · Decisiones y comunicación interna <span class="mx-tip">· clic en el texto para editar</span>', ['Responsable / control', 'Acción'], dec(m).map((r, i) => `<tr><td class="mx-c"><span class="mx-ed" contenteditable="true" spellcheck="false" data-dec="${i}" data-k="responsable">${esc(r.responsable || '')}</span></td><td><span class="mx-ed" contenteditable="true" spellcheck="false" data-dec="${i}" data-k="accion">${esc(r.accion || '')}</span></td></tr>`))}
     ${adicionalesM().length ? tablaM('07 · Datos adicionales', ['Tema', 'Dato'], adicionalesM().map(r => `<tr><td class="mx-c">${esc(r.tema || '')}</td><td>${conFte(txtAd(r))}</td></tr>`)) : ''}
   </div>
+  ${notasM(m).length ? `<div class="mx-notas"><b>Notas de la convocatoria</b><ul>${notasM(m).map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
   <div class="mx-ley"><b>Lectura de la matriz:</b> ✓ Requerido · ◐ Condicionado · — No especificado <span>· Alertas al corte: ${corte()}</span></div>
   <div class="mx-alertas">
     <div class="mx-al rojo"><b>■ Rojo · Riesgo / validación prioritaria</b><p>${esc(m.rojo || 'Sin riesgos prioritarios identificados.')}</p></div>
@@ -1184,6 +1209,8 @@ function normalizar(m) {
   const c = m.convocante;
   if (c && typeof c === 'object') { m.objeto = m.objeto || c.objeto; m.expediente = m.expediente || c.expediente; m.convocante = c.convocante || c.nombre || ''; }
   ['convocante', 'objeto', 'expediente'].forEach(k => { m[k] = m[k] ? String(m[k]) : ''; });
+  // La IA a veces copia la aclaración del renglón en el nombre: "Publicación del fallo (dónde se da a conocer)"
+  ['caracteristicas', 'documentacion', 'equipos', 'recepcion'].forEach(k => (m[k] || []).forEach(r => { if (r && r.concepto) r.concepto = String(r.concepto).replace(/\s*\([^)]*\)\s*$/, ''); }));
   if (!m.convocante && resultado) { const r = (extras.datos || {}); m.convocante = r.convocante || ''; }
   const k = e => String(e.iso || '9999');
   m.calendario = (m.calendario || []).map((e, i) => ({ ...e, _i: i })).sort((a, b) => /^Cierre interno/i.test(a.evento) ? -1 : /^Cierre interno/i.test(b.evento) ? 1 : k(a).localeCompare(k(b)) || a._i - b._i);
@@ -1219,6 +1246,7 @@ ${tab('04 Equipos en comodato y soporte', ['Condición', '', 'Alcance'], (m.equi
 ${tab('05 Recepción y condiciones operativas', ['Concepto', 'Condición'], (m.recepcion || []).map(r => f2(r.concepto, r.texto)))}
 ${tab('06 Decisiones y comunicación interna', ['Responsable / control', 'Acción'], dec(m).map(r => f2(r.responsable, r.accion)))}
 ${adicionalesM().length ? tab('07 Datos adicionales', ['Tema', 'Dato'], adicionalesM().map(r => f2(r.tema, txtAd(r)))) : ''}
+${notasM(m).length ? `<p style="margin:10px 0 3px;font-weight:bold;color:#1a3a6b;font-size:10pt">Notas de la convocatoria</p><ul style="margin:0 0 0 18px;padding:0;font-size:9pt">${notasM(m).map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
 <p style="margin:8px 0 3px;font-size:9pt"><b>Lectura de la matriz:</b> ✓ Requerido · ◐ Condicionado · — No especificado</p>
 <p style="margin:3px 0;font-size:9pt;background:#fdecec;padding:4px 6px"><b style="color:#a33a3a">■ Rojo · Riesgo / validación prioritaria:</b> ${esc(m.rojo || '')}</p>
 <p style="margin:3px 0;font-size:9pt;background:#fff4e0;padding:4px 6px"><b style="color:#99620c">■ Ámbar · Fecha límite en menos de 3 días:</b> ${esc(a.texto)}</p>
@@ -1235,6 +1263,7 @@ function textoMatriz(m) {
   sec('05 Recepción y condiciones operativas', (m.recepcion || []).map(r => `${r.concepto}: ${r.texto}`));
   sec('06 Decisiones y comunicación interna', dec(m).map(r => `${r.responsable}: ${r.accion}`));
   if (adicionalesM().length) sec('07 Datos adicionales', adicionalesM().map(r => `${r.tema}: ${txtAd(r)}`));
+  if (notasM(m).length) sec('Notas de la convocatoria', notasM(m));
   L.push('', 'Rojo · Riesgo / validación prioritaria: ' + (m.rojo || ''), 'Ámbar · Fecha límite en menos de 3 días: ' + ambar(m).texto);
   return L.join('\n');
 }
@@ -1288,6 +1317,7 @@ $('btnWordM').onclick = async () => {
       cabecera,
       P(R('', { size: 8 }), { spacing: { after: 20 } }),
       rejilla,
+      ...(notasM(m).length ? [P(R('NOTAS DE LA CONVOCATORIA', { bold: true, color: '1A3A6B', size: 17 }), { spacing: { before: 60, after: 20 }, keepNext: true }), ...notasM(m).map(n => P([R('• ', { bold: true, color: '4A9FD4' }), R(n)], { spacing: { after: 10 } }))] : []),
       P([R('LECTURA DE LA MATRIZ  ', { bold: true, color: '1A3A6B' }), R('✓ Requerido   ', { color: COL.R, bold: true }), R('◐ Condicionado   ', { color: COL.C, bold: true }), R('— No especificado', { color: COL.N, bold: true }), R(`   |   ALERTAS AL CORTE: ${corte()}`, { color: '4A5068' })], { spacing: { before: 20, after: 50 } }),
       alertas,
       P(R(`Importante: rojo señala posibles riesgos, no incumplimientos confirmados; la semaforización es fija al ${corte()}. Información basada en los documentos de la convocatoria, sujeta a revisión de convocatoria y aclaraciones.`, { size: 14, color: '4A5068', italics: true }), { spacing: { before: 80 } })
