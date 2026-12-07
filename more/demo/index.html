@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MORE Intelligence · Demo</title>
+<style>
+:root{
+  --oro:#a8844c;--oro-2:#c9a86f;--oro-claro:#f6f1e8;--oro-linea:#e6dccb;
+  --tinta:#26231f;--tinta-2:#4d4740;--gris:#8a8279;--linea:#ebe6de;--fondo:#fcfbf9;--blanco:#fff;
+  --humano:#2f4a43;--humano-claro:#eaf1ef;--alerta:#a4552f;--alerta-claro:#fbf0ea;--ok:#4f7a52;--ok-claro:#edf4ec;
+  --serif:"Cormorant Garamond","Didot","Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next","Avenir","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--fondo);color:var(--tinta);font-family:var(--sans);font-size:14px;line-height:1.55}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+/* Barra superior */
+.top{position:sticky;top:0;z-index:30;background:var(--blanco);border-bottom:1px solid var(--linea)}
+.top-in{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 22px}
+.wordmark{display:flex;flex-direction:column;align-items:center;line-height:1;text-decoration:none;color:var(--tinta);flex-shrink:0}
+.wordmark b{font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:7px;padding-left:7px}
+.wordmark small{font-size:7.5px;letter-spacing:3.2px;color:var(--oro);margin-top:3px;padding-left:3px}
+.product{font-family:var(--serif);font-size:19px;color:var(--tinta-2);border-left:1px solid var(--oro-linea);padding-left:16px;font-style:italic}
+.top-sp{flex:1}
+.demo-badge{font-size:10.5px;letter-spacing:.6px;color:var(--gris);border:1px dashed var(--oro-linea);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.role{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gris)}
+.role select{border:1px solid var(--oro-linea);background:var(--blanco);border-radius:8px;padding:6px 8px;color:var(--tinta)}
+.btn{border:1px solid var(--oro);background:var(--blanco);color:var(--oro);border-radius:22px;padding:8px 16px;font-size:13px;font-weight:600;letter-spacing:.3px;transition:.15s}
+.btn:hover{background:var(--oro-claro)}
+.btn.solid{background:var(--oro);color:#fff}
+.btn.solid:hover{background:#94733f}
+.btn.human{border-color:var(--humano);color:var(--humano)}
+.btn.human.solid{background:var(--humano);color:#fff}
+.btn.small{padding:5px 12px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* Estructura */
+.layout{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:236px 1fr;gap:0}
+.side{position:sticky;top:64px;align-self:start;height:calc(100vh - 64px);overflow:auto;padding:22px 14px 22px 22px;border-right:1px solid var(--linea)}
+.side h6{font-size:10px;letter-spacing:2px;color:var(--gris);font-weight:600;margin:4px 8px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:9px 10px;border-radius:9px;color:var(--tinta-2);font-size:13px}
+.nav button .n{width:22px;height:22px;border-radius:50%;border:1px solid var(--oro-linea);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--oro);flex-shrink:0;font-family:var(--serif);font-weight:600}
+.nav button:hover{background:var(--oro-claro)}
+.nav button.on{background:var(--oro-claro);color:var(--tinta);font-weight:600}
+.nav button.on .n{background:var(--oro);color:#fff;border-color:var(--oro)}
+.legend{margin-top:22px;padding:12px;border:1px solid var(--linea);border-radius:12px;font-size:12px;color:var(--tinta-2);background:var(--blanco)}
+.legend div{display:flex;gap:8px;align-items:flex-start;margin-bottom:7px}
+.legend div:last-child{margin-bottom:0}
+main{padding:26px 30px 120px;min-width:0}
+.wrap{max-width:1040px;margin:0 auto}
+.eyebrow{font-size:10.5px;letter-spacing:2.4px;color:var(--oro);font-weight:600;text-transform:uppercase}
+h1{font-family:var(--serif);font-weight:500;font-size:36px;line-height:1.15;margin:4px 0 4px;color:var(--tinta)}
+.sub{color:var(--gris);font-size:13.5px}
+.headrow{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.fase{font-size:11.5px;color:var(--tinta-2);border:1px solid var(--oro-linea);border-radius:20px;padding:4px 11px;background:var(--blanco);white-space:nowrap}
+/* Qué hace esto */
+.why{max-width:760px;display:flex;gap:14px;align-items:flex-start;background:var(--oro-claro);border-left:3px solid var(--oro);border-radius:0 10px 10px 0;padding:11px 14px;margin:6px 0 20px}
+.why b{display:block;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--tinta);margin-bottom:2px}
+.why p{font-size:13.5px;color:var(--tinta-2)}
+.why button{margin-left:auto;border:0;background:none;color:var(--gris);font-size:12px;text-decoration:underline;flex-shrink:0}
+.why-off{display:inline-block;border:0;background:none;color:var(--oro);font-size:12px;text-decoration:underline;margin:4px 0 16px}
+/* Tags */
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.5px;border-radius:20px;padding:2px 9px;white-space:nowrap;text-transform:uppercase}
+.tag.sys{background:var(--oro-claro);color:var(--oro);border:1px solid var(--oro-linea)}
+.tag.hum{background:var(--humano-claro);color:var(--humano);border:1px solid #cfe0db}
+.tag.fut{background:#f3f2f0;color:var(--gris);border:1px dashed #cfcac3}
+.ic-sys{color:var(--oro)}
+.ic-hum{color:var(--humano)}
+/* Tarjetas */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g-7-5{grid-template-columns:7fr 5fr}
+.card{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:16px 18px;min-width:0}
+.card h3{font-family:var(--serif);font-size:21px;font-weight:600;color:var(--tinta);margin-bottom:2px;line-height:1.2}
+.card .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.muted{color:var(--gris);font-size:12.5px}
+.small{font-size:12.5px}
+.list{list-style:none}
+.list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--linea)}
+.list li:last-child{border-bottom:0}
+.list .dot{flex-shrink:0;margin-top:2px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-family:var(--serif);font-size:28px;font-weight:600;line-height:1.1}
+.kpi span{font-size:12px;color:var(--gris)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gris);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--oro-linea)}
+td{padding:9px 8px;border-bottom:1px solid var(--linea);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nw{white-space:nowrap}
+.tw{overflow-x:auto}
+.row-click{cursor:pointer}
+.row-click:hover td{background:var(--oro-claro)}
+.pill{display:inline-block;font-size:11px;border-radius:20px;padding:2px 9px;background:#f3f1ed;color:var(--tinta-2);white-space:nowrap}
+.pill.ok{background:var(--ok-claro);color:var(--ok)}
+.pill.warn{background:var(--alerta-claro);color:var(--alerta)}
+.pill.gold{background:var(--oro-claro);color:var(--oro)}
+.pill.hum{background:var(--humano-claro);color:var(--humano)}
+.neg{color:var(--alerta)}
+.box-sys{border:1px solid var(--oro-linea);background:linear-gradient(0deg,#fff,var(--oro-claro));border-radius:12px;padding:12px 14px}
+.box-hum{border:1px solid #cfe0db;background:var(--humano-claro);border-radius:12px;padding:12px 14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:12px;color:var(--gris);margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--oro-linea);background:var(--blanco);border-radius:20px;padding:6px 12px;font-size:12.5px;color:var(--tinta-2)}
+.chip:hover,.chip.on{background:var(--oro-claro);color:var(--tinta);border-color:var(--oro-2)}
+.search{display:flex;gap:8px;max-width:720px}
+.search input{flex:1;border:1px solid var(--oro-linea);border-radius:24px;padding:11px 16px;background:var(--blanco);outline:none}
+.search input:focus{border-color:var(--oro)}
+.mail{border:1px solid var(--linea);border-radius:12px;padding:12px 14px;background:#fff;font-size:13px}
+.mail .mh{font-size:11.5px;color:var(--gris);margin-bottom:6px;border-bottom:1px solid var(--linea);padding-bottom:6px}
+.wa{background:#f1ede6;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:88%;border-radius:12px;padding:8px 11px;font-size:13px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.bub.me{align-self:flex-end;background:#e8f3df}
+.bub.sys{border:1px solid var(--oro-linea)}
+.bub small{display:block;font-size:10.5px;color:var(--gris);margin-top:3px}
+.file{display:flex;gap:8px;align-items:center;border:1px solid var(--linea);border-radius:8px;padding:7px 9px;background:#fafafa;font-size:12px;margin-bottom:4px}
+.alert{border:1px solid #efd5c7;background:var(--alerta-claro);border-radius:12px;padding:13px 15px;margin-bottom:12px}
+.alert.low{border-color:var(--oro-linea);background:var(--oro-claro)}
+.alert h4{font-family:var(--serif);font-size:19px;font-weight:600;margin-bottom:3px}
+.lvl{font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--alerta)}
+.alert.low .lvl{color:var(--oro)}
+textarea{width:100%;max-width:720px;border:1px solid var(--oro-linea);border-radius:10px;padding:10px 12px;min-height:96px;resize:vertical;background:#fff;color:var(--tinta);line-height:1.5}
+.days{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--linea)}
+.day:last-child{border-bottom:0}
+.day b{font-family:var(--serif);font-size:16px}
+.letter{font-family:var(--serif);font-size:16px;line-height:1.6;background:#fff;border:1px solid var(--oro-linea);border-radius:12px;padding:18px 22px;max-width:720px}
+.letter .sig{font-style:italic;color:var(--oro);font-size:20px;margin-top:10px}
+/* Teléfono */
+.phone-wrap{display:flex;justify-content:center}
+.phone{width:300px;border-radius:38px;border:10px solid #1e1c1a;background:#fff;overflow:hidden;box-shadow:0 18px 40px rgba(38,35,31,.18)}
+.ph-scroll{height:560px;overflow:auto}
+.ph-hero{height:170px;background:linear-gradient(160deg,#3b3a4a 0%,#8d6f8a 45%,#e3b9a0 80%,#f4dcc6 100%);color:#fff;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.ph-hero:after{content:"";position:absolute;right:22px;top:26px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff6ec 0%,#f6d3b4 60%,transparent 70%);opacity:.9}
+.ph-hero small{font-size:9px;letter-spacing:2.5px}
+.ph-hero b{font-family:var(--serif);font-size:27px;font-weight:500;line-height:1.1}
+.ph-sec{padding:12px 16px;border-bottom:1px solid var(--linea)}
+.ph-sec h5{font-size:9.5px;letter-spacing:2px;color:var(--oro);margin-bottom:6px}
+.ph-day{display:flex;gap:10px;margin-bottom:9px}
+.ph-day .img{width:54px;height:44px;border-radius:8px;flex-shrink:0}
+.ph-day b{font-family:var(--serif);font-size:15px;display:block;line-height:1.2}
+.ph-day span{font-size:11px;color:var(--gris)}
+.ph-map{height:86px;border-radius:10px;background:linear-gradient(135deg,#e9eef0,#dfe8e4);position:relative;overflow:hidden}
+.ph-map i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--oro);border:2px solid #fff}
+.ph-map svg{position:absolute;inset:0}
+.ph-total{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--serif);font-size:20px}
+.ph-btns{display:flex;gap:6px;padding:12px 16px 18px}
+.ph-btns button{flex:1;border-radius:20px;padding:9px 6px;font-size:12px;border:1px solid var(--oro);background:#fff;color:var(--oro)}
+.ph-btns button.s{background:var(--oro);color:#fff}
+/* Resumen */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mod{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.15s}
+.mod:hover{border-color:var(--oro-2);box-shadow:0 6px 18px rgba(168,132,76,.12)}
+.mod .num{font-family:var(--serif);font-size:30px;color:var(--oro);line-height:1}
+.mod b{font-family:var(--serif);font-size:18px;line-height:1.2}
+.mod .muted{flex:1}
+.phase-bar{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:4px}
+.phase-bar i{height:6px;border-radius:3px;background:#eee8df}
+.phase-bar i.on1{background:#7c6440}.phase-bar i.on2{background:var(--oro)}.phase-bar i.on3{background:#d9c39b}
+.fases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.fz{border-radius:12px;padding:12px 14px;border:1px solid var(--linea);background:#fff}
+.fz b{font-family:var(--serif);font-size:18px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* Recorrido */
+.tourbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;background:var(--tinta);color:#fff;border-radius:16px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 34px rgba(0,0,0,.25);width:min(720px,calc(100% - 24px))}
+.tourbar .tt{flex:1;min-width:0}
+.tourbar .tt small{display:block;font-size:10.5px;letter-spacing:1.6px;color:var(--oro-2);text-transform:uppercase}
+.tourbar .tt b{font-family:var(--serif);font-size:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tourbar .prog{display:flex;gap:3px}
+.tourbar .prog i{width:14px;height:4px;border-radius:2px;background:#5a544c}
+.tourbar .prog i.on{background:var(--oro-2)}
+.tourbar button{border:1px solid #6b645b;background:none;color:#fff;border-radius:18px;padding:7px 13px;font-size:12.5px}
+.tourbar button.s{background:var(--oro);border-color:var(--oro)}
+.tourbar .x{border:0;color:#bdb5aa;padding:7px 6px}
+.hidden{display:none !important}
+.toast{position:fixed;top:78px;left:50%;transform:translateX(-50%);background:var(--humano);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100% - 24px)}
+.toast.sys{background:var(--oro)}
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--oro);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.25}50%{opacity:1}}
+.welcome{font-family:var(--serif);font-size:20px;color:var(--tinta-2)}
+/* Responsive */
+@media (max-width:1100px){.mods{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .side{position:sticky;top:57px;z-index:20;height:auto;border-right:0;border-bottom:1px solid var(--linea);padding:8px 10px;background:var(--fondo);overflow-x:auto}
+  .side h6,.legend{display:none}
+  .nav{flex-direction:row;gap:4px;width:max-content}
+  .nav button{white-space:nowrap;padding:7px 10px}
+  .product{display:none}
+  .g2,.g3,.g-7-5{grid-template-columns:1fr}
+  main{padding:18px 16px 130px}
+}
+@media (max-width:600px){
+  .top-in{padding:9px 12px;gap:10px;flex-wrap:wrap}
+  .wordmark b{font-size:22px;letter-spacing:5px}
+  .role span{display:none}
+  .demo-badge{order:5;width:100%;text-align:center;font-size:10px}
+  .top{position:relative}
+  .side{top:0}
+  h1{font-size:28px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .mods,.fases{grid-template-columns:1fr}
+  .day{grid-template-columns:1fr;gap:3px}
+  .why{flex-wrap:wrap}
+  .tourbar{padding:9px 10px;gap:8px;flex-wrap:wrap}
+  .tourbar .prog{display:none}
+  .tourbar .tt b{font-size:16px}
+  table{min-width:540px}
+  .phone{width:270px}
+}
+@page{size:Letter;margin:12mm}
+@media print{
+  .top,.side,.tourbar,.toast,.no-print,.why button,.actions{display:none !important}
+  .layout{display:block}
+  main{padding:0}
+  .card,.box-sys,.box-hum,.alert,.kpi,.mod,tr,.day,.ph-day{break-inside:avoid}
+  section,main,.wrap,.grid{break-inside:auto}
+  h1,h3,h4,.ch{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  thead{display:table-header-group}
+  .tw{overflow:visible}
+  table{min-width:0}
+  a[href]:after{content:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top no-print">
+  <div class="top-in">
+    <a class="wordmark" href="#" data-go="inicio"><b>MORE</b><small>TRAVEL EXPERIENCE</small></a>
+    <div class="product">Intelligence</div>
+    <div class="top-sp"></div>
+    <span class="demo-badge">Demo con datos ficticios</span>
+    <label class="role"><span>Ver como</span>
+      <select id="role">
+        <option value="cons">Valeria · Consultora</option>
+        <option value="dir">Dirección General</option>
+      </select>
+    </label>
+    <button class="btn solid" data-act="tour">Recorrido</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side no-print">
+    <h6>MÓDULOS</h6>
+    <nav class="nav" id="nav"></nav>
+    <div class="legend">
+      <div><span class="tag sys">✦ El sistema</span></div>
+      <div class="small">Lee, resume, avisa, sugiere y calcula solo.</div>
+      <div style="margin-top:8px"><span class="tag hum">● Una persona</span></div>
+      <div class="small">Aprueba, envía, cobra y decide.</div>
+    </div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+
+<div class="tourbar hidden" id="tourbar">
+  <div class="tt"><small id="tstep"></small><b id="ttitle"></b></div>
+  <div class="prog" id="tprog"></div>
+  <button data-act="tprev">Anterior</button>
+  <button class="s" data-act="tnext" id="tnextbtn">Siguiente</button>
+  <button class="x" data-act="tend" title="Salir del recorrido">✕</button>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-MX');
+const fmt2=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const SYS='<span class="tag sys">✦ Lo hace el sistema</span>';
+const HUM='<span class="tag hum">● Lo decide una persona</span>';
+const FUT='<span class="tag fut">Más adelante</span>';
+
+/* ---------- Datos ficticios ---------- */
+const CONS={val:'Valeria Ríos',xim:'Ximena Durán',pau:'Paula Olmedo',ren:'Renata Salas'};
+const VIAJES=[
+ {f:'LM-2027-014',c:'Tomás y Elena Quintero',d:'Japón',fe:'3 – 17 abr 2027',k:'val',e:'Propuesta en revisión',t:17450,p:0},
+ {f:'FAM-2027-008',c:'Familia Arriaga · 4 viajeros',d:'Italia · Costa Amalfitana',fe:'10 – 22 jun 2027',k:'val',e:'Reservas en curso',t:32600,p:16300},
+ {f:'VP-2026-112',c:'Andrés y Paola Méndez',d:'Perú',fe:'2 – 11 dic 2026',k:'val',e:'En viaje',t:12900,p:12900},
+ {f:'VA-2027-003',c:'Amigos Leyva · 6 viajeros',d:'Marruecos',fe:'14 – 24 mar 2027',k:'xim',e:'Reservas en curso',t:27400,p:9000},
+ {f:'LM-2026-097',c:'Diego y Sara Llamas',d:'Islandia',fe:'28 nov – 8 dic 2026',k:'pau',e:'En viaje',t:15800,p:15800},
+ {f:'FAM-2026-071',c:'Familia Robledo · 5 viajeros',d:'Sudáfrica',fe:'1 – 14 nov 2026',k:'ren',e:'Terminado',t:41200,p:41200}
+];
+const BASE_IT=[
+ {d:'Días 1 – 4',city:'Tokio',h:'Hotel Aoba Gardens · 4 noches',c:3200,g:'linear-gradient(135deg,#4b5d78,#c7a0a6)'},
+ {d:'Días 5 – 6',city:'Hakone',h:'Ryokan Tsukimi con onsen privado · 2 noches',c:2600,g:'linear-gradient(135deg,#55705f,#c9d1b0)'},
+ {d:'Días 7 – 11',city:'Kioto',h:'Hotel Kasumi Kioto · 5 noches',c:4300,g:'linear-gradient(135deg,#8a4b3f,#e7b98f)'},
+ {d:'Días 12 – 14',city:'Kanazawa',h:'Machiya Kōrin-tei · 3 noches',c:2100,g:'linear-gradient(135deg,#5b4e6e,#d8c1a4)'}
+];
+const EXTRA={exp:2950,tras:1600,fee:700};
+
+/* ---------- Estado ---------- */
+const S={role:'cons',screen:'inicio',why:true,tour:-1,
+ m1:'FAM-2027-008',m2:null,
+ m3:{built:false,building:false,adj:{nao:false,tok:false},sent:false,approved:false},
+ m4:{closed:false,assigned:null,reg:false},
+ m5:{sent:false,reqSent:false,choice:null},
+ m6:{a1:null,a2:null},
+ m7:{msg:null,gifts:{}},
+ m8:{approved:false,commented:false}};
+
+const ORDER=['inicio','m1','m2','m3','m4','m5','m6','m7','m8','resumen'];
+const META={
+ inicio:{n:'',t:'El día de una consultora',fase:'Vista general',nav:'Inicio'},
+ m1:{n:1,t:'Base de datos unificada',fase:'Fase 1 · Cimientos · Semanas 1 – 2',nav:'Base unificada'},
+ m2:{n:2,t:'Base de conocimiento',fase:'Fase 1 · Cimientos · Semana 2',nav:'Conocimiento'},
+ m3:{n:3,t:'Propuesta y cotización',fase:'Fase 2 · Lo que piden hoy · Semanas 3 – 4',nav:'Propuesta y cotización'},
+ m4:{n:4,t:'Pagos, comisiones y conciliación',fase:'Fase 2 · Lo que piden hoy · Semanas 3 – 4',nav:'Pagos y comisiones'},
+ m5:{n:5,t:'Reservas y preparación del viaje',fase:'Fase 2 · Lo que piden hoy · Semanas 5 – 6',nav:'Reservas y preparación'},
+ m6:{n:6,t:'Monitoreo de destinos',fase:'Fase 3 · Durante y después · Semanas 5 – 6',nav:'Monitoreo de destinos'},
+ m7:{n:7,t:'Después del viaje y retención',fase:'Fase 3 · Durante y después · Semanas 7 – 8',nav:'Después del viaje'},
+ m8:{n:8,t:'Propuesta interactiva para el cliente',fase:'Fase 3 · Experiencia · Semanas 7 – 8',nav:'Propuesta interactiva'},
+ resumen:{n:'',t:'Resumen de la plataforma',fase:'Hoja de ruta',nav:'Resumen'},
+ guia:{n:'',t:'Cómo usar este demo',fase:'Guía',nav:'Cómo usar este demo'}
+};
+const WHY={
+ inicio:'Cada mañana la consultora abre una sola pantalla y ve lo que el sistema ya avanzó por ella y lo que necesita su visto bueno; menos tiempo buscando, más tiempo diseñando viajes.',
+ m1:'Toda la información de cada viaje vive junta en Sancho: cliente, reservas, pagos y documentos; cada quien ve lo suyo y la Dirección ve todo, sin tablas duplicadas ni preguntar por WhatsApp.',
+ m2:'Diez años de experiencia de MORE a la mano: propuestas pasadas, proveedores, recomendaciones y las promociones que llegan al correo, para que cualquier consultora encuentre lo que antes solo sabía la Dirección.',
+ m3:'El sistema arma la primera versión de la propuesta con lo que pidió el cliente y lo que MORE ya recomendó; la consultora la ajusta con su toque y decide cuándo sale. De horas o días a minutos.',
+ m4:'Los pagos se reportan en un solo paso, se cruzan contra el estado de cuenta con el tipo de cambio real y las comisiones se calculan solas; la Dirección solo revisa y aprueba el cierre del mes.',
+ m5:'Cada reserva con su estado y medio de pago, el itinerario listo desde la propuesta aprobada y los recordatorios de la carta y el paquete de bienvenida; nada se queda en el tintero.',
+ m6:'Mientras sus clientes viajan, el sistema vigila clima, seguridad y eventos en sus destinos y le avisa a la consultora responsable; ella decide si llama al cliente. El sistema nunca le escribe al cliente.',
+ m7:'Después del viaje la relación sigue: encuesta al regreso, un mensaje sutil en el aniversario del viaje y la lista VIP con sus regalos; todo lo revisa y lo envía la consultora.',
+ m8:'La propuesta deja de ser un PDF: el cliente recibe una página con la marca de MORE, la recorre desde su celular, comenta y aprueba; lo aprobado queda listo para preparar el viaje.',
+ guia:'Una guía corta para recorrer la maqueta y entender qué podrán hacer con la plataforma; aquí está todo lo que hay que saber para leerla.',
+ resumen:'Ocho módulos que se suman por etapas sobre la misma base; se puede arrancar con lo que más duele hoy e ir creciendo conforme la agencia lo necesite.'
+};
+
+/* ---------- Utilidades ---------- */
+function myTrips(){return S.role==='dir'?VIAJES:VIAJES.filter(v=>v.k==='val');}
+function who(){return S.role==='dir'?'Dirección General':'Valeria';}
+function estadoPill(e){const m={'En viaje':'gold','Terminado':'ok','Reservas en curso':'hum','Propuesta en revisión':''};return `<span class="pill ${m[e]||''}">${e}</span>`;}
+function toast(t,sys){const d=document.createElement('div');d.className='toast'+(sys?' sys':'');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function itin(){
+  let it=BASE_IT.map(x=>Object.assign({},x));
+  if(S.m3.adj.tok){it[0].h='Hotel Aoba Gardens · suite con vista · 4 noches';it[0].c=4300;}
+  if(S.m3.adj.nao){it[3]={d:'Días 12 – 14',city:'Naoshima',h:'Casa de arte junto al mar · 3 noches',c:2720,g:'linear-gradient(135deg,#3f6b7a,#bfe0de)'};}
+  return it;
+}
+function total(){return itin().reduce((a,b)=>a+b.c,0)+EXTRA.exp+EXTRA.tras+EXTRA.fee;}
+
+/* ---------- Pantallas ---------- */
+const V={};
+
+V.inicio=()=>{
+ const dir=S.role==='dir';
+ return `
+ <p class="welcome">Buenos días, ${dir?'Dirección General':'Valeria'}.</p>
+ <div class="kpis" style="margin-top:12px">
+  <div class="kpi"><b>${dir?6:3}</b><span>${dir?'viajes activos del equipo':'viajes a tu cargo'}</span></div>
+  <div class="kpi"><b>${dir?5:4}</b><span>esperan una decisión</span></div>
+  <div class="kpi"><b>2</b><span>viajes en destino hoy</span></div>
+  <div class="kpi"><b>4</b><span>promociones nuevas resumidas</span></div>
+ </div>
+ <div class="grid g2">
+  <div class="card">
+   <div class="ch"><h3>Lo que el sistema avanzó desde ayer</h3>${SYS}</div>
+   <ul class="list">
+    <li><span class="dot ic-sys">✦</span><div>Leyó 23 correos de operadores y hoteles y resumió <b>4 promociones</b> nuevas.<div class="muted">Base de conocimiento</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div>Registró en Sancho <b>2 pagos</b> que llegaron por WhatsApp Business.<div class="muted">Pagos y comisiones</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div>Armó la primera versión de la propuesta <b>LM-2027-014</b> (Japón, luna de miel).<div class="muted">Propuesta y cotización</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div>Revisó los destinos con viajeros y encontró <b>2 avisos</b>: Cusco e Islandia.<div class="muted">Monitoreo de destinos</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div>Detectó que el <b>12 de diciembre</b> se cumple un año de un viaje y preparó un mensaje.<div class="muted">Después del viaje</div></div></li>
+   </ul>
+  </div>
+  <div class="card">
+   <div class="ch"><h3>Espera tu decisión</h3>${HUM}</div>
+   <ul class="list">
+    <li><span class="dot ic-hum">●</span><div style="flex:1">Revisar y aprobar la propuesta de los Quintero<div class="muted">LM-2027-014 · Japón</div></div><button class="btn small human" data-go="m3">Ver</button></li>
+    <li><span class="dot ic-hum">●</span><div style="flex:1">Decidir si llamas a los Méndez por el paro en Cusco<div class="muted">VP-2026-112 · en viaje</div></div><button class="btn small human" data-go="m6">Ver</button></li>
+    <li><span class="dot ic-hum">●</span><div style="flex:1">Enviar la carta de bienvenida a la Familia Arriaga<div class="muted">FAM-2027-008 · Italia</div></div><button class="btn small human" data-go="m5">Ver</button></li>
+    <li><span class="dot ic-hum">●</span><div style="flex:1">Mandar el mensaje de aniversario a Carla y Rubén<div class="muted">Viaje de 2025 · Grecia</div></div><button class="btn small human" data-go="m7">Ver</button></li>
+    ${dir?`<li><span class="dot ic-hum">●</span><div style="flex:1">Aprobar el cierre de comisiones de noviembre<div class="muted">Solo Dirección General</div></div><button class="btn small human" data-go="m4">Ver</button></li>`:''}
+   </ul>
+  </div>
+ </div>`;
+};
+
+V.m1=()=>{
+ const trips=myTrips();
+ if(!trips.find(v=>v.f===S.m1))S.m1=trips[0].f;
+ const v=VIAJES.find(x=>x.f===S.m1);
+ const dir=S.role==='dir';
+ return `
+ <div class="box-sys" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+  ${SYS}<span class="small">Sincronizado con Sancho hace 2 minutos · historial de Dropbox cargado: 412 viajes, 1,380 documentos.</span>
+ </div>
+ <div class="grid g-7-5">
+  <div class="card">
+   <div class="ch"><div><h3>Viajes</h3><div class="muted">${dir?'Como Dirección General ves los 6 viajes del equipo.':'Como Valeria ves solo tus 3 viajes; cambia arriba a "Dirección General" para ver todos.'}</div></div></div>
+   <div class="tw"><table>
+    <thead><tr><th>Folio</th><th>Cliente</th><th>Destino</th>${dir?'<th>Consultora</th>':''}<th>Estado</th></tr></thead>
+    <tbody>${trips.map(t=>`<tr class="row-click" data-act="m1sel" data-f="${t.f}" ${t.f===S.m1?'style="background:var(--oro-claro)"':''}><td class="nw"><b>${t.f}</b></td><td>${t.c}</td><td>${t.d}</td>${dir?`<td>${CONS[t.k]}</td>`:''}<td>${estadoPill(t.e)}</td></tr>`).join('')}</tbody>
+   </table></div>
+  </div>
+  <div class="card fade">
+   <div class="ch"><div><div class="eyebrow">${v.f}</div><h3>${v.c}</h3><div class="muted">${v.d} · ${v.fe}</div></div>${estadoPill(v.e)}</div>
+   <table>
+    <tr><td class="muted">Consultora</td><td>${CONS[v.k]}</td></tr>
+    <tr><td class="muted">Contacto</td><td>${v.c.split(' ')[0].toLowerCase()}.viajes@ejemplo.com</td></tr>
+    <tr><td class="muted">Total del viaje</td><td>${fmt(v.t)} USD</td></tr>
+    <tr><td class="muted">Pagado</td><td>${fmt(v.p)} USD <span class="pill ${v.p>=v.t?'ok':'warn'}">${v.p>=v.t?'Liquidado':'Saldo '+fmt(v.t-v.p)}</span></td></tr>
+    <tr><td class="muted">Reservas</td><td>${v.e==='Propuesta en revisión'?'Aún sin reservas':'5 reservas · 3 confirmadas'}</td></tr>
+    <tr><td class="muted">Documentos</td><td>Pasaportes, vuelos y vouchers en un solo lugar</td></tr>
+   </table>
+   <p class="note">✦ El sistema junta en la ficha lo que hoy está repartido entre Sancho, Dropbox y el correo.</p>
+  </div>
+ </div>`;
+};
+
+const M2Q=[
+ {q:'Hotel boutique en Kioto para luna de miel',a:'MORE ha enviado a 7 parejas a Kioto en los últimos tres años; la opción mejor evaluada es el <b>Hotel Kasumi Kioto</b>, habitación con jardín interior. Para algo más íntimo, el <b>Ryokan Shizuku-an</b> (12 habitaciones) recibe a parejas con cena kaiseki privada.',src:['Propuesta LM-2025-041 · Kioto, abril 2025','Proveedor: Hotel Kasumi Kioto · comisión 12%','Nota de la Dirección: "pedir habitación del ala jardín"']},
+ {q:'¿Qué promociones hay para Italia en verano?',a:'Hay dos vigentes: <b>Villa Agrumi</b> en Positano ofrece la 4ª noche sin costo para estancias de junio, y <b>Masseria Ulivo</b> en Puglia da traslado privado incluido desde Bari. Las dos llegaron por correo esta semana.',src:['Correo de Villa Agrumi · 2 dic 2026','Correo de Masseria Ulivo · 4 dic 2026','Propuesta FAM-2026-033 · Amalfi, 2026']},
+ {q:'Traslado privado en Cusco con guía en español',a:'El proveedor más usado es <b>Andes Privé</b>: camioneta con guía bilingüe; en dos viajes de 2026 los clientes lo calificaron 10/10. Conviene reservar con 30 días de anticipación en temporada alta.',src:['Proveedor: Andes Privé · tarifa 2026','Encuesta del viaje VP-2026-058','Recomendación de la Dirección: "pedir a Julián como guía"']}
+];
+V.m2=()=>{
+ const sel=S.m2!=null?M2Q[S.m2]:null;
+ return `
+ <div class="card" style="margin-bottom:16px">
+  <div class="ch"><h3>Pregúntale al sistema</h3>${SYS}</div>
+  <div class="search"><input id="m2in" placeholder="Escribe como le preguntarías a la Dirección…" value="${sel?sel.q:''}"><button class="btn solid" data-act="m2go">Buscar</button></div>
+  <div class="chips" style="margin-top:10px">${M2Q.map((x,i)=>`<button class="chip ${S.m2===i?'on':''}" data-act="m2q" data-i="${i}">${x.q}</button>`).join('')}</div>
+  ${sel?`<div class="box-sys fade" style="margin-top:14px;max-width:760px"><p>${sel.a}</p><div class="muted" style="margin-top:8px"><b>De dónde sale:</b></div><ul style="padding-left:18px" class="small">${sel.src.map(s=>`<li>${s}</li>`).join('')}</ul></div>`:`<p class="note">Toca una de las preguntas de ejemplo.</p>`}
+ </div>
+ <div class="grid g2">
+  <div class="card">
+   <div class="ch"><h3>Promociones de la semana</h3>${SYS}</div>
+   <p class="muted" style="margin-bottom:6px">Leídas del correo y resumidas; ya no dependen de que alguien las reenvíe.</p>
+   <ul class="list">
+    <li><span class="dot ic-sys">✦</span><div><b>Villa Agrumi, Positano</b> · 4ª noche sin costo en junio<div class="muted">Vence el 31 ene · aplica a FAM-2027-008</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div><b>Kasbah Tamra</b> · upgrade de suite para grupos de 6<div class="muted">Vence el 15 feb · aplica a VA-2027-003</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div><b>Lodge Nkosi</b> · tarifa de agencia 2027 publicada<div class="muted">Comisión sube de 10% a 12%</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div><b>Ryokan Tsukimi</b> · temporada de cerezos abierta<div class="muted">Bloqueo de habitaciones hasta el 20 dic</div></div></li>
+   </ul>
+  </div>
+  <div class="card">
+   <div class="ch"><h3>Lo que sabe la Dirección, guardado</h3>${HUM}</div>
+   <p class="muted" style="margin-bottom:10px">El sistema hace preguntas cortas y la Dirección contesta cuando tiene un momento; la respuesta queda para todo el equipo.</p>
+   <div class="mail"><div class="mh">✦ Pregunta del sistema · 5 dic</div>¿Qué hotel recomiendan en Positano para familias con niños pequeños?</div>
+   <div class="mail" style="margin-top:8px;background:var(--humano-claro)"><div class="mh">● Respuesta de la Dirección</div>Villa Agrumi, pidiendo las habitaciones del jardín con alberca baja; evitar el hotel del acantilado por las escaleras.</div>
+  </div>
+ </div>`;
+};
+
+V.m3=()=>{
+ const m=S.m3,it=itin(),tot=total();
+ const req=`<div class="mail"><div class="mh">De: tomas.quintero@ejemplo.com · Para: Valeria · 4 dic</div>Hola Valeria, queremos Japón para nuestra luna de miel en abril, 14 noches, sin prisas; nos encantaría dormir en un ryokan y que haya mucha comida. Presupuesto alrededor de 20 mil dólares.</div>`;
+ let draft='';
+ if(m.building){draft=`<div class="box-sys" style="margin-top:14px"><span class="typing"><i></i><i></i><i></i></span> <span class="small">Revisando propuestas pasadas, proveedores y promociones…</span></div>`;}
+ else if(m.built){
+  draft=`<div class="fade">
+   <div class="ch" style="margin-top:16px"><h3>Primera versión · LM-2027-014</h3>${SYS}</div>
+   <div class="tw"><table>
+    <thead><tr><th>Días</th><th>Destino</th><th>Hospedaje</th><th class="r">USD</th></tr></thead>
+    <tbody>${it.map(x=>`<tr><td>${x.d}</td><td><b>${x.city}</b></td><td>${x.h}</td><td class="r">${fmt(x.c)}</td></tr>`).join('')}
+    <tr><td colspan="3">Experiencias: ceremonia del té, guía privado en Kioto, cena kaiseki</td><td class="r">${fmt(EXTRA.exp)}</td></tr>
+    <tr><td colspan="3">Traslados privados y tren bala</td><td class="r">${fmt(EXTRA.tras)}</td></tr>
+    <tr><td colspan="3">Fee MORE Travel Experience</td><td class="r">${fmt(EXTRA.fee)}</td></tr>
+    <tr><td colspan="3"><b>Total estimado</b></td><td class="r"><b>${fmt(tot)}</b></td></tr></tbody>
+   </table></div>
+   <p class="note">✦ Basada en la propuesta LM-2025-041, la recomendación de la Dirección para Kioto y la promoción vigente del Ryokan Tsukimi.</p>
+   <div style="margin-top:12px"><div class="muted" style="margin-bottom:6px"><b>Ajustes en conversación</b> · pídele cambios como se los pedirías a una asistente:</div>
+    <div class="chips">
+     <button class="chip ${m.adj.nao?'on':''}" data-act="m3adj" data-k="nao">Cambia Kanazawa por algo junto al mar</button>
+     <button class="chip ${m.adj.tok?'on':''}" data-act="m3adj" data-k="tok">Sube la categoría en Tokio</button>
+    </div>
+   </div>
+   <div class="grid g2" style="margin-top:14px">
+    <div class="mail"><div class="mh">✦ Borrador para Ryokan Tsukimi · disponibilidad</div>Buenas tardes, solicitamos disponibilidad para 2 adultos del 7 al 9 de abril de 2027, habitación con onsen privado…</div>
+    <div class="mail"><div class="mh">✦ Borrador para operador local en Kioto · disponibilidad</div>Hola, buscamos guía privado en español para el 10 de abril de 2027, jornada completa, pareja en luna de miel…</div>
+   </div>
+   <div class="box-hum" style="margin-top:14px"><div class="ch" style="margin-bottom:4px"><b>Valeria decide</b>${HUM}</div>
+    <div class="actions" style="margin-top:4px">
+     <button class="btn human ${m.sent?'solid':''}" data-act="m3send" ${m.sent?'disabled':''}>${m.sent?'Correos enviados a operadores':'Enviar correos a operadores'}</button>
+     <button class="btn human solid" data-act="m3ok">${m.approved?'Aprobada · ver propuesta interactiva':'Aprobar y preparar propuesta para el cliente'}</button>
+    </div>
+    <p class="note">Nada sale al cliente ni a los operadores sin que la consultora lo apruebe.</p>
+   </div>
+  </div>`;
+ }
+ return `<div class="card">
+  <div class="ch"><h3>Lo que pidió el cliente</h3><span class="pill">Llegó por correo</span></div>
+  ${req}
+  ${!m.built&&!m.building?`<div class="actions"><button class="btn solid" data-act="m3build">✦ Armar primera versión</button></div>`:''}
+  ${draft}
+ </div>`;
+};
+
+V.m4=()=>{
+ const dir=S.role==='dir',m=S.m4;
+ const rows=[
+  {c:'Depósito Villa Agrumi',v:'FAM-2027-008',u:4200,tc:18.90,real:78204},
+  {c:'Anticipo Ryokan Tsukimi',v:'LM-2027-014',u:1800,tc:18.90,real:33552},
+  {c:'Traslados Andes Privé',v:'VP-2026-112',u:650,tc:18.90,real:12077},
+  {c:'Kasbah Tamra · 3 suites',v:'VA-2027-003',u:5100,tc:18.90,real:95166}
+ ];
+ const com=[['val','Valeria Ríos',3,3240],['xim','Ximena Durán',2,2180],['pau','Paula Olmedo',2,1960],['ren','Renata Salas',1,4050]];
+ const list=dir?com:com.filter(c=>c[0]==='val');
+ return `
+ <div class="grid" style="margin-bottom:16px;grid-template-columns:1fr">
+  <div class="card">
+   <div class="ch"><h3>Conciliación · Amex corporativa · noviembre</h3>${SYS}</div>
+   <p class="muted" style="margin-bottom:8px">El tipo de cambio que se captura a mano casi nunca coincide con lo que cobró la tarjeta; el sistema usa el cargo real y la comisión cuadra.</p>
+   <div class="tw"><table>
+    <thead><tr><th>Concepto</th><th>Viaje</th><th class="r">USD</th><th class="r">TC capturado</th><th class="r">Cargo real MXN</th><th class="r">TC real</th><th class="r">Diferencia MXN</th></tr></thead>
+    <tbody>${rows.map(r=>{const cap=r.u*r.tc;const d=r.real-cap;return `<tr><td>${r.c}</td><td class="nw">${r.v}</td><td class="r">${fmt(r.u)}</td><td class="r">${r.tc.toFixed(2)}</td><td class="r">${fmt(r.real)}</td><td class="r">${(r.real/r.u).toFixed(2)}</td><td class="r neg">${fmt2(d)}</td></tr>`;}).join('')}</tbody>
+   </table></div>
+   <div class="alert low" style="margin-top:12px;margin-bottom:0">
+    <div class="lvl">✦ Cargo sin registro</div>
+    <div class="small" style="margin:3px 0 8px">$3,410 MXN · 22 nov · "SVC TKT FEES" · no encontré a qué viaje corresponde.</div>
+    ${m.assigned?`<span class="pill hum">● Asignado por ${who()} a ${m.assigned}</span>`:`<div class="chips">${['VA-2027-003','LM-2026-097','Gasto de oficina'].map(x=>`<button class="chip" data-act="m4asg" data-v="${x}">${x}</button>`).join('')}</div>`}
+   </div>
+  </div>
+  <div class="card" style="max-width:560px">
+   <div class="ch"><h3>Reporte de pago en un solo paso</h3>${SYS}</div>
+   <div class="wa">
+    <div class="bub me"><div class="file">📄 comprobante_transferencia.pdf</div>Pago de la Familia Arriaga, segundo anticipo<small>Valeria · 9:12</small></div>
+    ${m.reg||true?`<div class="bub sys"><b>✦ Registrado en Sancho</b><br>FAM-2027-008 · Pago Cliente a MORE<br>$8,150.00 USD · transferencia · 6 dic<br>Saldo pendiente del viaje: $8,150.00 USD<small>Sistema · 9:12</small></div>`:''}
+   </div>
+   <p class="note">La consultora reenvía el comprobante a un número de WhatsApp Business de MORE; sus grupos de siempre siguen igual.</p>
+  </div>
+ </div>
+ <div class="card">
+  <div class="ch"><div><h3>Comisiones de noviembre</h3><div class="muted">${dir?'Todas las consultoras.':'Como consultora ves solo tu comisión.'} Según las reglas de comisión de MORE · ejemplo 50% agencia, 50% consultora.</div></div>${SYS}</div>
+  <div class="tw"><table>
+   <thead><tr><th>Consultora</th><th class="r">Viajes</th><th class="r">Comisión de proveedores USD</th><th class="r">Agencia</th><th class="r">Consultora</th></tr></thead>
+   <tbody>${list.map(c=>`<tr><td>${c[1]}</td><td class="r">${c[2]}</td><td class="r">${fmt(c[3])}</td><td class="r">${fmt(c[3]/2)}</td><td class="r"><b>${fmt(c[3]/2)}</b></td></tr>`).join('')}</tbody>
+  </table></div>
+  <div class="box-hum" style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+   ${HUM}<span class="small" style="flex:1">El cierre del mes y el reporte para la Dirección solo se liberan con su aprobación; el pago a cada consultora lo hace administración.</span>
+   ${dir?`<button class="btn human solid" data-act="m4close" ${m.closed?'disabled':''}>${m.closed?'Cierre aprobado':'Aprobar cierre de noviembre'}</button>`:`<span class="pill">Solo Dirección General aprueba</span>`}
+  </div>
+ </div>`;
+};
+
+V.m5=()=>{
+ const m=S.m5;
+ const res=[
+  ['Villa Agrumi · 12 noches','Confirmada','Amex corporativa','ok'],
+  ['Barco privado a Capri','Confirmada','Tarjeta del cliente','ok'],
+  ['Traslado aeropuerto de Nápoles','Solicitada','Depósito','warn'],
+  ['Clase de cocina en Ravello','Por solicitar','—','']
+ ];
+ return `
+ <div class="grid g2" style="margin-bottom:16px">
+  <div class="card">
+   <div class="ch"><div><div class="eyebrow">FAM-2027-008</div><h3>Reservas · Familia Arriaga</h3></div>${SYS}</div>
+   <div class="tw"><table><thead><tr><th>Reserva</th><th>Estado</th><th>Medio de pago</th></tr></thead>
+   <tbody>${res.map(r=>`<tr><td>${r[0]}</td><td><span class="pill ${r[3]}">${r[1]}</span></td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+   <div class="alert low" style="margin-top:12px;margin-bottom:0">
+    <div class="lvl">✦ Sugerencia</div>
+    <div class="small" style="margin:3px 0 8px">Falta solicitar la clase de cocina; comparé dos opciones como apoyo:</div>
+    <div class="chips">
+     <button class="chip ${m.choice===1?'on':''}" data-act="m5ch" data-i="1">Casa Mamma Rosa · $380 USD · 4 personas</button>
+     <button class="chip ${m.choice===2?'on':''}" data-act="m5ch" data-i="2">Cucina Belvedere · $460 USD · con mercado</button>
+    </div>
+    ${m.choice?`<div class="actions"><button class="btn human ${m.reqSent?'solid':''}" data-act="m5req" ${m.reqSent?'disabled':''}>${m.reqSent?'Solicitud enviada por Valeria':'Enviar solicitud al proveedor'}</button></div>`:''}
+   </div>
+  </div>
+  <div class="card">
+   <div class="ch"><h3>Itinerario día por día</h3>${SYS}</div>
+   <p class="muted" style="margin-bottom:6px">Sale solo de la propuesta aprobada y queda guardado en Sancho.</p>
+   <div class="days">
+    <div class="day"><b>10 jun</b><div>Llegada a Nápoles · traslado privado a Positano<div class="muted">Villa Agrumi, habitaciones del jardín</div></div><span class="pill ok">Listo</span></div>
+    <div class="day"><b>12 jun</b><div>Barco privado a Capri con comida a bordo</div><span class="pill ok">Listo</span></div>
+    <div class="day"><b>15 jun</b><div>Clase de cocina en Ravello</div><span class="pill warn">Por confirmar</span></div>
+    <div class="day"><b>22 jun</b><div>Traslado al aeropuerto · regreso</div><span class="pill ok">Listo</span></div>
+   </div>
+   <div class="box-sys" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${FUT}<span class="small">Cargar el itinerario solo en la app del viajero, cuando su desarrolladora habilite la conexión.</span></div>
+  </div>
+ </div>
+ <div class="grid g-7-5">
+  <div class="card">
+   <div class="ch"><h3>Carta de bienvenida · borrador</h3>${SYS}</div>
+   <div class="letter">
+    <p>Muy estimados Familia Arriaga,</p><br>
+    <p>Les agradecemos infinitamente habernos elegido para planear este viaje tan especial. Para consultar toda la información de su viaje entren a la app de MORE Travel Experience con su usuario <b>arriaga.viajes@ejemplo.com</b> y la contraseña única que les enviamos por separado.</p><br>
+    <p>Junto con esta carta recibirán un pequeño obsequio de parte de nuestro equipo.</p>
+    <div class="sig">Valeria Ríos</div>
+   </div>
+   <div class="actions"><button class="btn human ${m.sent?'solid':''}" data-act="m5send" ${m.sent?'disabled':''}>${m.sent?'Carta enviada por Valeria':'Revisar y enviar carta'}</button></div>
+  </div>
+  <div class="card">
+   <div class="ch"><h3>Recordatorios</h3>${SYS}</div>
+   <ul class="list">
+    <li><span class="dot ic-sys">✦</span><div>Enviar paquete de bienvenida (vino, regalo y carta)<div class="muted">Antes del 27 de mayo · 2 semanas antes de salir</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div>Liquidar saldo de Villa Agrumi<div class="muted">Vence el 10 de abril · Amex corporativa</div></div></li>
+    <li><span class="dot ic-sys">✦</span><div>Confirmar traslado de Nápoles<div class="muted">Solicitado hace 5 días sin respuesta</div></div></li>
+   </ul>
+  </div>
+ </div>`;
+};
+
+V.m6=()=>{
+ const m=S.m6;
+ const act=(k,txt)=>m[k]?`<span class="pill hum">● ${m[k]==='a'?'Valeria lo atiende':'Marcado sin impacto'}</span>`:`<div class="actions"><button class="btn human solid small" data-act="m6" data-k="${k}" data-v="a">Lo atiendo y llamo al cliente</button><button class="btn human small" data-act="m6" data-k="${k}" data-v="b">Sin impacto</button></div>`;
+ return `
+ <div class="box-sys" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">${SYS}<span class="small">Revisión de hoy 7:00 a.m. · 2 destinos con viajeros · clima, seguridad, transporte y eventos.</span><span class="pill warn" style="margin-left:auto">El sistema nunca contacta al cliente</span></div>
+ <div class="grid g-7-5">
+  <div>
+   <div class="alert">
+    <div class="lvl">✦ Aviso importante · Cusco, Perú</div>
+    <h4>Paro de transporte anunciado para el 8 de diciembre</h4>
+    <div class="small">Afecta a <b>Andrés y Paola Méndez</b> (VP-2026-112), que ese día tienen tren a Machu Picchu.</div>
+    <div class="small" style="margin-top:6px"><b>Sugerencia del sistema:</b> confirmar con Andes Privé si el tren sale y considerar mover la visita al día 9, que está libre.</div>
+    <div class="muted" style="margin-top:6px">Para: Valeria Ríos, consultora del viaje</div>
+    ${act('a1')}
+   </div>
+   <div class="alert low">
+    <div class="lvl">✦ Aviso preventivo · Sur de Islandia</div>
+    <h4>Viento fuerte y posible cierre de carretera el 7 de diciembre</h4>
+    <div class="small">Afecta a <b>Diego y Sara Llamas</b> (LM-2026-097), que manejan de Vík a Höfn.</div>
+    <div class="small" style="margin-top:6px"><b>Sugerencia del sistema:</b> revisar con el hotel de Vík si pueden quedarse una noche más.</div>
+    <div class="muted" style="margin-top:6px">Para: Paula Olmedo, consultora del viaje</div>
+    ${act('a2')}
+   </div>
+  </div>
+  <div class="card">
+   <div class="ch"><h3>Viajeros en destino hoy</h3>${SYS}</div>
+   <ul class="list">
+    <li><span class="dot">📍</span><div style="flex:1"><b>Cusco, Perú</b><div class="muted">Méndez · 2 viajeros · regresan el 11 dic</div></div><span class="pill warn">1 aviso</span></li>
+    <li><span class="dot">📍</span><div style="flex:1"><b>Sur de Islandia</b><div class="muted">Llamas · 2 viajeros · regresan el 8 dic</div></div><span class="pill gold">Preventivo</span></li>
+   </ul>
+   <p class="note">La consultora decide si vale la pena llamar o escribirle al cliente; el sistema solo le avisa a ella.</p>
+  </div>
+ </div>`;
+};
+
+V.m7=()=>{
+ const m=S.m7;
+ const vip=[['Familia Robledo','Sudáfrica 2026','Vela de autor'],['Carla y Rubén Ortega','Grecia 2025','Libro de viaje'],['Amigos Leyva','Marruecos 2027','Vela de autor'],['Andrés y Paola Méndez','Perú 2026','Libro de viaje']];
+ return `
+ <div class="grid g2" style="margin-bottom:16px">
+  <div class="card">
+   <div class="ch"><div><div class="eyebrow">FAM-2026-071 · regresó el 14 nov</div><h3>Encuesta · Familia Robledo</h3></div>${SYS}</div>
+   <div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:10px"><div class="kpi"><b>9.6</b><span>calificación general</span></div><div class="kpi"><b>5 / 5</b><span>respondieron</span></div></div>
+   <div class="box-sys small"><b>Resumen del sistema:</b> lo que más disfrutaron fue el safari privado y la cena en el viñedo; sugieren un traslado más corto en Ciudad del Cabo. Nadie mencionó problemas con hoteles.</div>
+  </div>
+  <div class="card">
+   <div class="ch"><div><div class="eyebrow">12 dic · se cumple un año</div><h3>Aniversario del viaje · Carla y Rubén Ortega</h3></div>${SYS}</div>
+   <p class="muted" style="margin-bottom:6px">Mensaje sugerido, corto y sin venta; la consultora lo cambia como quiera.</p>
+   <textarea id="m7txt">Hola Carla y Rubén, hoy hace un año estaban viendo el atardecer en Santorini; nos acordamos mucho de ustedes y les mandamos un abrazo. Con cariño, Valeria.</textarea>
+   ${m.msg?`<div style="margin-top:10px"><span class="pill hum">● ${m.msg==='s'?'Enviado por Valeria':'Omitido este año'}</span></div>`:`<div class="actions"><button class="btn human solid" data-act="m7" data-v="s">Enviar</button><button class="btn human" data-act="m7" data-v="o">Omitir</button></div>`}
+  </div>
+ </div>
+ <div class="card">
+  <div class="ch"><div><h3>Lista VIP · regalos de diciembre</h3><div class="muted">El sistema junta fechas clave y lleva el control; los regalos se mandan cuando una persona los marca.</div></div>${SYS}</div>
+  <div class="tw"><table><thead><tr><th>Cliente</th><th>Último viaje</th><th>Regalo</th><th>Estado</th></tr></thead>
+  <tbody>${vip.map((v,i)=>`<tr><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${m.gifts[i]?'<span class="pill ok">● Enviado</span>':`<button class="btn small human" data-act="m7g" data-i="${i}">Marcar enviado</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">Inventario: 14 velas de autor y 9 libros de viaje disponibles.</p>
+ </div>`;
+};
+
+V.m8=()=>{
+ const it=itin(),tot=total(),m=S.m8;
+ const pins=[[22,58],[44,70],[60,45],[78,30]];
+ return `
+ <div class="grid g-7-5">
+  <div class="phone-wrap"><div class="phone"><div class="ph-scroll">
+   <div class="ph-hero"><small>MORE TRAVEL EXPERIENCE</small><b>Japón, sin prisas</b><span style="font-size:11px">Tomás y Elena · 3 – 17 abril 2027</span></div>
+   <div class="ph-sec"><h5>SU RUTA</h5><div class="ph-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pins.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#a8844c" stroke-width="1" stroke-dasharray="3 2"/></svg>${pins.map(p=>`<i style="left:calc(${p[0]}% - 4px);top:calc(${p[1]}% - 4px)"></i>`).join('')}</div></div>
+   <div class="ph-sec"><h5>DÍA POR DÍA</h5>${it.map(x=>`<div class="ph-day"><div class="img" style="background:${x.g}"></div><div><b>${x.city}</b><span>${x.d} · ${x.h}</span></div></div>`).join('')}</div>
+   <div class="ph-sec"><h5>EXPERIENCIAS</h5><span style="font-size:12px">Ceremonia del té · guía privado en Kioto · cena kaiseki</span></div>
+   <div class="ph-sec"><div class="ph-total"><span>Total</span><b>${fmt(tot)} USD</b></div></div>
+   ${m.approved?`<div class="ph-sec" style="text-align:center;color:var(--ok)"><b>✓ Propuesta aprobada</b></div>`:`<div class="ph-btns"><button data-act="m8c">Comentar</button><button class="s" data-act="m8a">Aprobar</button></div>`}
+  </div></div></div>
+  <div>
+   <div class="card" style="margin-bottom:14px">
+    <div class="ch"><h3>Así la ve el cliente</h3>${SYS}</div>
+    <p class="small">El sistema convierte la propuesta aprobada por la consultora en una página con la marca de MORE, como la plataforma de itinerarios que nos compartieron: ruta, días, hoteles, fotos y precios, y su versión en PDF para imprimir.</p>
+    <div class="actions"><button class="btn small" data-act="pdf">Descargar PDF</button></div>
+    ${S.m3.adj.nao||S.m3.adj.tok?`<p class="note">✦ Incluye los ajustes que hiciste en el módulo 3.</p>`:''}
+   </div>
+   <div class="card" style="margin-bottom:14px">
+    <div class="ch"><h3>Lo que pasa del lado de MORE</h3>${HUM}</div>
+    <ul class="list">
+     <li><span class="dot ic-hum">●</span><div>Valeria revisó la página y mandó la liga por WhatsApp el 5 dic.</div></li>
+     ${m.commented?`<li class="fade"><span class="dot ic-sys">✦</span><div>Comentario del cliente: <i>"¿Podemos sumar una noche en Kioto?"</i><div class="muted">Le llega a Valeria; ella decide el ajuste.</div></div></li>`:''}
+     ${m.approved?`<li class="fade"><span class="dot ic-sys">✦</span><div>Aprobada por el cliente · el itinerario quedó en Sancho para preparar las reservas.</div></li>`:''}
+    </ul>
+   </div>
+   <div class="box-sys" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${FUT}<span class="small">Pasar lo aprobado a la app del viajero, cuando su desarrolladora habilite la conexión.</span></div>
+  </div>
+ </div>`;
+};
+
+V.resumen=()=>{
+ const mods=[
+  [1,'Base de datos unificada','Toda la información junta en Sancho; cada quien ve lo suyo.',1,[1,2]],
+  [2,'Base de conocimiento','Propuestas pasadas, proveedores y promociones a la mano.',1,[2]],
+  [3,'Propuesta y cotización','Primera versión en minutos; la consultora ajusta y aprueba.',2,[3,4]],
+  [4,'Pagos, comisiones y conciliación','Pagos en un paso, tipo de cambio real y comisiones solas.',2,[3,4]],
+  [5,'Reservas y preparación','Reservas, itinerario, carta y recordatorios.',2,[5,6]],
+  [6,'Monitoreo de destinos','Avisos a la consultora mientras sus clientes viajan.',3,[5,6]],
+  [7,'Después del viaje','Encuesta, aniversario y lista VIP.',3,[7,8]],
+  [8,'Propuesta interactiva','La propuesta como página para el cliente.',3,[7,8]]
+ ];
+ return `
+ <div class="fases">
+  <div class="fz"><span class="sw" style="background:#7c6440"></span><b>Fase 1 · Cimientos</b><div class="muted">Semanas 1 – 2 · módulos 1 y 2</div></div>
+  <div class="fz"><span class="sw" style="background:var(--oro)"></span><b>Fase 2 · Lo que piden hoy</b><div class="muted">Semanas 3 – 6 · módulos 3, 4 y 5</div></div>
+  <div class="fz"><span class="sw" style="background:#d9c39b"></span><b>Fase 3 · Durante, después y experiencia</b><div class="muted">Semanas 5 – 8 · módulos 6, 7 y 8</div></div>
+ </div>
+ <div class="mods">${mods.map(x=>`<div class="mod" data-go="m${x[0]}"><span class="num">${x[0]}</span><b>${x[1]}</b><span class="muted">${x[2]}</span><div class="phase-bar">${[1,2,3,4,5,6,7,8].map(w=>`<i class="${x[4].includes(w)?'on'+x[3]:''}"></i>`).join('')}</div><span class="muted" style="font-size:11px">Semanas ${x[4].join(' – ')}</span></div>`).join('')}</div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="ch"><h3>Lo que sigue igual</h3>${HUM}</div><p class="small">La consultora diseña, aprueba, envía y habla con el cliente; Sancho y su app siguen siendo sus sistemas. El sistema complementa, no sustituye.</p></div>
+  <div class="card"><div class="ch"><h3>Más adelante</h3>${FUT}</div><p class="small">Captación de clientes nuevos, opcional y fuera de esta propuesta; y la carga automática en la app del viajero cuando su desarrolladora habilite la conexión.</p></div>
+ </div>
+ <p class="note" style="margin-top:14px">Plan base de ocho semanas con margen hasta diez por ajustes y validaciones. El módulo 1 es la base de todos; el 3 usa el 2 y el 8 usa el 3.</p>`;
+};
+
+
+V.guia=()=>{
+ const mod=(n,t,d,tr)=>`<div class="card" style="display:grid;grid-template-columns:40px 1fr;gap:10px;margin-bottom:10px"><span style="font-family:var(--serif);font-size:28px;color:var(--oro);line-height:1">${n}</span><div><h3 style="font-size:18px">${t}</h3><p class="muted">${d}</p><p class="small" style="margin-top:4px"><b style="color:var(--humano)">Prueben:</b> ${tr}</p></div></div>`;
+ return `
+ <div class="card" style="margin-bottom:14px"><h3>Qué es este demo</h3>
+  <p class="small" style="margin-top:4px">Es una maqueta navegable de la plataforma propuesta: no es el sistema terminado, es una forma de ver, con ejemplos del día a día de la agencia, lo que cada módulo hará por el equipo. Todo lo que aparece es inventado: clientes, consultoras, hoteles, folios, montos y correos.</p>
+  <p class="small" style="margin-top:6px">Funciona en computadora, tableta y celular, sin contraseña. Nada de lo que se haga en el demo se guarda ni se envía a nadie.</p></div>
+ <div class="grid g2" style="margin-bottom:14px">
+  <div class="card"><div class="eyebrow">Arriba</div><h3 style="font-size:18px">La barra principal</h3><p class="muted">El logo de MORE lleva al inicio; a la derecha están el aviso de datos ficticios, el selector "Ver como" y el botón Recorrido.</p></div>
+  <div class="card"><div class="eyebrow">A la izquierda</div><h3 style="font-size:18px">Los módulos</h3><p class="muted">Las pantallas en el orden de la hoja de ruta; en celular aparecen como una franja que se desliza de lado.</p></div>
+  <div class="card"><div class="eyebrow">Al inicio de cada pantalla</div><h3 style="font-size:18px">Qué hace esto por ustedes</h3><p class="muted">Dos o tres líneas con el beneficio en palabras de la agencia; se puede ocultar y volver a mostrar.</p></div>
+  <div class="card"><div class="eyebrow">En la esquina</div><h3 style="font-size:18px">La etapa</h3><p class="muted">En qué fase de la hoja de ruta y en qué semanas se construye cada módulo.</p></div>
+ </div>
+ <div class="card" style="margin-bottom:14px"><h3>Cómo leer las etiquetas</h3>
+  <ul class="list">
+   <li>${SYS}<span class="small">Lee correos, resume, ordena, calcula, sugiere y avisa; trabaja en segundo plano y deja todo listo.</span></li>
+   <li>${HUM}<span class="small">Aprobar, enviar, cobrar, atender y hablar con el cliente; nada sale de MORE sin que alguien del equipo lo apruebe.</span></li>
+   <li>${FUT}<span class="small">Ideas que dependen de algo externo o que no forman parte de esta propuesta; se muestran como contexto, no como compromiso.</span></li>
+  </ul>
+  <div class="why" style="margin:10px 0 0"><div><b>Un principio que se repite en todo el demo</b><p>El sistema nunca le escribe al cliente; todo lo que llega al cliente lo revisa y lo manda una consultora.</p></div></div>
+ </div>
+ <div class="grid g2" style="margin-bottom:14px">
+  <div class="card"><h3>El botón Recorrido</h3><p class="small" style="margin-top:4px">Lleva paso a paso por las diez pantallas con una barra oscura abajo: "Siguiente" avanza, "Anterior" regresa, las rayitas muestran cuánto falta y al final llega al Resumen. La ✕ lo cierra en cualquier momento.</p><div class="actions"><button class="btn solid" data-act="tour">Empezar el recorrido</button></div></div>
+  <div class="card"><h3>El selector "Ver como"</h3><p class="small" style="margin-top:4px">Cambia entre Valeria, una consultora, y la Dirección General: la consultora ve solo sus viajes y su comisión; la Dirección ve todo el equipo y aprueba el cierre del mes. Pruébenlo en Inicio, Base unificada y Pagos.</p></div>
+ </div>
+ <h3 style="font-family:var(--serif);font-size:24px;margin:18px 0 10px">Pantalla por pantalla</h3>
+ ${mod('◦','Inicio · El día de una consultora','Lo que el sistema avanzó desde ayer y lo que espera una decisión.','los botones "Ver", que llevan directo a cada pendiente.')}
+ ${mod(1,'Base de datos unificada','La lista de viajes y la ficha completa de cada uno, todo junto en Sancho.','tocar un viaje y cambiar a "Dirección General" para ver todo el equipo.')}
+ ${mod(2,'Base de conocimiento','Un buscador con la experiencia de MORE que dice de dónde sale cada respuesta, las promociones leídas del correo y lo que contesta la Dirección.','las tres preguntas de ejemplo.')}
+ ${mod(3,'Propuesta y cotización','De lo que pidió el cliente a una primera versión con itinerario, costos y correos a proveedores.','"Armar primera versión", los dos ajustes (el total cambia solo) y aprobar, que lleva al módulo 8.')}
+ ${mod(4,'Pagos, comisiones y conciliación','Tipo de cambio real contra el capturado, el reporte de un pago en un solo paso y las comisiones del mes.','asignar el cargo sin registro y, como Dirección General, aprobar el cierre del mes.')}
+ ${mod(5,'Reservas y preparación del viaje','Reservas con estado y medio de pago, itinerario día por día, carta de bienvenida y recordatorios.','elegir una clase de cocina, enviar la solicitud y enviar la carta.')}
+ ${mod(6,'Monitoreo de destinos','Viajeros en destino y avisos para la consultora responsable, con una sugerencia de qué hacer.','decidir en cada aviso si se atiende o si no tiene impacto.')}
+ ${mod(7,'Después del viaje y retención','Resumen de la encuesta, mensaje de aniversario sugerido y lista VIP con regalos.','editar y enviar el mensaje y marcar regalos como enviados.')}
+ ${mod(8,'Propuesta interactiva para el cliente','Cómo vería el cliente su propuesta en el celular y qué pasa del lado del equipo.','"Comentar" y "Aprobar" dentro del teléfono.')}
+ ${mod('✓','Resumen de la plataforma','Los ocho módulos con su fase y sus semanas.','tocar cualquier módulo para regresar a su pantalla.')}
+ <div class="card" style="margin-top:14px"><h3>Lo que el demo no es</h3>
+  <ul style="padding-left:18px" class="small">
+   <li>No está conectado a Sancho, al correo, a WhatsApp ni a la app del viajero; los botones simulan lo que pasaría.</li>
+   <li>Los textos, montos y fechas son de ejemplo; en el sistema real salen de la información de MORE.</li>
+   <li>La apariencia final se ajusta con el equipo durante el desarrollo.</li>
+   <li>Lo marcado como "Más adelante" no forma parte de esta propuesta.</li>
+  </ul></div>`;
+};
+
+/* ---------- Render ---------- */
+function renderNav(){
+ $('#nav').innerHTML=ORDER.concat(['guia']).map(k=>`<button class="${S.screen===k?'on':''}" data-go="${k}"><span class="n">${META[k].n||(k==='inicio'?'◦':(k==='guia'?'?':'✓'))}</span>${META[k].nav}</button>`).join('');
+ const on=document.querySelector('#nav .on');if(on&&window.innerWidth<=900){const sd=document.querySelector('.side');sd.scrollLeft=on.offsetLeft-20;}
+}
+function render(){
+ const k=S.screen,m=META[k];
+ const head=`<div class="headrow"><div><div class="eyebrow">${m.n?'Módulo '+m.n:(k==='inicio'?'MORE Intelligence':(k==='guia'?'Guía':'Cierre del recorrido'))}</div><h1>${m.t}</h1></div><span class="fase">${m.fase}</span></div>`;
+ const why=S.why?`<div class="why"><div><b>Qué hace esto por ustedes</b><p>${WHY[k]}</p></div><button data-act="whyoff">Ocultar</button></div>`:`<button class="why-off" data-act="whyon">Mostrar "Qué hace esto por ustedes"</button>`;
+ $('#view').innerHTML=`<div class="fade">${head}${why}${V[k]()}</div>`;
+ renderNav();renderTour();
+}
+function go(k){S.screen=k;if(S.tour>=0){const i=ORDER.indexOf(k);if(i<0)S.tour=-1;else S.tour=i;}render();window.scrollTo({top:0,behavior:'smooth'});}
+function renderTour(){
+ const b=$('#tourbar');
+ if(S.tour<0){b.classList.add('hidden');return;}
+ b.classList.remove('hidden');
+ const i=S.tour;
+ $('#tstep').textContent=`Recorrido · paso ${i+1} de ${ORDER.length}`;
+ $('#ttitle').textContent=(META[ORDER[i]].n?META[ORDER[i]].n+' · ':'')+META[ORDER[i]].t;
+ $('#tprog').innerHTML=ORDER.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('');
+ $('#tnextbtn').textContent=i===ORDER.length-1?'Terminar':'Siguiente';
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');
+ if(g){e.preventDefault();go(g.dataset.go);return;}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const act=a.dataset.act;
+ switch(act){
+  case 'tour':S.tour=0;go(ORDER[0]);toast('Recorrido por los ocho módulos en el orden de la hoja de ruta',true);break;
+  case 'tnext':if(S.tour<ORDER.length-1){go(ORDER[S.tour+1]);}else{S.tour=-1;render();toast('Fin del recorrido');}break;
+  case 'tprev':if(S.tour>0)go(ORDER[S.tour-1]);break;
+  case 'tend':S.tour=-1;renderTour();break;
+  case 'whyoff':S.why=false;render();break;
+  case 'whyon':S.why=true;render();break;
+  case 'm1sel':S.m1=a.dataset.f;render();break;
+  case 'm2q':S.m2=+a.dataset.i;render();break;
+  case 'm2go':{const v=($('#m2in').value||'').toLowerCase();let i=M2Q.findIndex(x=>v&&x.q.toLowerCase().split(' ').some(w=>w.length>4&&v.includes(w)));if(i<0){toast('En la demo hay tres preguntas de ejemplo; toca una de ellas',true);}else{S.m2=i;render();}break;}
+  case 'm3build':S.m3.building=true;render();setTimeout(()=>{S.m3.building=false;S.m3.built=true;if(S.screen==='m3')render();},1400);break;
+  case 'm3adj':{const k=a.dataset.k;S.m3.adj[k]=!S.m3.adj[k];render();toast('✦ Propuesta ajustada · nuevo total '+fmt(total())+' USD',true);break;}
+  case 'm3send':S.m3.sent=true;render();toast('● Valeria envió los correos a los operadores');break;
+  case 'm3ok':S.m3.approved=true;go('m8');toast('● Valeria aprobó la propuesta; así la verá el cliente');break;
+  case 'm4asg':S.m4.assigned=a.dataset.v;render();toast('● '+who()+' asignó el cargo; el sistema lo concilia');break;
+  case 'm4close':S.m4.closed=true;render();toast('● Cierre de noviembre aprobado por la Dirección General');break;
+  case 'm5ch':S.m5.choice=+a.dataset.i;render();break;
+  case 'm5req':S.m5.reqSent=true;render();toast('● Valeria envió la solicitud al proveedor');break;
+  case 'm5send':S.m5.sent=true;render();toast('● Valeria revisó y envió la carta de bienvenida');break;
+  case 'm6':S.m6[a.dataset.k]=a.dataset.v;render();break;
+  case 'm7':S.m7.msg=a.dataset.v;render();break;
+  case 'm7g':S.m7.gifts[a.dataset.i]=true;render();break;
+  case 'm8c':S.m8.commented=true;render();toast('✦ El comentario le llega a Valeria',true);break;
+  case 'm8a':S.m8.approved=true;render();toast('✦ Aprobada · el itinerario queda en Sancho',true);break;
+  case 'pdf':toast('En el sistema real aquí se descarga el PDF de la propuesta',true);break;
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='m2in'){document.querySelector('[data-act="m2go"]').click();}});
+$('#role').addEventListener('change',e=>{S.role=e.target.value;render();toast(S.role==='dir'?'Viendo como Dirección General: todo el equipo':'Viendo como Valeria: solo sus viajes');});
+
+render();
+})();
+</script>
+</body>
+</html>
