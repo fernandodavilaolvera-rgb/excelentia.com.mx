@@ -55,7 +55,12 @@ body{font-family:'Manrope',sans-serif;background:#f5f6f8;color:#1a2035;min-heigh
 .tc-box{background:#fff;border:1px solid #dde1e9;border-radius:10px;padding:.5rem .9rem;display:flex;align-items:center;gap:.6rem}
 .tc-box label{font-size:.78rem;font-weight:700;color:#4a5068}
 .tc-box input{width:78px;padding:.35rem .5rem;border:1px solid #dde1e9;border-radius:7px;font-family:'Manrope',sans-serif;font-size:.83rem;font-weight:600;text-align:right}
-.tc-note{font-size:.73rem;color:#8a90a0}
+.tc-note{font-size:.7rem;color:#8a90a0;max-width:210px;line-height:1.35;margin-top:.15rem}
+.top-row{display:flex;gap:1rem;align-items:stretch;flex-wrap:wrap;margin-bottom:1rem}
+.tc-card .card-body{display:flex;flex-direction:column;gap:.45rem;justify-content:center;height:100%}
+.tc-tit{font-size:.72rem;color:#8a90a0;font-weight:700}
+.tc-card .tc-box{border:none;padding:0;justify-content:space-between}
+.tc-card input:disabled{background:#f5f6f8;color:#4a5068}
 
 /* ── CARDS ── */
 .card{background:#fff;border:1px solid #dde1e9;border-radius:12px;overflow:hidden;margin-bottom:.7rem}
@@ -256,7 +261,8 @@ textarea{resize:vertical;min-height:70px}
 
 <!-- ══════════ TAB: GASTOS ══════════ -->
 <div class="page active" id="tab-gastos">
-  <div class="card" style="margin-bottom:1rem;width:fit-content;max-width:100%">
+  <div class="top-row">
+  <div class="card" style="width:fit-content;max-width:100%">
     <div class="card-body" style="display:flex;gap:2rem;flex-wrap:wrap;align-items:center">
       <div>
         <div class="stat-val text-danger" id="g-total-mes">$0</div>
@@ -268,6 +274,16 @@ textarea{resize:vertical;min-height:70px}
         <div id="g-ultimos6"></div>
       </div>
     </div>
+  </div>
+  <!-- Tipo de cambio: junto al resumen; solo Fernando lo edita -->
+  <div class="card tc-card no-print">
+    <div class="card-body">
+      <div class="tc-tit">💱 Tipo de cambio</div>
+      <div class="tc-box"><label>🇺🇸 USD → MXN</label><input type="number" id="tcUsd" step="0.01" onchange="setTC()"></div>
+      <div class="tc-box"><label>🇪🇺 EUR → MXN</label><input type="number" id="tcEur" step="0.01" onchange="setTC()"></div>
+      <div class="tc-note">Convierte los montos nuevos; cada registro guarda el TC con el que se capturó.</div>
+    </div>
+  </div>
   </div>
   <div class="card">
     <div class="card-head">
@@ -417,18 +433,6 @@ textarea{resize:vertical;min-height:70px}
     <div class="card-body"><div style="position:relative;height:260px"><canvas id="chartLinea"></canvas></div></div>
   </div>
 
-  <!-- Tipo de cambio: vive solo en Resumen -->
-  <div class="tc-bar" style="padding:0;margin:1rem 0 0">
-    <div class="tc-box">
-      <label>🇪🇺 EUR → MXN</label>
-      <input type="number" id="tcEur" step="0.01" onchange="setTC()">
-    </div>
-    <div class="tc-box">
-      <label>🇺🇸 USD → MXN</label>
-      <input type="number" id="tcUsd" step="0.01" onchange="setTC()">
-    </div>
-    <span class="tc-note">Editable. Se usa para convertir montos nuevos; cada registro guarda el TC con el que se capturó.</span>
-  </div>
 </div>
 
 <!-- ══════════ MODAL: GASTO ══════════ -->
@@ -738,6 +742,7 @@ function actualizarDatalistServicios(){
 //  TIPO DE CAMBIO
 // ═══════════════════════════════════════════════════════════════
 function setTC(){
+  if(window.CRM_AUTH && CRM_AUTH.usuario && CRM_AUTH.usuario !== 'fernando'){ showToast('Solo Fernando puede cambiar el tipo de cambio'); return; }
   TC.EUR=parseFloat(document.getElementById('tcEur').value)||TC.EUR;
   TC.USD=parseFloat(document.getElementById('tcUsd').value)||TC.USD;
   localStorage.setItem('fin_tc',JSON.stringify(TC));
@@ -1872,6 +1877,10 @@ function renderResumen(){
       <span style="font-size:.82rem;font-weight:700;color:${col}">${fmt$(bal)}</span></div>`;
   }).join(''):'<div class="text-muted">Sin datos</div>';
 }
+</script>
+<script>
+// El tipo de cambio solo lo edita Fernando
+try{ if(window.CRM_AUTH && CRM_AUTH.usuario && CRM_AUTH.usuario !== 'fernando'){ ['tcUsd','tcEur'].forEach(id => { const el = document.getElementById(id); if(el){ el.disabled = true; el.title = '🔒 Solo Fernando edita el tipo de cambio'; } }); } }catch(e){}
 </script>
 </body>
 </html>
