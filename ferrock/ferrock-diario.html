@@ -1819,16 +1819,20 @@ function leerCeldas(doc, L){
 /* --- hojas de año: la rejilla de semanas --- */
 const HDR = /^(lunes|lun|martes|mar|mi[eé]rcoles|mi[eé]|jueves|jue|viernes|vie|s[aá]bado|s[aá]b|domingo|dom)\.?\s*,?\s*(\d{1,2})(?!\d)[\s,.:]*(.*)$/i;
 const MESRX = /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(\s+(del?\s+)?\d{2,4})?$/i;
+const HDR2 = /^(\d{1,2})\s+(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\.?\s*(?:(?:de\s+)?\d{4})?\s*$/i;
+const hdr2 = l => { const m = HDR2.exec(l); return m ? [m[0], m[2], m[1], ''] : null; };   /* "1 Lunes", como en 2007-2011 */
+/* "E N E R O    2 0 0 8" -> "ENERO 2008" */
+const juntarEsp = t => String(t).trim().split(/\s{2,}/).map(x => /^(\S\s)+\S$/.test(x) ? x.replace(/\s/g, '') : x).join(' ');
 const VIN = /^(\.\s*-+|[-–—•·])\s*/;
 const sinAcento = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
 function dowDe(w){ return {do:0, lu:1, ma:2, mi:3, ju:4, vi:5, sa:6}[sinAcento(w).toLowerCase().slice(0,2)]; }
 function esRejilla(l){
   return /^[lmxjvsd]$/i.test(l) || /^\d{1,4}$/.test(l) || /^sem(ana)?\.?\s*\d+$/i.test(l) ||
-    MESRX.test(sinAcento(l)) || /^[lmxjvsd](\s+[lmxjvsd]){2,6}$/i.test(l);
+    MESRX.test(sinAcento(juntarEsp(l))) || /^\d{1,2}\s+al?\s+\d{1,2}$/i.test(l) || /^[lmxjvsd](\s+[lmxjvsd]){2,6}$/i.test(l);
 }
 const MESES_N = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function mesDeTexto(t){
-  const x = sinAcento(String(t).trim());
+  const x = sinAcento(juntarEsp(t));
   if(!MESRX.test(x)) return -1;
   const w = /^([a-z]+)/i.exec(x)[1].toLowerCase();
   return w === 'setiembre' ? 8 : MESES_N.indexOf(w);
@@ -1856,19 +1860,28 @@ function leerHojaAnio(y, celdas, porDia, R){
 
   /* 2) renglones en orden: columna por columna, de arriba abajo */
   celdas.sort((a,b) => a.c - b.c || a.r - b.r);
-  const toks = [];
+  /* una columna pintada completa es el fondo de esa semana, no un resaltado */
+  const fondo = new Map();
+  for(const c of celdas){
+    let k = fondo.get(c.c); if(!k) fondo.set(c.c, k = {n:0, f:new Map()});
+    k.n++; if(c.f) k.f.set(c.f, (k.f.get(c.f) || 0) + 1);
+  }
+  for(const c of celdas){ const k = fondo.get(c.c); if(c.f && k.n >= 5 && k.f.get(c.f) >= 0.8 * k.n) c.f = null; }
+  const toks = [], conEnc = new Set();
   for(const cel of celdas){
     for(const lin of cel.t.split(/\r?\n/)){
       let l = lin.trim(); if(!l) continue;
-      const m = HDR.exec(l);
+      let m = HDR.exec(l) || hdr2(l);
+      /* ".-Lunes 15" arriba de la columna también es encabezado */
+      if(!m && !conEnc.has(cel.c) && VIN.test(l)){ const x = HDR.exec(l.replace(VIN, '')) || hdr2(l.replace(VIN, '')); if(x && !(x[3] || '').trim()) m = x; }
       if(m){
         const n = +m[2];
         if(n < 1 || n > 31){ toks.push({h:1, bad:1, c:cel.c}); continue; }
-        toks.push({h:1, r:cel.r, c:cel.c, w:dowDe(m[1]), n});
+        toks.push({h:1, r:cel.r, c:cel.c, w:dowDe(m[1]), n}); conEnc.add(cel.c);
         l = (m[3] || '').trim(); if(!l) continue;
       }
       if(esRejilla(l)) continue;
-      toks.push({h:0, t:l, f:cel.f, c:cel.c});
+      toks.push({h:0, t:l, f:cel.f, c:cel.c, r:cel.r});
     }
   }
 
@@ -1876,14 +1889,26 @@ function leerHojaAnio(y, celdas, porDia, R){
   const H = toks.filter(t => t.h && !t.bad);
   H.forEach(t => { t.band = filaTitulo(t.r); t.M = mesArriba(t.r, t.c); });
   let ptr = new Date(y - 1, 11, 24);
+  /* el día siguiente de la columna: si el número o el nombre cuadran con el día de corrido, es ese
+     (corrige "Jueves 20, Jueves 21"); un día que repite uno ya visto es un resumen de esa semana */
+  const paso = (prev, b) => {
+    for(let k = 0; k <= 6; k++){ const x = sumarDias(prev, -k); if(x.getDate() === b.n && x.getDay() === b.w) return x; }
+    const c1 = sumarDias(prev, 1);
+    if(c1.getDay() === b.w || c1.getDate() === b.n) return c1;
+    return sumarDias(prev, ((b.w - prev.getDay() + 7) % 7) || 7);
+  };
   const secuencia = (B, d0) => {
-    const out = [d0]; let ok = 1;
+    const out = [d0]; let ok = d0.getDate() === B[0].n ? 1 : 0;
     for(let k = 1; k < B.length; k++){
-      const dl = ((B[k].w - B[k-1].w + 7) % 7) || 7;
-      const d = sumarDias(out[k-1], dl); out.push(d);
+      const d = paso(out[k-1], B[k]); out.push(d);
       if(d.getDate() === B[k].n) ok++;
     }
     return {out, ok};
+  };
+  /* el mes de arriba y seguir de corrido tras la semana anterior pesan más que un número mal escrito */
+  const puntos = (s, dm) => {
+    const g = Math.round((s.out[0] - ptr) / 86400000);
+    return s.ok + (dm === 0 ? 1 : 0) + (g >= 1 && g <= 7 ? 2 : 0);
   };
   const resolver = B => {
     let mejor = null;
@@ -1891,22 +1916,29 @@ function leerHojaAnio(y, celdas, porDia, R){
     if(M >= 0) for(const dm of [0, 1, -1]){
       const d0 = new Date(y, M + dm, n0);
       if(d0.getDate() !== n0 || d0.getDay() !== w0) continue;
-      const s = secuencia(B, d0); if(!mejor || s.ok > mejor.ok) mejor = s;
+      const s = secuencia(B, d0); s.p = puntos(s, dm); if(!mejor || s.p > mejor.p) mejor = s;
+    }
+    /* el número no cuadra con el mes: se sigue de corrido tras la semana anterior */
+    if(!mejor && M >= 0){
+      const d = paso(ptr, B[0]), dm = (d.getFullYear() - y)*12 + d.getMonth() - M;
+      if(Math.abs(dm) <= 1 && (d.getDay() === w0 || d.getDate() === n0)) mejor = secuencia(B, d);
     }
     if(!mejor) for(let k = -3; k <= 80 && !mejor; k++){
       const d = sumarDias(ptr, k); if(d.getDate() === n0 && d.getDay() === w0) mejor = secuencia(B, d);
     }
     if(!mejor && M >= 0){ const d = new Date(y, M, n0); if(d.getDate() === n0){ mejor = secuencia(B, d); R.dudosos++; } }
     if(!mejor){ B.forEach(b => b.bad = 1); return; }
+    const usados = new Set(mejor.out.filter((d, k) => d.getDate() === B[k].n).map(isoA));
     B.forEach((b, k) => {
       let d = mejor.out[k];
-      if(d.getDate() !== b.n){
-        const alt = [-1, 1, -2, 2, -3, 3].map(x => sumarDias(d, x)).find(x => x.getDate() === b.n);
-        if(alt) d = alt; R.dudosos++;
+      if(d.getDate() !== b.n && d.getDay() !== b.w){
+        const alt = [-1, 1, -2, 2, -3, 3].map(x => sumarDias(d, x)).find(x => x.getDate() === b.n && !usados.has(isoA(x)));
+        if(alt) d = alt;
       }
+      if(d.getDate() !== b.n || d.getDay() !== b.w) R.dudosos++;
       b.d = d;
     });
-    ptr = B[B.length - 1].d;
+    ptr = B.reduce((m, b) => b.d > m ? b.d : m, B[0].d);
   };
   for(let i = 0; i < H.length; ){
     let j = i + 1;
@@ -1915,6 +1947,17 @@ function leerHojaAnio(y, celdas, porDia, R){
   }
 
   /* 4) armar las notas */
+  const encPorCol = new Map();
+  for(const h of H) if(h.d){ if(!encPorCol.has(h.c)) encPorCol.set(h.c, []); encPorCol.get(h.c).push(h); }
+  /* lo escrito en una columna de al lado (sin encabezado) va al día de la izquierda en ese renglón */
+  const diaVecino = t => {
+    for(let dc = 1; dc <= 6; dc++){
+      const l = encPorCol.get(t.c - dc); if(!l) continue;
+      let h = null; for(const x of l) if(x.r <= t.r) h = x;
+      return h ? h.d : null;
+    }
+    return null;
+  };
   let dia = null, prev = null, col = -1;
   for(const t of toks){
     if(t.c !== col){ col = t.c; dia = null; prev = null; }
@@ -1924,7 +1967,13 @@ function leerHojaAnio(y, celdas, porDia, R){
       dia = t.d; if(!porDia.has(isoA(dia))) porDia.set(isoA(dia), []);
       continue;
     }
-    if(!dia){ R.sueltas++; continue; }
+    if(!dia){
+      const dv = diaVecino(t);
+      if(!dv){ R.sueltas++; continue; }
+      if(!porDia.has(isoA(dv))) porDia.set(isoA(dv), []);
+      porDia.get(isoA(dv)).push({t: t.t.replace(VIN, ''), c: t.f});
+      continue;
+    }
     const l = t.t;
     if(VIN.test(l) || !prev){
       prev = {t: l.replace(VIN, ''), c: t.f};
@@ -1939,6 +1988,20 @@ function leerHojaAnio(y, celdas, porDia, R){
 }
 /* --- hojas de consulta (placas, verificación, restaurantes) --- */
 function leerHojaDatos(nombre, celdas, R){
+  /* fuera la columna que solo numera renglones (1, 2, 3…) */
+  const porC = new Map();
+  for(const c of celdas){ if(!porC.has(c.c)) porC.set(c.c, []); porC.get(c.c).push(c); }
+  for(const [k, l] of porC){
+    l.sort((a,b) => a.r - b.r);
+    if(l.length >= 5 && l.every((x, i) => String(+x.t) === x.t.trim() && (i === 0 || +x.t === +l[i-1].t + 1)))
+      celdas = celdas.filter(x => x.c !== k);
+    /* números de serie de Excel (42007) en una columna de fechas: se ven como fecha */
+    else{
+      const nums = l.filter(x => /^\d{5}$/.test(x.t.trim()));
+      if(nums.length >= 3 && nums.every(x => +x.t >= 36526 && +x.t <= 47483)) nums.forEach(x => x.t = serialAFecha(+x.t));
+    }
+  }
+  if(!celdas.length) return;
   const filas = new Map();
   for(const c of celdas){ if(!filas.has(c.r)) filas.set(c.r, []); filas.get(c.r).push(c); }
   if(!filas.size) return;
@@ -1947,9 +2010,15 @@ function leerHojaDatos(nombre, celdas, R){
   if(R.tablas.some(t => t.id === tid)) return;
   const lista = Array.from(filas.entries()).sort((a,b) => a[0] - b[0]);
   const c0 = Math.min.apply(null, celdas.map(c => c.c));
-  const nc = Math.max(2, Math.min(12, Math.max.apply(null, celdas.map(c => c.c)) - c0 + 1));
+  const nc = Math.max(2, Math.min(16, Math.max.apply(null, celdas.map(c => c.c)) - c0 + 1));
   const cols = [{id:'a', n:'Concepto'}, {id:'b', n:'Dato'}];
   for(let k = 3; k <= nc; k++) cols.push({id:'c' + k, n:'Columna ' + k});
+  /* si el primer renglón trae títulos, nombran las columnas */
+  const r0 = lista[0][1];
+  if(r0.length >= 2 && lista.length > 1){
+    for(const x of r0){ const k = x.c - c0 + 1; if(k >= 1 && k <= nc) cols[k-1].n = x.t.trim().slice(0, 40); }
+    lista.shift();
+  }
   R.tablas.push({id:tid, n:nombre, o:R.tablas.length, cols});
   let o = 0;
   for(const [r, cs] of lista){
