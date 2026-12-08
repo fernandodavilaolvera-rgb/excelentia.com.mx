@@ -1,4 +1,4 @@
-/* Ferrock — service worker compartido por List, Money y Plan.
+/* Ferrock — service worker compartido por List, Money, Plan y Diario.
    Objetivo: que las apps abran SIEMPRE y de inmediato, con señal, con datos
    celulares lentos o sin nada de señal.
 
@@ -7,15 +7,16 @@
    en segundo plano para refrescarla. Así la app nunca se queda esperando a
    un servidor que no contesta. */
 
-const CACHE = 'ferrock-v2';
+const CACHE = 'ferrock-v3';
 
 const BASE = new URL('./', self.location).pathname;   // /ferrock/
 
-/* Las tres apps. Cada una con y sin .html porque ambas direcciones sirven. */
+/* Las cuatro apps. Cada una con y sin .html porque ambas direcciones sirven. */
 const APPS = [
   'ferrock-list',  'ferrock-list.html',
   'ferrock-money', 'ferrock-money.html',
-  'ferrock-plan',  'ferrock-plan.html'
+  'ferrock-plan',  'ferrock-plan.html',
+  'ferrock-diario','ferrock-diario.html'
 ].map(f => BASE + f);
 
 const EXTRAS = [
@@ -86,7 +87,7 @@ self.addEventListener('fetch', e => {
   if(req.mode === 'navigate'){
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      const limpia = url.origin + url.pathname;          // sin ?l= ?m= ?p=
+      const limpia = url.origin + url.pathname;          // sin ?l= ?m= ?p= ?d=
       const copia = await c.match(limpia) || await c.match(limpia + '.html');
 
       if(copia){

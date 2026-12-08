@@ -224,7 +224,7 @@ select.anio{
 .modal h3{margin:0 0 12px;font-size:19px}
 .lb{display:block;font-size:11.5px;font-weight:800;color:var(--mut);margin:0 0 4px 2px;
   text-transform:uppercase;letter-spacing:.5px}
-.modal input[type=text],.modal textarea,.modal select{
+.modal input[type=text],.modal input[type=password],.modal textarea,.modal select{
   width:100%;font-family:'Nunito',sans-serif;font-size:16px;font-weight:600;
   border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;
   background:#FFFBF5;color:var(--ink);outline:none;
@@ -254,6 +254,41 @@ select.anio{
 }
 .toast.on{opacity:.95}
 .toast.err{background:var(--rojo)}
+
+/* ---------- Candado (cifrado) ---------- */
+.candado{position:fixed;inset:0;z-index:38;background:var(--bg);display:flex;align-items:center;
+  justify-content:center;padding:20px;overflow:auto}
+.candado.off{display:none}
+.ck-card{width:100%;max-width:420px;margin:0 auto;background:#fff;border-radius:20px;padding:24px 20px;
+  box-shadow:0 14px 40px rgba(180,140,90,.18);text-align:center}
+.ck-ic{font-size:40px;margin-bottom:4px}
+.ck-card h2{margin:0 0 8px;font-size:21px;color:var(--verde3)}
+.ck-card .tip{text-align:center}
+.ck-card input[type=password]{width:100%;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;
+  border:1.5px solid var(--line);border-radius:12px;padding:12px;background:#FFFBF5;color:var(--ink);
+  outline:none;margin-top:12px;text-align:center}
+.ck-card input[type=password]:focus{border-color:var(--naranja);background:#fff}
+.ck-card .btn{margin-top:12px}
+.ck-ok{display:flex;gap:9px;align-items:flex-start;text-align:left;font-size:13px;font-weight:600;
+  color:var(--ink);line-height:1.4;margin:14px 2px 0;cursor:pointer}
+.ck-ok input{margin-top:2px;flex:0 0 auto;width:18px;height:18px}
+.ck-msg{min-height:20px;font-size:13.5px;font-weight:800;color:var(--rojo);margin-top:10px}
+.ck-msg.ok{color:var(--verde3)}
+.ck-esp{font-size:12px;color:var(--mut);margin-top:10px;font-weight:700}
+.ck-esp a{color:var(--verde3)}
+
+/* ---------- Importador ---------- */
+.modal input[type=file]{width:100%;font-family:'Nunito',sans-serif;font-size:14px;padding:14px 10px;
+  border:1.5px dashed #ffd9b8;border-radius:12px;background:#FFF3E6;cursor:pointer}
+.imbox{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+.imtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.imtab th{background:#FDF6EC;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--mut);font-weight:800}
+.imtab th,.imtab td{padding:6px 9px;border-bottom:1px solid #F3EBE0;text-align:left;white-space:nowrap}
+.imtab .n{text-align:right}
+.imtab tr.tot td{font-weight:800;border-bottom:none}
+.imcol{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;padding:4px 2px;line-height:1.4}
+.imcol .dot{width:11px;height:11px;border-radius:50%;flex:0 0 11px;display:inline-block}
 
 /* ---------- Movil ---------- */
 @media (max-width:600px){
@@ -359,6 +394,11 @@ select.anio{
         <span class="lb" style="margin:0 2px;flex:0 0 auto">al</span>
         <input id="bHasta" type="date" onchange="buscar()" style="flex:1;min-width:132px">
       </div>
+      <div class="bcaja no-print" style="align-items:center;gap:6px;flex-wrap:wrap">
+        <select class="anio" id="bAnio" onchange="ponAnio(this.value)"><option value="">Año…</option></select>
+        <div style="flex:1"></div>
+        <button class="minibtn" onclick="exportarBusqueda()">⤓ Excel de lo filtrado</button>
+      </div>
       <div class="etpick no-print" id="busEt"></div>
       <div class="cnt" id="busCnt"></div>
       <div id="busRes"></div>
@@ -383,10 +423,14 @@ select.anio{
   <button onclick="accEtiquetas()">🎨 Mis etiquetas</button>
   <button onclick="accIrFecha()">📅 Ir a una fecha</button>
   <div class="sep"></div>
-  <button onclick="exportarExcel()">⤓ Exportar a Excel</button>
+  <button onclick="exportarExcel()">⤓ Exportar todo a Excel</button>
+  <button onclick="accImportar()">📥 Importar mi Excel</button>
   <button onclick="accRespaldo()">💾 Respaldo</button>
+  <div class="sep"></div>
+  <button onclick="accPass()">🔑 Cambiar contraseña</button>
+  <button onclick="bloquear()">🔒 Cerrar diario</button>
   <button onclick="accEnlace()">🔗 Mi enlace</button>
-  <button onclick="accEspacio()">🔑 Entrar a otro espacio</button>
+  <button onclick="accEspacio()">🔀 Entrar a otro espacio</button>
 </div>
 
 <!-- ============ MODAL: NOTA ============ -->
@@ -399,7 +443,7 @@ select.anio{
   <div class="acts">
     <button class="btn gris" onclick="cerrarTodo()">Cancelar</button>
     <button class="btn rojo" id="ntBorrar" onclick="borrarNota()" style="display:none">Borrar</button>
-    <button class="btn" onclick="guardarNota()">Guardar</button>
+    <button class="btn" id="ntGuardar" onclick="guardarNota()">Guardar</button>
   </div>
 </div>
 
@@ -443,7 +487,7 @@ select.anio{
 <div class="modal no-print" id="mdEnlace">
   <h3 class="fk">🔗 Mi enlace</h3>
   <div class="tip" style="margin:0 0 11px">
-    Este enlace es la llave de tu diario. Trátalo como una contraseña.
+    Para abrir tu diario en otro aparato necesitas este enlace y tu contraseña. Sin la contraseña el enlace no sirve de nada.
   </div>
   <input id="enTxt" type="text" readonly>
   <div class="acts">
@@ -480,13 +524,77 @@ select.anio{
   </div>
 </div>
 
+<!-- ============ MODAL: IMPORTAR ============ -->
+<div class="modal no-print" id="mdImport">
+  <h3 class="fk">📥 Importar mi Excel</h3>
+  <div class="tip" style="margin:0 0 9px">Tu archivo se lee <b>aquí, en tu navegador</b>: no se sube a ningún lado
+    ni pasa por nadie. Lo único que llega a la nube es tu diario ya cifrado.</div>
+  <div class="tip" style="margin:0 0 12px">Si tu Excel pide contraseña para abrirse, guarda antes una copia
+    sin contraseña, impórtala y bórrala al terminar.</div>
+  <input id="imFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+         onchange="leerExcel(this.files[0])">
+  <div id="imRes"></div>
+  <div id="imPaso2" style="display:none">
+    <label class="lb" style="margin-top:14px">Confirma la contraseña de tu diario</label>
+    <input id="imPass" type="password" autocomplete="current-password">
+    <div class="tip">2007-2014 y 2015-2021 quedan de solo consulta; de 2022 en adelante, en tu diario de siempre.
+      Si vuelves a importar, se reemplaza lo importado antes; lo que capturaste a mano en la app se queda.</div>
+  </div>
+  <div class="acts">
+    <button class="btn gris" onclick="cerrarTodo()">Cerrar</button>
+    <button class="btn" id="imBtn" style="display:none" onclick="ejecutarImport()">Importar</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: CONTRASEÑA ============ -->
+<div class="modal no-print" id="mdPass">
+  <h3 class="fk">🔑 Cambiar contraseña</h3>
+  <label class="lb">Contraseña actual</label>
+  <input id="psAct" type="password" autocomplete="current-password">
+  <label class="lb" style="margin-top:11px">Nueva (mínimo 8)</label>
+  <input id="psN1" type="password" autocomplete="new-password">
+  <label class="lb" style="margin-top:11px">Repite la nueva</label>
+  <input id="psN2" type="password" autocomplete="new-password">
+  <div class="tip">Se vuelve a cifrar todo, incluidos tus años de consulta. Tus otros aparatos te pedirán la nueva.</div>
+  <div class="acts">
+    <button class="btn gris" onclick="cerrarTodo()">Cancelar</button>
+    <button class="btn" id="psBtn" onclick="cambiarPass()">Cambiar</button>
+  </div>
+</div>
+
+<!-- ============ CANDADO ============ -->
+<div class="candado no-print" id="candado">
+  <div class="ck-card">
+    <div class="ck-ic">📓🔒</div>
+    <h2 class="fk" id="ckTit">Tu diario está cerrado</h2>
+    <div class="tip" id="ckTxt"></div>
+    <div id="ckAbrir" style="display:none">
+      <input id="ckPass" type="password" placeholder="Contraseña" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter')abrirCandado()">
+      <button class="btn" id="ckBtn" onclick="abrirCandado()">Abrir</button>
+    </div>
+    <div id="ckCrear" style="display:none">
+      <input id="ckP1" type="password" placeholder="Contraseña nueva (mínimo 8)" autocomplete="new-password">
+      <input id="ckP2" type="password" placeholder="Repítela" autocomplete="new-password"
+             onkeydown="if(event.key==='Enter')crearCandado()">
+      <label class="ck-ok"><input type="checkbox" id="ckEnt">
+        <span>Entiendo que si la olvido <b>nadie</b> puede recuperar mi diario, y que mi respaldo es el Excel que bajo desde la app.</span></label>
+      <button class="btn" id="ckBtn2" onclick="crearCandado()">Cifrar y entrar</button>
+    </div>
+    <div class="ck-msg" id="ckMsg"></div>
+    <div class="ck-esp">Espacio <span id="ckEsp"></span> · <a href="#" onclick="accEspacio();return false">cambiar</a></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 /* ============================================================
    FERROCK DIARIO — bitácora diaria por semanas
    Un solo archivo. Sync: Supabase excelentia-core (ferrock_pull/push)
-   VERSIÓN DE PRUEBA: sin cifrado, con datos de ejemplo.
+   Cifrado en el navegador (PBKDF2 + AES-GCM): a la nube y al teléfono
+   solo llega ruido. La contraseña vive en memoria mientras está abierto.
+   Años 2007-2014 y 2015-2021 en espacios aparte, de solo consulta.
    ============================================================ */
 
 const SB_URL = 'https://rcotlydvsubvdapubnkx.supabase.co';
@@ -569,17 +677,36 @@ let NOTA_ED = null, TB_ED = null, ET_SEL = null, BUS_ET = null;
 let REV = 0, dirty = false, syncing = false, pushT = null, PRIMER_SYNC = true;
 
 const IDX = new Map();              // iso -> [notas]
+let ARCH = [];                      // espacios de consulta: [{c,a,b,S,rev}]
+const RO = new WeakSet();           // notas de solo consulta
+let ANIOS = new Set(), TOTAL = 0;
+/* todas las notas vivas: las del diario actual y las de los años de consulta */
+function todas(){
+  const l = S.notas.filter(n => !n.del);
+  for(const a of ARCH) if(a.S) for(const n of a.S.notas){ if(!n.del){ RO.add(n); l.push(n); } }
+  return l;
+}
 function indexar(){
-  IDX.clear();
-  for(const n of S.notas){
-    if(n.del) continue;
+  IDX.clear(); ANIOS = new Set();
+  const l = todas(); TOTAL = l.length;
+  for(const n of l){
     if(!IDX.has(n.d)) IDX.set(n.d, []);
     IDX.get(n.d).push(n);
+    ANIOS.add(+String(n.d).slice(0,4));
   }
   for(const arr of IDX.values()) arr.sort((a,b)=>(a.o||0)-(b.o||0));
 }
 const notasDe = iso => IDX.get(iso) || [];
-const etDe = id => S.etiquetas.find(e => e.id===id && !e.del);
+function etDe(id){
+  const e = S.etiquetas.find(e => e.id===id && !e.del);
+  if(e) return e;
+  for(const a of ARCH){ const x = a.S && a.S.etiquetas.find(y => y.id===id && !y.del); if(x) return x; }
+  return null;
+}
+function anioSoloConsulta(iso){
+  const y = +String(iso).slice(0,4);
+  return (S.cfg.arch || []).some(x => y >= x.a && y <= x.b);
+}
 const etVivas = () => S.etiquetas.filter(e => !e.del);
 const tablasDe = () => S.tablas.filter(t=>!t.del).sort((a,b)=>(a.o||0)-(b.o||0));
 const regsDe = id => S.regs.filter(r=>!r.del && r.tb===id).sort((a,b)=>(a.o||0)-(b.o||0));
@@ -592,33 +719,31 @@ function hexA(h,a){
   if(!m) return 'rgba(0,0,0,'+a+')';
   return 'rgba('+parseInt(m[1],16)+','+parseInt(m[2],16)+','+parseInt(m[3],16)+','+a+')';
 }
-function toast(t, err){
+function toast(t, err, ms){
   const el = document.getElementById('toast');
   el.textContent = t; el.className = 'toast on' + (err?' err':'');
-  clearTimeout(el._t); el._t = setTimeout(()=>el.className='toast', 2300);
+  clearTimeout(el._t); el._t = setTimeout(()=>el.className='toast', ms || 2300);
 }
+const $ = id => document.getElementById(id);
 
-/* ---------- guardar ---------- */
-function guardarLocal(){ try{ DB.set(KEY(), JSON.stringify(S)); }catch(e){} }
+/* ---------- guardar (siempre cifrado, también en el teléfono) ---------- */
+let locT = null;
+function guardarLocal(){ clearTimeout(locT); locT = setTimeout(guardarLocalYa, 350); }
+async function guardarLocalYa(){
+  clearTimeout(locT); locT = null;
+  if(!PASS || !SALT) return;
+  try{ DB.set(KEY(), JSON.stringify(await cifrar(S, SALT))); }catch(e){}
+}
 function tocar(){ guardarLocal(); queuePush(); }
-
-function cargarLocal(){
-  try{
-    const raw = DB.get(KEY());
-    if(raw){
-      const o = JSON.parse(raw);
-      if(o && typeof o==='object'){
-        S = Object.assign(estadoInicial(), o);
-        if(!Array.isArray(S.notas)) S.notas = [];
-        if(!Array.isArray(S.tablas)) S.tablas = [];
-        if(!Array.isArray(S.regs)) S.regs = [];
-        if(!Array.isArray(S.etiquetas) || !S.etiquetas.length)
-          S.etiquetas = JSON.parse(JSON.stringify(ET_BASE));
-      }
-    }
-  }catch(e){}
-  indexar();
+function normalizar(o){
+  const x = Object.assign(estadoInicial(), (o && typeof o==='object') ? o : {});
+  ['notas','tablas','regs'].forEach(k => { if(!Array.isArray(x[k])) x[k] = []; });
+  if(!Array.isArray(x.etiquetas) || !x.etiquetas.length) x.etiquetas = JSON.parse(JSON.stringify(ET_BASE));
+  if(!x.cfg || typeof x.cfg!=='object') x.cfg = {mt:0};
+  if(!Array.isArray(x.cfg.arch)) x.cfg.arch = [];
+  return x;
 }
+function leerLocalCrudo(k){ try{ const r = DB.get(k || KEY()); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
 
 /* ============ RENDER ============ */
 let MES_REF = new Date();          /* mes que se ve en la vista mensual */
@@ -633,11 +758,11 @@ function render(){
     b.classList.toggle('on', b.dataset.v === VISTA));
   if(VISTA==='sem') renderSemana();
   else if(VISTA==='mes') renderMes();
-  else if(VISTA==='bus'){ renderEtBuscar(); buscar(); }
+  else if(VISTA==='bus'){ renderEtBuscar(); pintarAniosBus(); buscar(); }
   else renderTablas();
-  document.getElementById('hper').textContent = totalNotas() + ' notas';
+  document.getElementById('hper').textContent = totalNotas().toLocaleString('es-MX') + ' notas';
 }
-function totalNotas(){ return S.notas.filter(n=>!n.del).length; }
+function totalNotas(){ return TOTAL; }
 
 /* ---- una columna por semana, con los siete dias apilados adentro ---- */
 function colSemana(lunes){
@@ -663,19 +788,22 @@ function colSemana(lunes){
         (e ? '<span class="et" style="background:'+e.c+'"></span>' : '<span class="vi">·</span>') +
         '<span class="tx">'+esc(n.t)+'</span></div>';
     });
-    h += '</div><div class="dia-f no-print">' +
+    h += '</div>' + (anioSoloConsulta(iso) ? '' :
+      '<div class="dia-f no-print">' +
       '<input class="add" type="text" placeholder="＋" data-d="'+iso+'" ' +
-      'onkeydown="teclaAdd(event,this)" autocomplete="off"></div></div>';
+      'onkeydown="teclaAdd(event,this)" autocomplete="off"></div>') + '</div>';
   }
   return '<div class="sem'+(dentro?' consem':'')+'" data-l="'+isoA(lunes)+'">' +
     '<div class="sem-h"><span class="s1">'+rango+'</span>' +
-    '<span class="s2">Sem '+semanaISO(lunes)+'</span></div>' + h + '</div>';
+    '<span class="s2">'+(anioSoloConsulta(isoA(lunes)) && anioSoloConsulta(isoA(sumarDias(lunes,6))) ? '🔒 ' : '')+
+    'Sem '+semanaISO(lunes)+'</span></div>' + h + '</div>';
 }
 
 function renderSemana(){
   let h = '';
   for(let k=0;k<SEMS_VISTA;k++) h += colSemana(sumarDias(LUNES, k*7));
   document.getElementById('semanas').innerHTML = h;
+  document.getElementById('hper').textContent = TOTAL.toLocaleString('es-MX') + ' notas';
   const ult = sumarDias(LUNES, SEMS_VISTA*7 - 1);
   document.getElementById('navTit').textContent =
     LUNES.getDate()+' '+MESES[LUNES.getMonth()].slice(0,3)+' al '+ult.getDate()+' '+MESES[ult.getMonth()].slice(0,3);
@@ -719,7 +847,7 @@ function pintarAnios(){
   const sel = document.getElementById('selAnio');
   const hoy = new Date().getFullYear();
   const aa = new Set([hoy, LUNES.getFullYear()]);
-  S.notas.forEach(n => { if(!n.del) aa.add(+String(n.d).slice(0,4)); });
+  ANIOS.forEach(a => aa.add(a));
   const lista = Array.from(aa).filter(a=>a>1900&&a<2200).sort((a,b)=>b-a);
   sel.innerHTML = lista.map(a=>'<option value="'+a+'">'+a+'</option>').join('');
   sel.value = LUNES.getFullYear();
@@ -748,13 +876,16 @@ function agregarNota(iso, texto, et){
 
 /* ---------- editar nota ---------- */
 function abrirNota(id){
-  const n = S.notas.find(x=>x.id===id && !x.del);
+  const n = todas().find(x => x.id===id);
   if(!n) return;
-  NOTA_ED = n; ET_SEL = n.e || null;
-  document.getElementById('ntTitulo').textContent = textoFecha(n.d);
-  document.getElementById('ntTexto').value = n.t;
-  document.getElementById('ntBorrar').style.display = '';
-  pintarEtPick('ntEt', ET_SEL, v => { ET_SEL = v; pintarEtPick('ntEt', ET_SEL, arguments.callee); });
+  const ro = RO.has(n);
+  NOTA_ED = ro ? null : n; ET_SEL = n.e || null;
+  $('ntTitulo').textContent = textoFecha(n.d) + (ro ? ' · 🔒 solo consulta' : '');
+  $('ntTexto').value = n.t; $('ntTexto').readOnly = ro;
+  $('ntBorrar').style.display = ro ? 'none' : '';
+  $('ntGuardar').style.display = ro ? 'none' : '';
+  const pick = v => { ET_SEL = v; pintarEtPick('ntEt', ET_SEL, pick); };
+  pintarEtPick('ntEt', ET_SEL, ro ? (()=>{}) : pick);
   abrir('mdNota');
 }
 function pintarEtPick(cont, sel, cb){
@@ -815,6 +946,7 @@ function limpiarBusqueda(){
   document.getElementById('qBuscar').value = '';
   document.getElementById('bDesde').value = '';
   document.getElementById('bHasta').value = '';
+  document.getElementById('bAnio').value = '';
   BUS_ET = null; renderEtBuscar(); buscar();
 }
 function buscar(){
@@ -822,7 +954,7 @@ function buscar(){
   const desde = document.getElementById('bDesde').value || '';
   const hasta = document.getElementById('bHasta').value || '';
   const box = document.getElementById('busRes');
-  let lista = S.notas.filter(n => !n.del);
+  let lista = todas();
   if(BUS_ET) lista = lista.filter(n => n.e === BUS_ET);
   if(desde)  lista = lista.filter(n => n.d >= desde);
   if(hasta)  lista = lista.filter(n => n.d <= hasta);
@@ -830,6 +962,7 @@ function buscar(){
   lista.sort((a,b) => b.d.localeCompare(a.d) || (b.o||0)-(a.o||0));
 
   const filtrando = !!(q || desde || hasta || BUS_ET);
+  BUSQ = { lista, filtrando, q, desde, hasta };
   document.getElementById('busCnt').textContent =
     !filtrando ? (lista.length + ' notas en total') :
     (lista.length ? lista.length + (lista.length===1?' resultado':' resultados') : 'Sin resultados');
@@ -1010,7 +1143,7 @@ function borrarReg(id){
 }
 
 /* ---------- modales ---------- */
-const MODALES = ['mdNota','mdEt','mdFecha','mdTabla','mdEnlace','mdEspacio','mdResp'];
+const MODALES = ['mdNota','mdEt','mdFecha','mdTabla','mdEnlace','mdEspacio','mdResp','mdImport','mdPass'];
 function abrirMenu(){ document.getElementById('menu').classList.add('on'); document.getElementById('bd').classList.add('on'); }
 function abrir(id){ cerrarModales(); document.getElementById(id).classList.add('on');
   document.getElementById('bd').classList.add('on'); document.getElementById('menu').classList.remove('on'); }
@@ -1042,10 +1175,11 @@ function accRespaldo(){ cerrarTodo(); document.getElementById('rsTxt').value='';
 /* ---- exportar a Excel ----
    Se genera un .xls que por dentro es una tabla; Excel lo abre de frente,
    con acentos y sin preguntar por separadores. Una fila por nota. */
-function exportarExcel(){
-  const vivas = S.notas.filter(n => !n.del)
+function exportarExcel(lista, sufijo){
+  const filtrado = Array.isArray(lista);
+  const vivas = (filtrado ? lista.slice() : todas())
     .sort((a,b) => a.d.localeCompare(b.d) || (a.o||0)-(b.o||0));
-  if(!vivas.length){ toast('Todavía no hay nada que exportar', true); return; }
+  if(!vivas.length){ toast(filtrado ? 'El filtro no trae notas' : 'Todavía no hay nada que exportar', true); return; }
 
   const enc = ['Fecha','Año','Mes','Día','Semana','Nota','Etiqueta'];
   let filas = '';
@@ -1066,7 +1200,7 @@ function exportarExcel(){
 
   /* las tablas de consulta van en la misma hoja, abajo */
   let extra = '';
-  for(const t of tablasDe()){
+  for(const t of (filtrado ? [] : tablasDe())){
     extra += '<tr><td colspan="7"></td></tr>' +
       '<tr><td colspan="7" style="font-weight:bold;background:#E9F7EE">'+esc(t.n)+'</td></tr>';
     for(const r of regsDe(t.id)){
@@ -1089,15 +1223,17 @@ function exportarExcel(){
   const blob = new Blob(['\ufeff' + html], {type:'application/vnd.ms-excel;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'diario-' + hoyISO() + '.xls';
+  a.download = 'diario-' + (sufijo || 'completo') + '-' + hoyISO() + '.xls';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
   cerrarTodo();
-  toast(vivas.length + ' notas exportadas');
+  if(!filtrado) marcarRespaldo();
+  toast(vivas.length.toLocaleString('es-MX') + ' notas exportadas' + (filtrado ? '' : ' · guárdalo junto a tu Excel'), false, 4500);
 }
 
 function bajarResp(){
-  const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
+  const todo = { main:S, arch: ARCH.filter(a=>a.S).map(a=>({c:a.c, a:a.a, b:a.b, S:a.S})) };
+  const blob = new Blob([JSON.stringify(todo, null, 1)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'ferrock-diario-' + ESPACIO + '-' + hoyISO() + '.json';
@@ -1109,11 +1245,12 @@ function restaurar(){
   const t = document.getElementById('rsTxt').value.trim();
   if(!t){ toast('Pega el contenido', true); return; }
   try{
-    const o = JSON.parse(t);
+    let o = JSON.parse(t);
+    if(o && o.main) o = o.main;
     if(!o || !Array.isArray(o.notas)) throw new Error('formato');
     if(!confirm('Esto reemplaza lo que tengas en este espacio. ¿Seguir?')) return;
-    S = Object.assign(estadoInicial(), o);
-    indexar(); tocar(); cerrarTodo(); render();
+    S = normalizar(o); S.cfg.mt = ahora();
+    indexar(); tocar(); cerrarTodo(); render(); cargarArchivos();
     toast('Respaldo restaurado');
   }catch(e){ toast('Ese archivo no se entiende', true); }
 }
@@ -1153,25 +1290,46 @@ function mezclar(rem){
   const t = mergeArr(S.tablas, rem.tablas || []); if(t.cambio){ S.tablas = t.arr; cambio = true; }
   const g = mergeArr(S.regs, rem.regs || []); if(g.cambio){ S.regs = g.arr; cambio = true; }
   const e = mergeArr(S.etiquetas, rem.etiquetas || []); if(e.cambio){ S.etiquetas = e.arr; cambio = true; }
+  if(rem.cfg && typeof rem.cfg==='object' && (rem.cfg.mt||0) > (S.cfg.mt||0)){
+    S.cfg = rem.cfg; if(!Array.isArray(S.cfg.arch)) S.cfg.arch = [];
+    cambio = true; cargarArchivos();
+  }
   if(cambio) indexar();
   return cambio;
 }
+let BLOQ_NUBE = false, GEN = 0;
 async function syncNow(manual){
-  if(syncing) return; syncing = true;
+  if(!PASS || !SALT || BLOQ_NUBE || syncing) return; syncing = true;
   if(dirty) setNube('save');
   try{
     const res = await rpc('ferrock_pull', {p_codigo: ESPACIO, p_rev: REV});
     const row = Array.isArray(res) ? res[0] : res;
     if(row){
+      if(row.payload){
+        let rem = row.payload;
+        if(esCifrado(rem)){
+          try{ rem = await descifrar(rem); }
+          catch(e){
+            BLOQ_NUBE = true; setNube('off');
+            toast('Tu contraseña cambió en otro aparato. Cierra el diario (☰) y ábrelo con la nueva.', true, 9000);
+            return;
+          }
+        } else if(rem && Array.isArray(rem.notas)) dirty = true;   /* venía sin cifrar: se sube cifrado */
+        if(mezclar(rem)){ guardarLocal(); render(); }
+      }
       if(typeof row.rev === 'number') REV = row.rev;
-      if(row.payload){ if(mezclar(row.payload)){ guardarLocal(); render(); } }
     }
     if(dirty){
       setNube('save');
-      const rev = await rpc('ferrock_push', {p_codigo: ESPACIO, p_payload: S});
+      const gen = GEN;
+      const pl = await cifrar(S, SALT);
+      if(JSON.stringify(pl).length > 1900000){
+        setNube('off'); toast('Tu diario actual ya no cabe en un solo espacio', true, 6000); return;
+      }
+      const rev = await rpc('ferrock_push', {p_codigo: ESPACIO, p_payload: pl});
       const nr = Array.isArray(rev) ? rev[0] : rev;
       REV = (typeof nr === 'number') ? nr : (nr && nr.rev) || REV;
-      dirty = false;
+      if(gen === GEN){ dirty = false; DB.del(PEND()); }
     }
     setNube('ok');
     if(PRIMER_SYNC){ PRIMER_SYNC = false; avisoEspacioNuevo(); }
@@ -1182,7 +1340,7 @@ async function syncNow(manual){
   }finally{ syncing = false; }
 }
 function queuePush(){
-  dirty = true; setNube('save');
+  dirty = true; GEN++; DB.set(PEND(), '1'); setNube('save');
   clearTimeout(pushT);
   pushT = setTimeout(()=>syncNow(false), 1200);
 }
@@ -1191,12 +1349,669 @@ function avisoEspacioNuevo(){
   toast('Espacio nuevo: ' + ESPACIO + ' — guarda tu enlace');
 }
 setInterval(()=>{ if(document.visibilityState==='visible') syncNow(false); }, 7000);
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncNow(false); });
+let OCULTO_DESDE = 0;
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='hidden'){ OCULTO_DESDE = Date.now(); if(locT) guardarLocalYa(); return; }
+  /* si estuvo guardado más de 15 minutos, se vuelve a cerrar */
+  if(PASS && OCULTO_DESDE && Date.now() - OCULTO_DESDE > 15*60*1000){ bloquear(); return; }
+  syncNow(false);
+});
+window.addEventListener('pagehide', ()=>{ if(locT) guardarLocalYa(); });
 
-/* ---------- arranque ---------- */
-cargarLocal();
-render();
-syncNow(false);
+/* ============================================================
+   CIFRADO EN EL NAVEGADOR
+   La contraseña nunca sube ni se guarda. De ella se deriva una llave
+   con PBKDF2 (600 mil vueltas, SHA-256) y se cifra con AES-GCM 256.
+   Antes de cifrar se comprime con gzip cuando el navegador lo permite.
+   ============================================================ */
+const KDF_IT = 600000;
+let PASS = null, SALT = null;
+const LLAVES = new Map();
+const TE = new TextEncoder(), TD = new TextDecoder();
+const PEND = () => 'ferrock_diario_pend_' + ESPACIO;
+const KEYA = c => 'ferrock_diario_v1_' + c;
+
+function b64(buf){
+  const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let s = '';
+  for(let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i+0x8000));
+  return btoa(s);
+}
+function deb64(s){ const b = atob(s), u = new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return u; }
+function esCifrado(o){ return !!(o && typeof o==='object' && o.fdenc===1 && o.ct && o.iv && o.s); }
+const nuevaSal = () => b64(crypto.getRandomValues(new Uint8Array(16)));
+
+async function llavePara(sal, it){
+  const k = sal + '|' + it;
+  if(LLAVES.has(k)) return LLAVES.get(k);
+  const base = await crypto.subtle.importKey('raw', TE.encode(PASS), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt:deb64(sal), iterations:it, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  LLAVES.set(k, key);
+  return key;
+}
+async function comprimir(u8){
+  if(typeof CompressionStream === 'undefined') return null;
+  try{
+    const st = new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }catch(e){ return null; }
+}
+async function descomprimir(u8){
+  const st = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(st).arrayBuffer());
+}
+async function cifrar(obj, sal){
+  let datos = TE.encode(JSON.stringify(obj)), z = 0;
+  const g = await comprimir(datos);
+  if(g && g.length < datos.length){ datos = g; z = 1; }
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await llavePara(sal, KDF_IT);
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, datos);
+  return { fdenc:1, kdf:'pbkdf2-sha256', it:KDF_IT, s:sal, iv:b64(iv), z, ct:b64(ct) };
+}
+async function descifrar(o){
+  const key = await llavePara(o.s, o.it || KDF_IT);
+  const pt = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:deb64(o.iv)}, key, deb64(o.ct)));
+  return JSON.parse(TD.decode(o.z ? await descomprimir(pt) : pt));
+}
+
+/* ============ CANDADO ============ */
+let LOC_CIF = null, NUBE_CIF = null, PEND_CLARO = null;
+const TXT_CREAR = 'Tu diario se cifra aquí, en tu aparato, antes de guardarse. Ni la nube ni nadie puede leerlo.' +
+  '<br><br><b>Si olvidas la contraseña no hay forma de recuperarlo</b>; por eso tu respaldo en Excel es obligatorio.';
+const TXT_ABRIR = 'Escribe tu contraseña. Solo vive en este aparato mientras el diario está abierto.';
+
+function candadoModo(m, txt){
+  $('ckAbrir').style.display = m==='abrir' ? '' : 'none';
+  $('ckCrear').style.display = m==='crear' ? '' : 'none';
+  $('ckTit').textContent = m==='crear' ? 'Ponle contraseña a tu diario'
+    : (m==='sinred' ? 'Necesito señal' : 'Tu diario está cerrado');
+  $('ckTxt').innerHTML = txt || '';
+  $('ckEsp').textContent = ESPACIO;
+  setTimeout(()=>{ const f = $(m==='crear' ? 'ckP1' : 'ckPass'); try{ if(f && m!=='sinred') f.focus(); }catch(e){} }, 80);
+}
+function ckMsg(t, ok){ const m = $('ckMsg'); m.textContent = t || ''; m.className = 'ck-msg' + (ok?' ok':''); }
+async function pullCrudo(c){
+  const res = await rpc('ferrock_pull', {p_codigo:c, p_rev:0});
+  return Array.isArray(res) ? res[0] : res;
+}
+function fusionClaro(a, b){
+  const S0 = S; S = normalizar(a); mezclar(b); const r = S; S = S0; return r;
+}
+async function prepararCandado(){
+  $('ckEsp').textContent = ESPACIO;
+  if(!(window.crypto && crypto.subtle)){
+    candadoModo('sinred', 'Este navegador no puede cifrar. Abre el diario en Safari o Chrome actualizados.');
+    return;
+  }
+  ckMsg('Revisando…', true);
+  const loc = leerLocalCrudo();
+  if(esCifrado(loc)){ LOC_CIF = loc; ckMsg(''); candadoModo('abrir', TXT_ABRIR); return; }
+  if(loc && Array.isArray(loc.notas)) PEND_CLARO = loc;          /* versión de prueba, sin cifrar */
+  try{
+    const row = await pullCrudo(ESPACIO);
+    if(row && esCifrado(row.payload)){ NUBE_CIF = row.payload; ckMsg(''); candadoModo('abrir', TXT_ABRIR); return; }
+    if(row && row.payload && Array.isArray(row.payload.notas))
+      PEND_CLARO = PEND_CLARO ? fusionClaro(PEND_CLARO, row.payload) : row.payload;
+    ckMsg(''); candadoModo('crear', TXT_CREAR);
+  }catch(e){
+    ckMsg('');
+    if(PEND_CLARO) candadoModo('crear', TXT_CREAR);
+    else candadoModo('sinred', 'La primera vez que abres este espacio en este aparato necesito conexión, ' +
+      'para revisar si ya tiene contraseña.<br><br><button class="btn" onclick="location.reload()">Reintentar</button>');
+  }
+}
+async function abrirCandado(){
+  const p = $('ckPass').value;
+  if(!p){ ckMsg('Escribe tu contraseña'); return; }
+  const btn = $('ckBtn'); btn.disabled = true; ckMsg('Abriendo…', true);
+  PASS = p; LLAVES.clear();
+  const intentar = async b => { try{ return await descifrar(b); }catch(e){ return null; } };
+  let o = null, blob = null;
+  if(LOC_CIF){ o = await intentar(LOC_CIF); if(o) blob = LOC_CIF; }
+  if(!o){
+    /* quizá la contraseña cambió en otro aparato: se prueba con lo de la nube */
+    if(!NUBE_CIF){ try{ const row = await pullCrudo(ESPACIO); if(row && esCifrado(row.payload)) NUBE_CIF = row.payload; }catch(e){} }
+    if(NUBE_CIF){ o = await intentar(NUBE_CIF); if(o) blob = NUBE_CIF; }
+  }
+  btn.disabled = false;
+  if(!o){ PASS = null; LLAVES.clear(); ckMsg('Contraseña incorrecta'); try{ $('ckPass').select(); }catch(e){} return; }
+  SALT = blob.s; S = normalizar(o);
+  if(blob === NUBE_CIF && LOC_CIF) DB.del(PEND());
+  if(blob === NUBE_CIF) guardarLocalYa();
+  entrar();
+}
+async function crearCandado(){
+  const p1 = $('ckP1').value, p2 = $('ckP2').value;
+  if(p1.length < 8){ ckMsg('Mínimo 8 caracteres'); return; }
+  if(p1 !== p2){ ckMsg('Las dos no coinciden'); return; }
+  if(!$('ckEnt').checked){ ckMsg('Marca la casilla para confirmar que lo entiendes'); return; }
+  $('ckBtn2').disabled = true; ckMsg('Cifrando…', true);
+  PASS = p1; SALT = nuevaSal(); LLAVES.clear();
+  S = normalizar(PEND_CLARO || {});
+  await guardarLocalYa();
+  dirty = true; DB.set(PEND(), '1');
+  $('ckBtn2').disabled = false;
+  entrar();
+}
+function entrar(){
+  $('candado').classList.add('off');
+  ['ckPass','ckP1','ckP2'].forEach(i => $(i).value = '');
+  ckMsg('');
+  if(DB.get(PEND())) dirty = true;
+  indexar(); render(); syncNow(false); cargarArchivos();
+  setTimeout(recordatorioRespaldo, 1800);
+}
+async function bloquear(){
+  cerrarTodo();
+  try{ if(locT) await guardarLocalYa(); }catch(e){}
+  location.replace(location.pathname + '?d=' + ESPACIO);
+}
+
+/* ============ RESPALDO: recordatorio ============ */
+function marcarRespaldo(){ DB.set('ferrock_diario_resp_' + ESPACIO, hoyISO()); }
+function recordatorioRespaldo(){
+  if(!TOTAL) return;
+  const u = DB.get('ferrock_diario_resp_' + ESPACIO);
+  const dias = u ? Math.round((deISO(hoyISO()) - deISO(u)) / 86400000) : null;
+  if(dias === null) toast('💾 Aún no bajas tu respaldo en Excel: ☰ → Exportar todo a Excel', false, 6500);
+  else if(dias > 30) toast('💾 Hace ' + dias + ' días de tu último respaldo en Excel', false, 6500);
+}
+
+/* ============ AÑOS DE CONSULTA (espacios de solo lectura) ============ */
+let ARCH_T = false, ARCH_OTRA = false;
+async function cargarArchivos(){
+  if(!PASS || !SALT) return;
+  if(ARCH_T){ ARCH_OTRA = true; return; }
+  ARCH_T = true;
+  try{
+    const lista = S.cfg.arch || [];
+    const nuevos = [];
+    let cambio = ARCH.length !== lista.length;
+    for(const x of lista){
+      let a = ARCH.find(y => y.c === x.c);
+      if(!a){ a = {c:x.c, S:null, rev:0}; cambio = true; }
+      a.a = x.a; a.b = x.b;
+      if(!a.S){
+        const loc = leerLocalCrudo(KEYA(x.c));
+        if(esCifrado(loc)){
+          try{ a.S = normalizar(await descifrar(loc)); a.rev = loc._rev || 0; cambio = true; }catch(e){}
+        }
+      }
+      nuevos.push(a);
+    }
+    ARCH = nuevos;
+    if(cambio){ indexar(); render(); }
+    for(const a of ARCH){
+      try{
+        const res = await rpc('ferrock_pull', {p_codigo:a.c, p_rev: a.S ? (a.rev||0) : 0});
+        const row = Array.isArray(res) ? res[0] : res;
+        if(row && row.payload && esCifrado(row.payload)){
+          a.S = normalizar(await descifrar(row.payload)); a.rev = row.rev;
+          DB.set(KEYA(a.c), JSON.stringify(Object.assign({}, row.payload, {_rev: row.rev})));
+          indexar(); render();
+        }
+      }catch(e){}
+    }
+  }finally{
+    ARCH_T = false;
+    if(ARCH_OTRA){ ARCH_OTRA = false; cargarArchivos(); }
+  }
+}
+
+/* ============ BUSCAR: año y exportar lo filtrado ============ */
+let BUSQ = null;
+function pintarAniosBus(){
+  const sel = $('bAnio'), v = sel.value;
+  sel.innerHTML = '<option value="">Año…</option>' +
+    Array.from(ANIOS).sort((a,b)=>b-a).map(a => '<option value="'+a+'">'+a+'</option>').join('');
+  sel.value = v;
+}
+function ponAnio(a){
+  $('bDesde').value = a ? a + '-01-01' : '';
+  $('bHasta').value = a ? a + '-12-31' : '';
+  buscar();
+}
+function exportarBusqueda(){
+  buscar();
+  if(!BUSQ || !BUSQ.filtrando){ exportarExcel(); return; }
+  const suf = [], limpia = t => String(t).replace(/[^a-z0-9áéíóúñü]+/gi, '-').replace(/^-|-$/g,'').slice(0,24);
+  const {desde, hasta, q} = BUSQ;
+  if(desde && hasta && desde.slice(0,4)===hasta.slice(0,4) && desde.slice(5)==='01-01' && hasta.slice(5)==='12-31')
+    suf.push(desde.slice(0,4));
+  else{ if(desde) suf.push('del-' + desde); if(hasta) suf.push('al-' + hasta); }
+  if(q) suf.push(limpia(q));
+  if(BUS_ET){ const e = etDe(BUS_ET); if(e) suf.push(limpia(e.n)); }
+  exportarExcel(BUSQ.lista, suf.filter(Boolean).join('-') || 'filtro');
+}
+
+/* ============ CAMBIAR CONTRASEÑA ============ */
+function accPass(){ cerrarTodo(); ['psAct','psN1','psN2'].forEach(i => $(i).value = ''); abrir('mdPass'); }
+async function cambiarPass(){
+  const a = $('psAct').value, n1 = $('psN1').value, n2 = $('psN2').value;
+  if(a !== PASS){ toast('La contraseña actual no coincide', true); return; }
+  if(n1.length < 8){ toast('La nueva debe tener mínimo 8 caracteres', true); return; }
+  if(n1 !== n2){ toast('Las nuevas no coinciden', true); return; }
+  if(ARCH.some(x => !x.S)){ toast('Espera a que carguen tus años de consulta (necesitas señal)', true); return; }
+  const btn = $('psBtn'); btn.disabled = true; btn.textContent = 'Cifrando…';
+  const vieja = {PASS, SALT};
+  try{
+    await syncNow(true);                       /* primero traer lo último de la nube */
+    if(BLOQ_NUBE) throw new Error('la nube tiene otra contraseña');
+    PASS = n1; SALT = nuevaSal(); LLAVES.clear();
+    for(const x of ARCH){
+      const pl = await cifrar(x.S, SALT);
+      const rr = await rpc('ferrock_push', {p_codigo:x.c, p_payload:pl});
+      x.rev = Array.isArray(rr) ? rr[0] : rr;
+      DB.set(KEYA(x.c), JSON.stringify(Object.assign({}, pl, {_rev:x.rev})));
+    }
+    const pl = await cifrar(S, SALT);
+    const rr = await rpc('ferrock_push', {p_codigo:ESPACIO, p_payload:pl});
+    const nr = Array.isArray(rr) ? rr[0] : rr; if(typeof nr === 'number') REV = nr;
+    DB.set(KEY(), JSON.stringify(pl));
+    dirty = false; DB.del(PEND());
+    cerrarTodo();
+    toast('Contraseña cambiada. Tus otros aparatos te pedirán la nueva.', false, 5500);
+  }catch(e){
+    PASS = vieja.PASS; SALT = vieja.SALT; LLAVES.clear();
+    toast('No se pudo cambiar (' + e.message + '). Revisa tu señal.', true, 6000);
+  }finally{ btn.disabled = false; btn.textContent = 'Cambiar'; }
+}
+
+/* ============================================================
+   IMPORTADOR LOCAL DEL EXCEL
+   El .xlsx se abre aquí mismo: se descomprime con el navegador,
+   se leen las hojas como XML y nada sale de la computadora.
+   ============================================================ */
+let IMP = null;
+const RANGOS = [ {a:2007, b:2014}, {a:2015, b:2021} ];    /* 2022 en adelante: diario actual */
+const rangoDe = y => y <= 2014 ? 0 : (y <= 2021 ? 1 : -1);
+
+function accImportar(){
+  cerrarTodo();
+  $('imFile').value = ''; $('imRes').innerHTML = ''; $('imPass').value = '';
+  $('imPaso2').style.display = 'none'; $('imBtn').style.display = 'none'; IMP = null;
+  abrir('mdImport');
+}
+
+/* --- descompresor .zip mínimo (un .xlsx es un zip) --- */
+async function unzip(buf){
+  const u = new Uint8Array(buf), dv = new DataView(buf);
+  let e = -1;
+  for(let i = u.length - 22; i >= Math.max(0, u.length - 70000); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ e = i; break; }
+  }
+  if(e < 0) throw new Error('formato');
+  const n = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const ent = {};
+  for(let k = 0; k < n; k++){
+    if(dv.getUint32(p, true) !== 0x02014b50) break;
+    const met = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const lo = dv.getUint32(p + 42, true);
+    ent[TD.decode(u.subarray(p + 46, p + 46 + nl))] = {met, csz, lo};
+    p += 46 + nl + xl + cl;
+  }
+  return {
+    async texto(nombre){
+      const f = ent[nombre]; if(!f) return null;
+      const ln = dv.getUint16(f.lo + 26, true), lx = dv.getUint16(f.lo + 28, true);
+      const ini = f.lo + 30 + ln + lx, dat = u.subarray(ini, ini + f.csz);
+      let raw;
+      if(f.met === 0) raw = dat;
+      else if(f.met === 8){
+        const st = new Blob([dat]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        raw = new Uint8Array(await new Response(st).arrayBuffer());
+      }else throw new Error('compresión ' + f.met);
+      return TD.decode(raw);
+    }
+  };
+}
+
+/* --- colores --- */
+const IDXPAL = ('000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF ' +
+  '800000 008000 000080 808000 800080 008080 C0C0C0 808080 9999FF 993366 FFFFCC CCFFFF 660066 FF8080 0066CC CCCCFF ' +
+  '000080 FF00FF FFFF00 00FFFF 800080 800000 008080 0000FF 00CCFF CCFFFF CCFFCC FFFF99 99CCFF FF99CC CC99FF FFCC99 ' +
+  '3366FF 33CCCC 99CC00 FFCC00 FF9900 FF6600 666699 969696 003366 339966 003300 333300 993300 993366 333399 333333').split(' ');
+function hslDe(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if(!m) return null;
+  const v = parseInt(m[1], 16), r = (v>>16&255)/255, g = (v>>8&255)/255, b = (v&255)/255;
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2;
+  let h = 0, s = 0;
+  if(mx !== mn){
+    const d = mx - mn; s = l > .5 ? d/(2-mx-mn) : d/(mx+mn);
+    h = mx===r ? ((g-b)/d + (g<b?6:0)) : mx===g ? ((b-r)/d + 2) : ((r-g)/d + 4); h *= 60;
+  }
+  return {h, s, l};
+}
+function hexDeHsl(h, s, l){
+  const f = n => { const k = (n + h/30) % 12, a = s*Math.min(l, 1-l);
+    return Math.round(255*(l - a*Math.max(-1, Math.min(k-3, 9-k, 1)))); };
+  return '#' + [f(0), f(8), f(4)].map(x => x.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function conTint(hex, t){
+  if(!t) return hex;
+  const c = hslDe(hex); if(!c) return hex;
+  const l = t < 0 ? c.l*(1+t) : c.l*(1-t) + t;
+  return hexDeHsl(c.h, c.s, Math.max(0, Math.min(1, l)));
+}
+function colorXml(el, TH){
+  if(!el) return null;
+  const tint = parseFloat(el.getAttribute('tint') || '0') || 0;
+  const rgb = el.getAttribute('rgb'); if(rgb) return conTint('#' + rgb.slice(-6).toUpperCase(), tint);
+  const th = el.getAttribute('theme'); if(th !== null && TH[+th]) return conTint(TH[+th], tint);
+  const ix = el.getAttribute('indexed'); if(ix !== null && IDXPAL[+ix]) return '#' + IDXPAL[+ix];
+  return null;
+}
+/* un resaltado se vuelve la etiqueta de tono más parecido; blancos y grises no cuentan */
+function etiquetaPorColor(hex){
+  const c = hslDe(hex);
+  if(!c || c.s < 0.15 || c.l > 0.97 || c.l < 0.12) return null;
+  let mejor = null, dm = 999;
+  for(const e of etVivas()){
+    const k = hslDe(e.c); if(!k) continue;
+    let d = Math.abs(k.h - c.h); d = Math.min(d, 360 - d);
+    if(d < dm){ dm = d; mejor = e; }
+  }
+  return mejor;
+}
+
+/* --- lectura de celdas --- */
+function colNum(ref){ let n = 0; for(const ch of ref){ const c = ch.charCodeAt(0); if(c < 65 || c > 90) break; n = n*26 + (c-64); } return n; }
+function serialAFecha(n){
+  const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n*86400000));
+  return String(d.getUTCDate()).padStart(2,'0') + '/' + String(d.getUTCMonth()+1).padStart(2,'0') + '/' + d.getUTCFullYear();
+}
+function leerCeldas(doc, L){
+  const out = []; let fila = 0;
+  for(const row of doc.getElementsByTagNameNS('*', 'row')){
+    fila = +row.getAttribute('r') || (fila + 1);
+    let col = 0;
+    for(const c of row.children){
+      if(c.localName !== 'c') continue;
+      const ref = c.getAttribute('r'); col = ref ? colNum(ref) : col + 1;
+      const t = c.getAttribute('t'), s = +(c.getAttribute('s') || 0);
+      let v = '';
+      if(t === 'inlineStr'){ for(const x of c.getElementsByTagNameNS('*', 't')) v += x.textContent; }
+      else{
+        const ve = c.getElementsByTagNameNS('*', 'v')[0]; if(!ve) continue;
+        v = ve.textContent;
+        if(t === 's') v = L.SS[+v] || '';
+        else if((!t || t === 'n') && L.XFD[s] && !isNaN(+v)) v = serialAFecha(+v);
+      }
+      if(!String(v).trim()) continue;
+      out.push({r:fila, c:col, t:String(v), f: L.FILLS[L.XF[s] || 0] || null});
+    }
+  }
+  return out;
+}
+
+/* --- hojas de año: la rejilla de semanas --- */
+const HDR = /^(lunes|lun|martes|mar|mi[eé]rcoles|mi[eé]|jueves|jue|viernes|vie|s[aá]bado|s[aá]b|domingo|dom)\.?\s*,?\s*(\d{1,2})(?!\d)[\s,.:]*(.*)$/i;
+const MESRX = /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(\s+(del?\s+)?\d{2,4})?$/i;
+const VIN = /^(\.\s*-+|[-–—•·])\s*/;
+const sinAcento = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+function dowDe(w){ return {do:0, lu:1, ma:2, mi:3, ju:4, vi:5, sa:6}[sinAcento(w).toLowerCase().slice(0,2)]; }
+function esRejilla(l){
+  return /^[lmxjvsd]$/i.test(l) || /^\d{1,4}$/.test(l) || /^sem(ana)?\.?\s*\d+$/i.test(l) ||
+    MESRX.test(sinAcento(l)) || /^[lmxjvsd](\s+[lmxjvsd]){2,6}$/i.test(l);
+}
+function leerHojaAnio(y, celdas, porDia, R){
+  celdas.sort((a,b) => a.c - b.c || a.r - b.r);       /* columna por columna, de arriba abajo */
+  let ptr = new Date(y - 1, 11, 24), dia = null;
+  const fechaPara = (w, n) => {
+    for(let k = -3; k <= 80; k++){ const d = sumarDias(ptr, k); if(d.getDate()===n && d.getDay()===w) return d; }
+    for(let k = -1; k <= 10; k++){ const d = sumarDias(ptr, k); if(d.getDate()===n){ R.dudosos++; return d; } }
+    for(let m = 0; m < 12; m++){ const d = new Date(y, m, n); if(d.getMonth()===m && d.getDay()===w){ R.dudosos++; return d; } }
+    return null;
+  };
+  for(const cel of celdas){
+    let prev = null;
+    for(const lin of cel.t.split(/\r?\n/)){
+      let l = lin.trim(); if(!l) continue;
+      const m = HDR.exec(l);
+      if(m){
+        const n = +m[2], d = (n >= 1 && n <= 31) ? fechaPara(dowDe(m[1]), n) : null;
+        if(!d){ R.sinfecha++; dia = null; continue; }
+        dia = d; ptr = d; prev = null;
+        if(!porDia.has(isoA(d))) porDia.set(isoA(d), []);
+        l = (m[3] || '').trim(); if(!l) continue;
+      }
+      if(esRejilla(l)) continue;
+      if(!dia){ R.sueltas++; continue; }
+      const arr = porDia.get(isoA(dia));
+      if(VIN.test(l) || !prev){ prev = {t: l.replace(VIN, ''), c: cel.f}; arr.push(prev); }
+      else prev.t += '\n' + l;
+    }
+  }
+}
+/* --- hojas de consulta (placas, verificación, restaurantes) --- */
+function leerHojaDatos(nombre, celdas, R){
+  const filas = new Map();
+  for(const c of celdas){ if(!filas.has(c.r)) filas.set(c.r, []); filas.get(c.r).push(c); }
+  if(!filas.size) return;
+  const slug = sinAcento(nombre).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g,'').slice(0,30) || 'hoja';
+  const tid = 'xt-' + slug;
+  if(R.tablas.some(t => t.id === tid)) return;
+  R.tablas.push({id:tid, n:nombre, o:R.tablas.length});
+  let o = 0;
+  for(const [r, cs] of Array.from(filas.entries()).sort((a,b) => a[0] - b[0])){
+    cs.sort((a,b) => a.c - b.c);
+    R.regs.push({id: tid + '-' + r, tb: tid, a: cs[0].t.trim(), b: cs.slice(1).map(x => x.t.trim()).join(' · '), o: o++});
+  }
+}
+
+async function analizarXlsx(buf){
+  const z = await unzip(buf);
+  const X = t => new DOMParser().parseFromString(t, 'application/xml');
+  const tags = (el, t) => el.getElementsByTagNameNS('*', t);
+  const wbTxt = await z.texto('xl/workbook.xml'); if(!wbTxt) throw new Error('formato');
+  const wb = X(wbTxt), rels = X(await z.texto('xl/_rels/workbook.xml.rels') || '<r/>');
+  const relMap = {};
+  for(const r of tags(rels, 'Relationship')) relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+
+  const L = {SS:[], FILLS:[], XF:[], XFD:[]};
+  const sx = await z.texto('xl/sharedStrings.xml');
+  if(sx) for(const si of tags(X(sx), 'si')){
+    let t = '';
+    for(const x of tags(si, 't')){ if(x.parentNode && x.parentNode.localName === 'rPh') continue; t += x.textContent; }
+    L.SS.push(t);
+  }
+  const TH = [];
+  const thTxt = await z.texto('xl/theme/theme1.xml');
+  if(thTxt){
+    const cs = tags(X(thTxt), 'clrScheme')[0];
+    ['lt1','dk1','lt2','dk2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'].forEach((n,i) => {
+      const e = cs && tags(cs, n)[0], c = e && e.firstElementChild;
+      TH[i] = c ? '#' + String(c.getAttribute('lastClr') || c.getAttribute('val') || '000000').toUpperCase() : null;
+    });
+  }
+  const stTxt = await z.texto('xl/styles.xml');
+  if(stTxt){
+    const st = X(stTxt);
+    const fmts = {};
+    for(const f of tags(st, 'numFmt')) fmts[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || '';
+    const esFecha = id => (id >= 14 && id <= 22) || (id >= 45 && id <= 47) ||
+      (fmts[id] !== undefined && /[dy]/i.test(fmts[id].replace(/"[^"]*"|\[[^\]]*\]/g, '')));
+    const fe = tags(st, 'fills')[0];
+    if(fe) L.FILLS = Array.from(fe.children).map(f => {
+      const pf = tags(f, 'patternFill')[0]; if(!pf) return null;
+      const pt = pf.getAttribute('patternType'); if(!pt || pt === 'none') return null;
+      return colorXml(tags(pf, 'fgColor')[0] || tags(pf, 'bgColor')[0], TH);
+    });
+    const xe = tags(st, 'cellXfs')[0];
+    if(xe) Array.from(xe.children).forEach(x => {
+      L.XF.push(+(x.getAttribute('fillId') || 0));
+      L.XFD.push(esFecha(+(x.getAttribute('numFmtId') || 0)));
+    });
+  }
+
+  const R = {anios:{}, notas:[], tablas:[], regs:[], colores:{}, dudosos:0, sinfecha:0, sueltas:0, hojas:0};
+  const porDia = new Map();
+  for(const sh of tags(wb, 'sheet')){
+    const nombre = sh.getAttribute('name') || '';
+    const rid = sh.getAttribute('r:id') ||
+      sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const tg = relMap[rid]; if(!tg) continue;
+    const ruta = tg.charAt(0) === '/' ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, '');
+    const txt = await z.texto(ruta); if(!txt) continue;
+    R.hojas++;
+    const celdas = leerCeldas(X(txt), L);
+    const ma = /(?:^|\D)((?:19|20)\d\d)(?:\D|$)/.exec(nombre);
+    if(ma) leerHojaAnio(+ma[1], celdas, porDia, R);
+    else leerHojaDatos(nombre, celdas, R);
+  }
+  for(const [iso, arr] of Array.from(porDia.entries()).sort((a,b) => a[0].localeCompare(b[0]))){
+    const y = iso.slice(0,4), A = R.anios[y] || (R.anios[y] = {dias:0, notas:0, color:0});
+    const vistos = new Set(); let i = 0;
+    for(const x of arr){
+      const t = x.t.trim(); if(!t || vistos.has(t)) continue; vistos.add(t);
+      const e = x.c ? etiquetaPorColor(x.c) : null;
+      if(x.c && hslDe(x.c) && hslDe(x.c).s >= 0.15 && hslDe(x.c).l <= 0.97){
+        const k = R.colores[x.c] || (R.colores[x.c] = {n:0, e: e ? e.id : null}); k.n++;
+      }
+      R.notas.push({id:'x' + iso.replace(/-/g,'') + '-' + i, d:iso, t, e: e ? e.id : null, o:i});
+      A.notas++; if(e) A.color++; i++;
+    }
+    if(i) A.dias++;
+  }
+  return R;
+}
+
+async function leerExcel(file){
+  const box = $('imRes');
+  IMP = null; $('imBtn').style.display = 'none'; $('imPaso2').style.display = 'none';
+  if(!file) return;
+  box.innerHTML = '<div class="tip">Leyendo tu Excel aquí mismo…</div>';
+  try{
+    const buf = await file.arrayBuffer();
+    const sig = new Uint8Array(buf, 0, 4);
+    if(sig[0] === 0xD0 && sig[1] === 0xCF) throw new Error('cifrado');
+    if(!(sig[0] === 0x50 && sig[1] === 0x4B)) throw new Error('formato');
+    if(typeof DecompressionStream === 'undefined') throw new Error('navegador');
+    IMP = await analizarXlsx(buf);
+    pintarImport();
+  }catch(e){
+    const m = {
+      cifrado: 'Este Excel tiene contraseña para abrirse (o es un .xls antiguo). Ábrelo en Excel y guarda una copia .xlsx sin contraseña; elige esa.',
+      formato: 'Ese archivo no es un Excel .xlsx.',
+      navegador: 'Este navegador no puede abrir el Excel. Usa Chrome o Safari actualizados.'
+    }[e.message] || ('No se pudo leer el Excel (' + e.message + ').');
+    box.innerHTML = '<div class="ck-msg">' + esc(m) + '</div>';
+  }
+}
+function pintarImport(){
+  const R = IMP, box = $('imRes'), fmt = n => n.toLocaleString('es-MX');
+  const anios = Object.keys(R.anios).filter(y => R.anios[y].notas).sort();
+  if(!R.notas.length && !R.tablas.length){
+    box.innerHTML = '<div class="ck-msg">No encontré días ni viñetas. ¿Es el Excel de tu diario?</div>'; return;
+  }
+  const dest = y => ['Consulta 2007–2014','Consulta 2015–2021'][rangoDe(y)] || 'Diario actual';
+  let h = '<div class="imbox"><table class="imtab"><thead><tr><th>Año</th><th class="n">Días</th>' +
+    '<th class="n">Notas</th><th class="n">Color</th><th>Va a</th></tr></thead><tbody>';
+  let td = 0, tn = 0, tc = 0;
+  anios.forEach(y => {
+    const A = R.anios[y]; td += A.dias; tn += A.notas; tc += A.color;
+    h += '<tr><td>'+y+'</td><td class="n">'+fmt(A.dias)+'</td><td class="n">'+fmt(A.notas)+'</td>' +
+      '<td class="n">'+fmt(A.color)+'</td><td>'+dest(+y)+'</td></tr>';
+  });
+  h += '<tr class="tot"><td>Total</td><td class="n">'+fmt(td)+'</td><td class="n">'+fmt(tn)+'</td>' +
+    '<td class="n">'+fmt(tc)+'</td><td></td></tr></tbody></table></div>';
+  const cols = Object.entries(R.colores).sort((a,b) => b[1].n - a[1].n).slice(0, 8);
+  if(cols.length) h += '<label class="lb" style="margin-top:13px">Resaltados encontrados</label>' + cols.map(([hex, k]) => {
+    const e = k.e ? etDe(k.e) : null;
+    return '<div class="imcol"><span class="dot" style="background:'+hex+'"></span>' + fmt(k.n) + ' notas → ' +
+      (e ? '<b style="color:'+e.c+'">'+esc(e.n)+'</b>' : 'sin etiqueta') + '</div>';
+  }).join('');
+  if(R.tablas.length) h += '<label class="lb" style="margin-top:13px">Tablas para Datos</label>' +
+    R.tablas.map(t => '<div class="imcol">📋 ' + esc(t.n) + ' · ' + R.regs.filter(r => r.tb === t.id).length + ' renglones</div>').join('');
+  const av = [];
+  if(R.dudosos) av.push(R.dudosos + ' días con fecha dudosa (el día de la semana no cuadraba con el número)');
+  if(R.sinfecha) av.push(R.sinfecha + ' encabezados de día que no pude fechar');
+  if(R.sueltas) av.push(R.sueltas + ' líneas fuera de cualquier día, que se omiten');
+  if(av.length) h += '<div class="tip" style="color:#9a6400">⚠️ ' + av.join(' · ') + '</div>';
+  const ult = anios[anios.length - 1];
+  if(ult){
+    const ds = Array.from(new Set(R.notas.filter(n => n.d.startsWith(ult)).map(n => n.d))).slice(-3);
+    h += '<label class="lb" style="margin-top:13px">Muestra para revisar (solo en tu pantalla)</label>' +
+      ds.map(d => '<div class="imcol" style="display:block"><b>' + textoFecha(d) + '</b>' +
+        R.notas.filter(n => n.d === d).map(n => { const e = n.e ? etDe(n.e) : null;
+          return '<div style="margin-left:10px;white-space:pre-wrap">' +
+            (e ? '<span class="dot" style="background:'+e.c+'"></span> ' : '· ') + esc(n.t) + '</div>'; }).join('') +
+      '</div>').join('');
+  }
+  box.innerHTML = h;
+  $('imPaso2').style.display = ''; $('imBtn').style.display = '';
+}
+
+async function ejecutarImport(){
+  if(!IMP) return;
+  if($('imPass').value !== PASS){ toast('Esa no es la contraseña de tu diario', true); return; }
+  const btn = $('imBtn'); btn.disabled = true; btn.textContent = 'Cifrando y subiendo…';
+  try{
+    const T = ahora();
+    const viejos = S.cfg.arch || [];
+    const arch = [];
+    for(let i = 0; i < RANGOS.length; i++){
+      const rg = RANGOS[i];
+      const notas = IMP.notas.filter(n => rangoDe(+n.d.slice(0,4)) === i).map(n => Object.assign({}, n, {mt:T}));
+      const prev = viejos.find(x => x.a === rg.a && x.b === rg.b);
+      if(!notas.length && !prev) continue;
+      const c = prev ? prev.c : newEsp();
+      const est = normalizar({notas, etiquetas: JSON.parse(JSON.stringify(S.etiquetas)), cfg:{mt:T, consulta:true}});
+      const pl = await cifrar(est, SALT);
+      if(JSON.stringify(pl).length > 1900000) throw new Error('los años ' + rg.a + '-' + rg.b + ' no caben en un espacio');
+      const rr = await rpc('ferrock_push', {p_codigo:c, p_payload:pl});
+      const rev = Array.isArray(rr) ? rr[0] : rr;
+      DB.set(KEYA(c), JSON.stringify(Object.assign({}, pl, {_rev: rev})));
+      arch.push({c, a:rg.a, b:rg.b});
+      const A = ARCH.find(x => x.c === c);
+      if(A) Object.assign(A, {S:est, rev, a:rg.a, b:rg.b}); else ARCH.push({c, a:rg.a, b:rg.b, S:est, rev});
+    }
+    /* diario actual: 2022 en adelante */
+    const nuevas = IMP.notas.filter(n => rangoDe(+n.d.slice(0,4)) === -1);
+    const ids = new Set(nuevas.map(n => n.id));
+    S.notas.forEach(n => {
+      if(!n.del && ((/^x\d{8}-/.test(n.id) && !ids.has(n.id)) || /^ej-/.test(n.id))){ n.del = true; n.mt = T; }
+    });
+    const mapa = new Map(S.notas.map(n => [n.id, n]));
+    for(const n of nuevas){
+      const x = mapa.get(n.id);
+      if(x){ Object.assign(x, n, {mt:T}); delete x.del; } else S.notas.push(Object.assign({}, n, {mt:T}));
+    }
+    let o = sigOrden(tablasDe());
+    for(const t of IMP.tablas){
+      const x = S.tablas.find(y => y.id === t.id);
+      if(x){ x.n = t.n; delete x.del; x.mt = T; } else S.tablas.push({id:t.id, n:t.n, o:o++, mt:T});
+    }
+    const rids = new Set(IMP.regs.map(r => r.id)), tids = new Set(IMP.tablas.map(t => t.id));
+    S.regs.forEach(r => { if(!r.del && tids.has(r.tb) && /^xt-/.test(r.id) && !rids.has(r.id)){ r.del = true; r.mt = T; } });
+    const rmapa = new Map(S.regs.map(r => [r.id, r]));
+    for(const r of IMP.regs){
+      const x = rmapa.get(r.id);
+      if(x){ Object.assign(x, r, {mt:T}); delete x.del; } else S.regs.push(Object.assign({}, r, {mt:T}));
+    }
+    if(arch.length) S.cfg.arch = arch;
+    S.cfg.mt = T;
+    ARCH = ARCH.filter(a => S.cfg.arch.some(x => x.c === a.c));
+    const total = IMP.notas.length;
+    indexar(); tocar(); await syncNow(true);
+    IMP = null; cerrarTodo(); render();
+    toast(total.toLocaleString('es-MX') + ' notas importadas y cifradas', false, 5000);
+    setTimeout(() => {
+      if(confirm('Tu diario ya está cifrado en la nube.\n\n¿Bajas ahora tu respaldo en Excel? Guárdalo donde tienes tu Excel actual, no suelto en Descargas.'))
+        exportarExcel();
+    }, 600);
+  }catch(e){
+    toast('No se pudo importar: ' + e.message, true, 7000);
+  }finally{ btn.disabled = false; btn.textContent = 'Importar'; }
+}
+
+/* ---------- arranque: primero el candado ---------- */
+prepararCandado();
 
 /* ---------- PWA: manifiesto, icono y modo sin señal ---------- */
 (function(){
