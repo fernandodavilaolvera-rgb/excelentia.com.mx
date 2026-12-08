@@ -2239,6 +2239,32 @@ async function ejecutarImport(){
   }finally{ btn.disabled = false; btn.textContent = 'Importar'; }
 }
 
+/* ---------- gesto lateral (Magic Mouse / trackpad) ----------
+   Deslizar de lado avanza semanas en Semanas y meses en Mes.
+   El scroll vertical sigue igual. */
+(function(){
+  let accS = 0, accM = 0, bloqueoM = 0;
+  const lateral = e => Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2 && Math.abs(e.deltaX) > 0.5;
+  const px = e => e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+  $('semanas').addEventListener('wheel', e => {
+    if(!lateral(e)) return;
+    e.preventDefault();
+    accS += px(e);
+    const PASO = 140;
+    let n = 0;
+    while(Math.abs(accS) >= PASO){ const d = accS > 0 ? 1 : -1; accS -= d * PASO; n += d; }
+    if(n){ LUNES = sumarDias(LUNES, n * 7); renderSemana(); $('semanas').scrollLeft = 0; }
+  }, {passive:false});
+  $('vistaMes').addEventListener('wheel', e => {
+    if(!lateral(e)) return;
+    e.preventDefault();
+    const ya = Date.now();
+    if(ya < bloqueoM){ accM = 0; return; }
+    accM += px(e);
+    if(Math.abs(accM) >= 160){ moverMes(accM > 0 ? 1 : -1); accM = 0; bloqueoM = ya + 650; }
+  }, {passive:false});
+})();
+
 /* ---------- arranque: primero el candado ---------- */
 prepararCandado();
 

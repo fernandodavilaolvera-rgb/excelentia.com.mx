@@ -2,12 +2,12 @@
    Objetivo: que las apps abran SIEMPRE y de inmediato, con señal, con datos
    celulares lentos o sin nada de señal.
 
-   Estrategia clave (cambio de fondo contra la v1):
-   al abrir una app se sirve PRIMERO la copia guardada y la red se consulta
-   en segundo plano para refrescarla. Así la app nunca se queda esperando a
-   un servidor que no contesta. */
+   Estrategia (v4): al abrir una app se pide PRIMERO la versión nueva, con
+   un límite de 4 segundos. Si llega, se abre esa y se actualiza la copia.
+   Si no hay señal o tarda más, se abre la copia guardada en el teléfono.
+   Así cada cambio se ve desde la primera vez que se abre con internet. */
 
-const CACHE = 'ferrock-v3';
+const CACHE = 'ferrock-v4';
 
 const BASE = new URL('./', self.location).pathname;   // /ferrock/
 
@@ -83,30 +83,22 @@ self.addEventListener('fetch', e => {
      sabe trabajar con lo que tiene guardado en el teléfono. */
   if(url.hostname.indexOf('supabase') >= 0) return;
 
-  /* ---- Abrir una app ---- */
+  /* ---- Abrir una app: primero la red (máximo 4 s), la copia solo si no hay ---- */
   if(req.mode === 'navigate'){
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
       const limpia = url.origin + url.pathname;          // sin ?l= ?m= ?p= ?d=
-      const copia = await c.match(limpia) || await c.match(limpia + '.html');
-
-      if(copia){
-        /* Hay copia: se entrega al instante y se refresca por detrás. */
-        e.waitUntil((async () => {
-          try{
-            const r = await fetchConLimite(req, 6000);
-            if(r && r.ok) await c.put(limpia, r.clone());
-          }catch(err){}
-        })());
-        return copia;
-      }
-
-      /* No hay copia todavía: hay que ir a la red, pero sin esperar eterno. */
       try{
-        const r = await fetchConLimite(req, 12000);
-        if(r && r.ok) c.put(limpia, r.clone()).catch(()=>{});
-        return r;
+        const r = await fetchConLimite(new Request(req.url, {cache:'no-cache', credentials:'same-origin'}), 4000);
+        if(r && r.ok){
+          e.waitUntil(c.put(limpia, r.clone()).catch(()=>{}));
+          return r;
+        }
+        const copia = await c.match(limpia) || await c.match(limpia + '.html');
+        return copia || r;
       }catch(err){
+        const copia = await c.match(limpia) || await c.match(limpia + '.html');
+        if(copia) return copia;
         return new Response(paginaSinConexion(), {
           status: 200,
           headers: {'Content-Type':'text/html; charset=utf-8'}
