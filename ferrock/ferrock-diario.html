@@ -186,16 +186,25 @@ select.anio{
 .tb-cab{display:flex;gap:8px;padding:7px 11px;background:#FDF6EC;
   font-size:10.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;
   border-bottom:1px solid var(--line)}
-.tb-cab span:first-child{flex:1} .tb-cab span:last-child{flex:0 0 120px}
+.tbsc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbin{min-width:100%}
+.tb-cab .hc{flex:1 1 0;min-width:110px;display:flex;align-items:center;gap:2px}
+.tb-cab .hc input{flex:1;min-width:0;border:1px solid transparent;background:transparent;border-radius:6px;
+  padding:3px 5px;font-family:'Nunito',sans-serif;font-size:10.5px;font-weight:800;color:var(--mut);
+  text-transform:uppercase;letter-spacing:.5px;outline:none}
+.tb-cab .hc input:focus{border-color:var(--naranja);background:#fff;color:var(--ink)}
+.tb-cab .hc button{background:none;border:none;color:#d9cfc2;cursor:pointer;font-size:11px;padding:2px;flex:0 0 auto}
+.tb-cab .hc button:hover{color:var(--rojo)}
+.tb-cab .sp{flex:0 0 22px}
 .reg{display:flex;gap:8px;align-items:center;padding:4px 8px;border-bottom:1px solid #F5EEE4}
 .reg input{border:1px solid transparent;background:transparent;border-radius:8px;
   padding:6px 7px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;
   color:var(--ink);outline:none;min-width:0}
 .reg input:focus{border-color:var(--naranja);background:#fff}
-.reg .a{flex:1} .reg .b{flex:0 0 120px;font-weight:700}
+.reg .cv{flex:1 1 0;min-width:110px} .reg .cv:first-child{font-weight:700}
 .reg .x{background:none;border:none;color:#d9cfc2;cursor:pointer;font-size:14px;flex:0 0 auto}
 .reg:hover .x{color:var(--mut)}
-.tb-pie{padding:7px 10px}
+.tb-pie{padding:7px 10px;display:flex;gap:8px}
 .tb-pie button{width:100%;background:#FFF3E6;border:1px dashed #ffd9b8;color:#b35c0d;
   border-radius:10px;padding:7px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13.5px;cursor:pointer}
 
@@ -1078,22 +1087,58 @@ function renderTablas(){
   }
   let h = '';
   l.forEach(t => {
-    const regs = regsDe(t.id);
-    h += '<div class="tb" id="tb-'+t.id+'">' +
+    const regs = regsDe(t.id), cols = colsDe(t);
+    const ancho = Math.max(330, 26 + cols.length * 140);
+    h += '<div class="tb" id="tb-'+t.id+'" style="flex-basis:min('+ancho+'px,86vw);max-width:'+ancho+'px">' +
       '<div class="tb-h"><span class="nm">'+esc(t.n)+'</span>' +
         '<button class="no-print" onclick="moverTabla(\''+t.id+'\',-1)" title="Izquierda">◀</button>' +
         '<button class="no-print" onclick="moverTabla(\''+t.id+'\',1)" title="Derecha">▶</button>' +
         '<button class="no-print" onclick="editarTabla(\''+t.id+'\')" title="Editar">✎</button></div>' +
-      '<div class="tb-cab"><span>Concepto</span><span>Dato</span></div>';
+      '<div class="tbsc"><div class="tbin" style="min-width:'+(26 + cols.length*120)+'px">' +
+      '<div class="tb-cab">' + cols.map(c =>
+        '<span class="hc"><input value="'+esc(c.n)+'" placeholder="Columna" ' +
+          'oninput="renCol(\''+t.id+'\',\''+c.id+'\',this.value)">' +
+          (cols.length > 1 ? '<button class="no-print" title="Quitar columna" onclick="borrarCol(\''+t.id+'\',\''+c.id+'\')">✕</button>' : '') +
+        '</span>').join('') + '<span class="sp"></span></div>';
     regs.forEach(r => {
-      h += '<div class="reg">' +
-        '<input class="a" value="'+esc(r.a)+'" placeholder="Concepto" data-r="'+r.id+'" data-f="a" oninput="editarReg(this)">' +
-        '<input class="b" value="'+esc(r.b)+'" placeholder="—" data-r="'+r.id+'" data-f="b" oninput="editarReg(this)">' +
-        '<button class="x no-print" onclick="borrarReg(\''+r.id+'\')">✕</button></div>';
+      h += '<div class="reg">' + cols.map(c =>
+        '<input class="cv" value="'+esc(valReg(r, c.id))+'" placeholder="—" data-r="'+r.id+'" data-f="'+c.id+'" oninput="editarReg(this)">'
+      ).join('') + '<button class="x no-print" onclick="borrarReg(\''+r.id+'\')">✕</button></div>';
     });
-    h += '<div class="tb-pie no-print"><button onclick="nuevoReg(\''+t.id+'\')">＋ Renglón</button></div></div>';
+    h += '</div></div><div class="tb-pie no-print">' +
+      '<button onclick="nuevoReg(\''+t.id+'\')">＋ Renglón</button>' +
+      '<button onclick="nuevaCol(\''+t.id+'\')">＋ Columna</button></div></div>';
   });
   box.innerHTML = h;
+}
+/* columnas: las tablas viejas traen Concepto y Dato (campos a y b) */
+const COLS_BASE = [{id:'a', n:'Concepto'}, {id:'b', n:'Dato'}];
+function colsDe(t){ return (Array.isArray(t.cols) && t.cols.length) ? t.cols : COLS_BASE; }
+function valReg(r, c){ return c==='a' ? (r.a||'') : c==='b' ? (r.b||'') : ((r.v && r.v[c]) || ''); }
+function tablaPorId(id){ return S.tablas.find(x => x.id===id && !x.del); }
+let colT = null;
+function renCol(tbid, cid, val){
+  const t = tablaPorId(tbid); if(!t) return;
+  t.cols = colsDe(t).map(c => c.id===cid ? {id:c.id, n:val} : c); t.mt = ahora();
+  clearTimeout(colT); colT = setTimeout(()=>tocar(), 400);
+}
+function nuevaCol(tbid){
+  const t = tablaPorId(tbid); if(!t) return;
+  const cols = colsDe(t).slice();
+  cols.push({id:'c'+uid(), n:'Columna '+(cols.length+1)});
+  t.cols = cols; t.mt = ahora(); tocar(); renderTablas();
+  setTimeout(()=>{
+    const ii = document.querySelectorAll('#tb-'+tbid+' .tb-cab input');
+    if(ii.length){ const u = ii[ii.length-1]; u.focus(); u.select(); }
+    const sc = document.querySelector('#tb-'+tbid+' .tbsc'); if(sc) sc.scrollLeft = sc.scrollWidth;
+  }, 60);
+}
+function borrarCol(tbid, cid){
+  const t = tablaPorId(tbid); if(!t) return;
+  const cols = colsDe(t), c = cols.find(x => x.id===cid);
+  if(!c || cols.length < 2) return;
+  if(!confirm('¿Quitar la columna «'+(c.n||'sin nombre')+'» y lo que tenga escrito?')) return;
+  t.cols = cols.filter(x => x.id!==cid); t.mt = ahora(); tocar(); renderTablas();
 }
 function nuevaTabla(){
   TB_ED = null;
@@ -1141,7 +1186,7 @@ function nuevoReg(tbid){
   S.regs.push({id:uid(), tb:tbid, a:'', b:'', o:sigOrden(l), mt:ahora()});
   tocar(); renderTablas();
   setTimeout(()=>{
-    const c = document.querySelectorAll('#tb-'+tbid+' .reg input.a');
+    const c = document.querySelectorAll('#tb-'+tbid+' .reg input.cv:first-child');
     if(c.length) c[c.length-1].focus();
   }, 60);
 }
@@ -1149,7 +1194,10 @@ let regT = null;
 function editarReg(inp){
   const r = S.regs.find(x=>x.id===inp.dataset.r);
   if(!r) return;
-  r[inp.dataset.f] = inp.value; r.mt = ahora();
+  const f = inp.dataset.f;
+  if(f==='a' || f==='b') r[f] = inp.value;
+  else r.v = Object.assign({}, r.v || {}, {[f]: inp.value});
+  r.mt = ahora();
   clearTimeout(regT); regT = setTimeout(()=>tocar(), 400);
 }
 function borrarReg(id){
@@ -1219,9 +1267,12 @@ function exportarExcel(lista, sufijo){
   for(const t of (filtrado ? [] : tablasDe())){
     extra += '<tr><td colspan="7"></td></tr>' +
       '<tr><td colspan="7" style="font-weight:bold;background:#E9F7EE">'+esc(t.n)+'</td></tr>';
+    const cols = colsDe(t);
+    extra += '<tr>' + cols.map(c => '<td style="font-weight:bold;background:#FDF6EC">'+esc(c.n)+'</td>').join('') + '</tr>';
     for(const r of regsDe(t.id)){
-      if(!String(r.a||'').trim() && !String(r.b||'').trim()) continue;
-      extra += '<tr><td>'+esc(r.a)+'</td><td colspan="6">'+esc(r.b)+'</td></tr>';
+      const vs = cols.map(c => valReg(r, c.id));
+      if(!vs.some(v => String(v).trim())) continue;
+      extra += '<tr>' + vs.map(v => '<td style="mso-number-format:\'@\'">'+esc(v)+'</td>').join('') + '</tr>';
     }
   }
 
@@ -1812,11 +1863,22 @@ function leerHojaDatos(nombre, celdas, R){
   const slug = sinAcento(nombre).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g,'').slice(0,30) || 'hoja';
   const tid = 'xt-' + slug;
   if(R.tablas.some(t => t.id === tid)) return;
-  R.tablas.push({id:tid, n:nombre, o:R.tablas.length});
+  const lista = Array.from(filas.entries()).sort((a,b) => a[0] - b[0]);
+  const c0 = Math.min.apply(null, celdas.map(c => c.c));
+  const nc = Math.max(2, Math.min(12, Math.max.apply(null, celdas.map(c => c.c)) - c0 + 1));
+  const cols = [{id:'a', n:'Concepto'}, {id:'b', n:'Dato'}];
+  for(let k = 3; k <= nc; k++) cols.push({id:'c' + k, n:'Columna ' + k});
+  R.tablas.push({id:tid, n:nombre, o:R.tablas.length, cols});
   let o = 0;
-  for(const [r, cs] of Array.from(filas.entries()).sort((a,b) => a[0] - b[0])){
-    cs.sort((a,b) => a.c - b.c);
-    R.regs.push({id: tid + '-' + r, tb: tid, a: cs[0].t.trim(), b: cs.slice(1).map(x => x.t.trim()).join(' · '), o: o++});
+  for(const [r, cs] of lista){
+    const reg = {id: tid + '-' + r, tb: tid, a:'', b:'', v:{}, o: o++};
+    for(const x of cs){
+      const k = x.c - c0 + 1, t = x.t.trim();
+      if(k === 1) reg.a = t; else if(k === 2) reg.b = t;
+      else if(k <= nc) reg.v['c' + k] = t;
+      else reg.v['c' + nc] = (reg.v['c' + nc] ? reg.v['c' + nc] + ' · ' : '') + t;
+    }
+    R.regs.push(reg);
   }
 }
 
@@ -2001,7 +2063,7 @@ async function ejecutarImport(){
     let o = sigOrden(tablasDe());
     for(const t of IMP.tablas){
       const x = S.tablas.find(y => y.id === t.id);
-      if(x){ x.n = t.n; delete x.del; x.mt = T; } else S.tablas.push({id:t.id, n:t.n, o:o++, mt:T});
+      if(x){ x.n = t.n; x.cols = t.cols; delete x.del; x.mt = T; } else S.tablas.push({id:t.id, n:t.n, cols:t.cols, o:o++, mt:T});
     }
     const rids = new Set(IMP.regs.map(r => r.id)), tids = new Set(IMP.tablas.map(t => t.id));
     S.regs.forEach(r => { if(!r.del && tids.has(r.tb) && /^xt-/.test(r.id) && !rids.has(r.id)){ r.del = true; r.mt = T; } });
