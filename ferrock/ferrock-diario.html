@@ -440,6 +440,10 @@ select.anio{
   <textarea id="ntTexto" placeholder="¿Qué pasó?"></textarea>
   <label class="lb" style="margin-top:12px">Etiqueta</label>
   <div class="etpick" id="ntEt"></div>
+  <div class="acts" id="ntMover">
+    <button class="btn gris" onclick="moverNota(-1)">↑ Subir</button>
+    <button class="btn gris" onclick="moverNota(1)">↓ Bajar</button>
+  </div>
   <div class="acts">
     <button class="btn gris" onclick="cerrarTodo()">Cancelar</button>
     <button class="btn rojo" id="ntBorrar" onclick="borrarNota()" style="display:none">Borrar</button>
@@ -884,6 +888,7 @@ function abrirNota(id){
   $('ntTexto').value = n.t; $('ntTexto').readOnly = ro;
   $('ntBorrar').style.display = ro ? 'none' : '';
   $('ntGuardar').style.display = ro ? 'none' : '';
+  $('ntMover').style.display = (ro || notasDe(n.d).length < 2) ? 'none' : '';
   const pick = v => { ET_SEL = v; pintarEtPick('ntEt', ET_SEL, pick); };
   pintarEtPick('ntEt', ET_SEL, ro ? (()=>{}) : pick);
   abrir('mdNota');
@@ -914,6 +919,17 @@ function borrarNota(){
   NOTA_ED.del = true; NOTA_ED.mt = ahora();
   indexar(); tocar(); cerrarTodo(); render();
   toast('Nota borrada');
+}
+
+/* ---------- mover una nota arriba o abajo dentro de su día ---------- */
+function moverNota(dir){
+  if(!NOTA_ED) return;
+  const l = notasDe(NOTA_ED.d).filter(n => !RO.has(n));
+  const i = l.indexOf(NOTA_ED), j = i + dir;
+  if(i < 0 || j < 0 || j >= l.length){ toast(dir < 0 ? 'Ya es la primera del día' : 'Ya es la última del día'); return; }
+  l.splice(j, 0, l.splice(i, 1)[0]);
+  l.forEach((n, k) => { if(n.o !== k){ n.o = k; n.mt = ahora(); } });
+  indexar(); tocar(); render();
 }
 
 /* ---------- navegacion ---------- */
