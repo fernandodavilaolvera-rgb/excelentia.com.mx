@@ -383,6 +383,7 @@ select.anio{
   <button onclick="accEtiquetas()">🎨 Mis etiquetas</button>
   <button onclick="accIrFecha()">📅 Ir a una fecha</button>
   <div class="sep"></div>
+  <button onclick="exportarExcel()">⤓ Exportar a Excel</button>
   <button onclick="accRespaldo()">💾 Respaldo</button>
   <button onclick="accEnlace()">🔗 Mi enlace</button>
   <button onclick="accEspacio()">🔑 Entrar a otro espacio</button>
@@ -467,7 +468,10 @@ select.anio{
 <div class="modal no-print" id="mdResp">
   <h3 class="fk">💾 Respaldo</h3>
   <div class="tip" style="margin:0 0 11px">Baja todo tu diario como archivo, o restaura uno.</div>
-  <div class="acts"><button class="btn" onclick="bajarResp()">⤓ Bajar respaldo</button></div>
+  <div class="acts">
+    <button class="btn gris" onclick="exportarExcel()">⤓ Excel</button>
+    <button class="btn" onclick="bajarResp()">⤓ Respaldo JSON</button>
+  </div>
   <label class="lb" style="margin-top:14px">Restaurar (pega el contenido)</label>
   <textarea id="rsTxt" placeholder='{"notas":[…]}'></textarea>
   <div class="acts">
@@ -1035,6 +1039,63 @@ function irEspacio(){
   location.href = location.pathname + '?d=' + c;
 }
 function accRespaldo(){ cerrarTodo(); document.getElementById('rsTxt').value=''; abrir('mdResp'); }
+/* ---- exportar a Excel ----
+   Se genera un .xls que por dentro es una tabla; Excel lo abre de frente,
+   con acentos y sin preguntar por separadores. Una fila por nota. */
+function exportarExcel(){
+  const vivas = S.notas.filter(n => !n.del)
+    .sort((a,b) => a.d.localeCompare(b.d) || (a.o||0)-(b.o||0));
+  if(!vivas.length){ toast('Todavía no hay nada que exportar', true); return; }
+
+  const enc = ['Fecha','Año','Mes','Día','Semana','Nota','Etiqueta'];
+  let filas = '';
+  for(const n of vivas){
+    const d = deISO(n.d), e = n.e ? etDe(n.e) : null;
+    const c = [
+      n.d,
+      d.getFullYear(),
+      MESES[d.getMonth()],
+      DIAS[d.getDay()],
+      semanaISO(d),
+      n.t,
+      e ? e.n : ''
+    ];
+    filas += '<tr>' + c.map((v,i) =>
+      '<td'+(i===5?' style="mso-number-format:\'@\'"':'')+'>'+esc(String(v))+'</td>').join('') + '</tr>';
+  }
+
+  /* las tablas de consulta van en la misma hoja, abajo */
+  let extra = '';
+  for(const t of tablasDe()){
+    extra += '<tr><td colspan="7"></td></tr>' +
+      '<tr><td colspan="7" style="font-weight:bold;background:#E9F7EE">'+esc(t.n)+'</td></tr>';
+    for(const r of regsDe(t.id)){
+      if(!String(r.a||'').trim() && !String(r.b||'').trim()) continue;
+      extra += '<tr><td>'+esc(r.a)+'</td><td colspan="6">'+esc(r.b)+'</td></tr>';
+    }
+  }
+
+  const html =
+    '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">' +
+    '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>' +
+    '<x:Name>Diario</x:Name><x:WorksheetOptions><x:FreezePanes/><x:FrozenNoSplit/>' +
+    '<x:SplitHorizontalPane>1</x:SplitHorizontalPane><x:TopRowBottomPane>1</x:TopRowBottomPane>' +
+    '<x:ActivePane>2</x:ActivePane></x:WorksheetOptions></x:ExcelWorksheet>' +
+    '</x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>' +
+    '<table border="1"><thead><tr>' +
+    enc.map(h=>'<th style="background:#0B8A45;color:#fff;font-weight:bold">'+h+'</th>').join('') +
+    '</tr></thead><tbody>' + filas + extra + '</tbody></table></body></html>';
+
+  const blob = new Blob(['\ufeff' + html], {type:'application/vnd.ms-excel;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'diario-' + hoyISO() + '.xls';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  cerrarTodo();
+  toast(vivas.length + ' notas exportadas');
+}
+
 function bajarResp(){
   const blob = new Blob([JSON.stringify(S, null, 1)], {type:'application/json'});
   const a = document.createElement('a');
