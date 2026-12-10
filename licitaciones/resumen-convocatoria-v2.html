@@ -355,6 +355,7 @@
       <div class="acciones no-print">
         <button class="btn btn-pri" id="btnCopiarM" disabled>Copiar matriz</button>
         <button class="btn btn-sec" id="btnWordM" disabled>Guardar en Word</button>
+        <button class="btn btn-sec btn-anexos" id="btnAnexosM" title="Una hoja por cada tabla de los anexos en Word, Excel y escaneos">Bajar anexos en Excel</button>
       </div>
     </div>
   </section>
@@ -372,6 +373,7 @@
         <button class="btn btn-pri" id="btnCopiar">Copiar correo</button>
         <button class="btn btn-sec" id="btnCopiarAsunto">Copiar asunto</button>
         <button class="btn btn-sec" id="btnWord">Guardar en Word</button>
+        <button class="btn btn-sec btn-anexos" id="btnAnexos" title="Una hoja por cada tabla de los anexos en Word, Excel y escaneos">Bajar anexos en Excel</button>
         <button class="btn btn-sec" disabled title="Próximamente">Enviar por correo (próximamente)</button>
       </div>
       <div class="acciones no-print">
@@ -782,6 +784,68 @@ async function preparar(lista, avisar = () => {}) {
   if (!salida.length) throw new Error('No encontramos documentos que se puedan leer');
   return salida;
 }
+
+// ===== Anexos en Excel: una hoja por cada tabla encontrada en los documentos (Word, Excel y escaneos) =====
+const cargarExcelJS = () => cargarScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', () => window.ExcelJS);
+async function bajarAnexos(btn) {
+  if (!trabajoActual) return toast('Primero genera o abre un resumen');
+  const txt0 = btn.textContent;
+  try {
+    btn.disabled = true; btn.textContent = 'Preparando Excel…';
+    const j = await llamar('anexos', { trabajo: trabajoActual });
+    const tablas = j.tablas || [];
+    if (!tablas.length) return toast('No encontramos tablas en los anexos de este resumen; si es anterior al 10 de diciembre, vuelve a generarlo para tenerlas');
+    await cargarExcelJS();
+    const wb = new ExcelJS.Workbook(); wb.creator = 'ExcelentIA';
+    const azul = 'FF1A3A6B', cab = 'FFDCE8F7', borde = { style: 'thin', color: { argb: 'FFDDE1E9' } };
+    const ind = wb.addWorksheet('Índice', { views: [{ state: 'frozen', ySplit: 3 }] });
+    ind.columns = [{ width: 6 }, { width: 44 }, { width: 60 }, { width: 22 }, { width: 12 }];
+    ind.getCell('A1').value = 'Tablas de los anexos · ' + ((resultado && resultado.asunto) || '').split('|')[0].trim();
+    ind.getCell('A1').font = { bold: true, size: 13, color: { argb: azul } };
+    const h = ind.getRow(3); ['#', 'Documento', 'Tabla', 'Hoja', 'Renglones'].forEach((v, i) => { const c = h.getCell(i + 1); c.value = v; c.font = { bold: true, color: { argb: azul } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cab } }; c.border = { top: borde, bottom: borde, left: borde, right: borde }; });
+    const usados = new Set(['índice']);
+    const nombreHoja = (t, n) => { let b = String(t || 'Tabla').replace(/[\\\/\?\*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Tabla'; let k = b, i = 2; while (usados.has(k.toLowerCase())) k = b.slice(0, 24) + ' (' + i++ + ')'; usados.add(k.toLowerCase()); return k; };
+    tablas.forEach((t, n) => {
+      const filas = (t.tabla && t.tabla.filas) || []; const merges = (t.tabla && t.tabla.merges) || [];
+      const r0 = (filas[0] || []).map(v => String(v || '').trim());
+      const repetido = tablas.filter(x => x.nombre === t.nombre).length > 1;
+      const llenas0 = r0.filter(v => v && v !== t.nombre); const sub = repetido ? String((llenas0.length >= 2 ? llenas0[1] : llenas0[0]) || '').replace(/\n/g, ' ').slice(0, 80) : '';
+      const titulo = sub ? (t.nombre || 'Tabla') + ' · ' + sub : (t.nombre || 'Tabla');
+      const hoja = nombreHoja(sub || t.nombre, n);
+      const ws = wb.addWorksheet(hoja, { views: [{ state: 'frozen', ySplit: 4 }] });
+      ws.getCell('A1').value = titulo; ws.getCell('A1').font = { bold: true, size: 12, color: { argb: azul } };
+      ws.getCell('A2').value = 'Documento: ' + (t.documento || '') + (t.tabla && t.tabla.recortada ? ' · tabla recortada a 3,000 renglones' : ''); ws.getCell('A2').font = { italic: true, size: 9, color: { argb: 'FF8A90A0' } };
+      const ancho = Math.max(1, ...filas.map(f => f.length));
+      const largo = new Array(ancho).fill(8);
+      filas.forEach((f, r) => {
+        const row = ws.getRow(r + 4);
+        for (let c = 0; c < ancho; c++) {
+          const v = f[c] === undefined ? '' : f[c];
+          const cel = row.getCell(c + 1);
+          cel.value = (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && !/^0\d/.test(v) && v.length < 15) ? Number(v) : v;
+          cel.alignment = { wrapText: true, vertical: 'top' };
+          cel.border = { top: borde, bottom: borde, left: borde, right: borde };
+          if (r === 0) { cel.font = { bold: true, color: { argb: azul } }; cel.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: cab } }; }
+          const L = String(v).split('\n').reduce((a, x) => Math.max(a, x.length), 0); if (L > largo[c]) largo[c] = L;
+        }
+      });
+      largo.forEach((L, c) => { ws.getColumn(c + 1).width = Math.min(50, Math.max(8, L + 2)); });
+      merges.forEach(m => { try { ws.mergeCells(m[0] + 4, m[1] + 1, m[2] + 4, m[3] + 1); } catch (e) {} });
+      const ri = ind.getRow(n + 4);
+      [n + 1, t.documento || '', titulo, { text: hoja, hyperlink: "#'" + hoja + "'!A1" }, filas.length].forEach((v, i) => { const c = ri.getCell(i + 1); c.value = v; c.border = { top: borde, bottom: borde, left: borde, right: borde }; c.alignment = { wrapText: true, vertical: 'top' }; if (i === 3) c.font = { color: { argb: 'FF1E5096' }, underline: true }; });
+    });
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement('a');
+    const base = ((resultado && resultado.asunto) || 'anexos').split('|')[0].replace(/RESUMEN DE (LICITACIÓN|SOLICITUD DE COTIZACIÓN) NO\.\s*/i, '').trim().replace(/[^\w\-]+/g, '_');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `Anexos_${base || 'licitacion'}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(`Excel listo: ${tablas.length} tabla${tablas.length === 1 ? '' : 's'}`);
+  } catch (e) { toast(e.message); } finally { btn.disabled = false; btn.textContent = txt0; }
+}
+$('btnAnexos').onclick = e => bajarAnexos(e.currentTarget);
+$('btnAnexosM').onclick = e => bajarAnexos(e.currentTarget);
 
 // Word (.docx) generado en el navegador
 function cargarDocx() {
