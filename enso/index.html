@@ -381,7 +381,7 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
     'Actualizar': '更新', 'Viajes activos': '進行中の旅行', 'Alertas': 'アラート', 'Atención': '対応', 'Respuestas por revisar': '確認待ちの返信',
     'Motor comercial': '営業エンジン', 'Acercamientos por aprobar': '承認待ちのアプローチ', 'Prospectos y su calificación': '見込み客と評価',
     'Agregar prospecto': '見込み客を追加', 'Operación': 'オペレーション', 'Pendientes del equipo': 'チームの保留事項', 'Memoria': 'メモリー',
-    'Viajes por etapa': '段階別の旅行', 'Viajes por mes': '月別の旅行', 'Por etapa': '段階別', 'Por mes': '月別', 'Sin fechas todavía': '日程未定', 'Fechas pasadas · revisar': '過去の日程・要確認', 'pendientes abiertos': '件の未完了', 'Sin pendientes abiertos': '未完了なし', 'Asignar folio': 'フォリオを設定', 'Corregir folio': 'フォリオを修正', 'Folio ENSO': 'ENSOフォリオ', 'El folio anterior queda como referencia del viaje.': '以前のフォリオは参照として残ります。', 'Cargando la memoria…': '読み込み中…',
+    'Viajes por etapa': '段階別の旅行', 'Reuniones': '打ち合わせ', 'Agendar reunión': '打ち合わせを予約', 'Sin reuniones agendadas.': '予約済みの打ち合わせはありません。', 'Horarios libres': '空き時間', 'hora de Japón': '日本時間', 'Título': '件名', 'Invitados (correos separados por coma)': '招待者（メールをカンマ区切りで）', 'Apartar': '予約する', 'Cancelar reunión': '打ち合わせをキャンセル', 'En el calendario': 'カレンダー登録済み', 'Por registrar en el calendario': 'カレンダー登録待ち', 'El calendario todavía no está activo: la reunión queda apartada en la memoria y se registrará cuando se active.': 'カレンダーはまだ有効ではありません。打ち合わせはメモリーに予約され、有効化後に登録されます。', 'Buscando horarios libres…': '空き時間を検索中…', 'No hay horarios libres en las próximas semanas.': '今後数週間に空き時間がありません。', 'Viajes por mes': '月別の旅行', 'Por etapa': '段階別', 'Por mes': '月別', 'Sin fechas todavía': '日程未定', 'Fechas pasadas · revisar': '過去の日程・要確認', 'pendientes abiertos': '件の未完了', 'Sin pendientes abiertos': '未完了なし', 'Asignar folio': 'フォリオを設定', 'Corregir folio': 'フォリオを修正', 'Folio ENSO': 'ENSOフォリオ', 'El folio anterior queda como referencia del viaje.': '以前のフォリオは参照として残ります。', 'Cargando la memoria…': '読み込み中…',
     'ENSO OS · datos en vivo de la memoria empresarial. Ningún correo sale sin aprobación humana.': 'ENSO OS ・ 企業メモリーのライブデータ。人の承認なしにメールが送信されることはありません。',
     'Situación': '状況', 'Impacto': '影響', 'Recomendación': '推奨', 'Decisión': '判断', 'Para dirección': '経営向け', 'Para operaciones': 'オペレーション向け',
     'Nivel': 'レベル', 'Atendida': '対応済み', 'Descartar': '却下', 'Resuelta': '解決済み', 'Todas': 'すべて', 'Asignar folio': 'フォリオを設定',
@@ -771,6 +771,14 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
       dato('Referencias anteriores', (v.alias || []).join(', ')) + dato('Correos ligados', String(v.total_correos || 0)) + '</dl>';
     if ((v.intereses || []).length) h += '<div class="ficha-sec"><h4>' + L('Intereses') + '</h4><div class="chips">' + v.intereses.map(function (i) { return '<span class="chip">' + esc(i) + '</span>'; }).join('') + '</div></div>';
     if ((v.participantes || []).length) h += '<div class="ficha-sec"><h4>' + L('Personas en el viaje') + '</h4><div class="chips">' + v.participantes.map(function (p) { return '<span class="chip">' + esc(p.nombre) + kana(p.kana) + (p.rol && p.rol !== 'otro' ? ' · ' + esc((ja && ROL_PART_JA[p.rol]) || ROL_PART[p.rol] || p.rol) : '') + '</span>'; }).join('') + '</div></div>';
+    var rs = v.reuniones || [];
+    h += '<div class="ficha-sec"><h4>' + L('Reuniones') + ' · ' + rs.length + ' <button type="button" class="btn btn-terciario btn-chico ficha-etapa" data-agendar="' + esc(v.id) + '">' + L('Agendar reunión') + '</button></h4>' +
+      (rs.length ? '<ul class="ficha-lista">' + rs.map(function (x) {
+        return '<li><span><strong>' + esc(fechaHora(x.inicio)) + '</strong> · ' + L('hora de Japón') + ' · ' + esc(x.titulo || '') + '</span><span class="meta">' +
+          L(x.en_calendario ? 'En el calendario' : 'Por registrar en el calendario') + (x.liga ? ' · <a href="' + esc(x.liga) + '" target="_blank" rel="noopener">Meet</a>' : '') +
+          ((x.invitados || []).length ? ' · ' + esc(x.invitados.join(', ')) : '') +
+          ' <button type="button" class="btn btn-terciario btn-chico ficha-etapa" data-cancelar-reunion="' + esc(x.id) + '" data-viaje-id="' + esc(v.id) + '">' + L('Cancelar reunión') + '</button></span></li>';
+      }).join('') + '</ul>' : '<div class="meta">' + L('Sin reuniones agendadas.') + '</div>') + '</div>';
     h += '<div class="ficha-sec"><h4>' + L('Pendientes abiertos') + ' · ' + (v.pendientes || []).length + '</h4>' +
       ((v.pendientes || []).length ? '<ul class="ficha-lista">' + v.pendientes.map(function (p) {
         var t = (ja && p.titulo_ja) || p.titulo;
@@ -957,6 +965,45 @@ body.solo-lectura .acciones,body.solo-lectura .tarea-acciones,body.solo-lectura 
           if (ok) abrirFicha(id);
         });
       });
+  });
+
+  // ---------- agendar reunión desde la ficha ----------
+  document.addEventListener('click', async function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-agendar]');
+    if (!b) return;
+    var id = b.getAttribute('data-agendar'), ja = verJapones(), v = estado.ficha || {};
+    abrirDialogo('<h3>' + L('Agendar reunión') + '</h3><div class="cargando">' + L('Buscando horarios libres…') + '</div>');
+    try {
+      var j = await api({ accion: 'horarios', token: estado.token });
+      if (!j.ok) { aviso(j.error || 'No se pudo consultar', true); cerrarDialogo(); return; }
+      var hs = j.horarios || [];
+      var opciones = hs.map(function (x, i) {
+        return '<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="radio" name="slot" style="width:auto;flex:none;margin:0;padding:0;border:none;box-shadow:none" value="' + esc(x.inicio) + '"' + (i === 0 ? ' checked' : '') + '> <span><strong>' + esc(x.tokio) + '</strong> ' + L('hora de Japón') + ' <span class="meta">· CDMX ' + esc(x.cdmx) + '</span></span></label>';
+      }).join('');
+      abrirDialogo('<h3>' + L('Agendar reunión') + '</h3>' +
+        (j.calendario_activo ? '' : '<p class="meta">' + L('El calendario todavía no está activo: la reunión queda apartada en la memoria y se registrará cuando se active.') + '</p>') +
+        '<div class="campo"><span class="etiqueta">' + L('Horarios libres') + '</span><div style="max-height:260px;overflow:auto">' + (opciones || '<p class="meta">' + L('No hay horarios libres en las próximas semanas.') + '</p>') + '</div></div>' +
+        '<div class="campo"><label class="etiqueta" for="r-tit">' + L('Título') + '</label><input id="r-tit" type="text" value="' + esc('ENSO Japan · ' + (v.folio || limpiarNombreViaje(v.nombre, v.folio))) + '"></div>' +
+        '<div class="campo"><label class="etiqueta" for="r-inv">' + L('Invitados (correos separados por coma)') + '</label><input id="r-inv" type="text" placeholder="advisor@agencia.com"></div>' +
+        '<div class="acciones"><button type="button" class="btn btn-primario" id="dlg-ok"' + (hs.length ? '' : ' disabled') + '>' + L('Apartar') + '</button><button type="button" class="btn btn-terciario" id="dlg-no">' + L('Cancelar') + '</button></div>',
+        function () {
+          $('dlg-ok').addEventListener('click', async function () {
+            var sel = document.querySelector('input[name="slot"]:checked'); if (!sel) return;
+            var inv = $('r-inv').value.split(',').map(function (x) { return x.trim(); }).filter(function (x) { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x); });
+            var ok = await accion({ accion: 'agendar', oportunidad_id: id, inicio: sel.value, titulo: $('r-tit').value, invitados: inv }, $('dlg-ok'));
+            if (ok) abrirFicha(id);
+          });
+        });
+    } catch (e) { if (e.message !== 'sesion') { aviso('Error de conexión; intenta de nuevo.', true); cerrarDialogo(); } }
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-cancelar-reunion]');
+    if (!b) return;
+    var rid = b.getAttribute('data-cancelar-reunion'), vid = b.getAttribute('data-viaje-id');
+    confirmar(L('Cancelar reunión'), verJapones() ? 'この打ち合わせをキャンセルします。' : 'La reunión se cancela; si ya estaba en el calendario, también se quita de ahí.', L('Cancelar reunión'), async function () {
+      var ok = await accion({ accion: 'cancelar_reunion', id: rid });
+      if (ok) abrirFicha(vid);
+    });
   });
 
   // ---------- asignar o corregir folio desde la ficha ----------
