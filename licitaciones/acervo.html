@@ -131,6 +131,21 @@ h2[id]{scroll-margin-top:16px}
 
 .mod input{margin-right:.3rem}
 #cands .mod{border:1px solid #eef1f6;border-radius:8px;margin-bottom:.35rem;padding:.5rem .6rem}
+.fm{display:inline-block;width:15px;height:15px;vertical-align:middle}
+.leyfm{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:12px;color:#4a5068;margin-top:.6rem;padding-top:.5rem;border-top:1px solid #eef1f6}
+.leyfm span{display:inline-flex;align-items:center;gap:.3rem}
+th.ord{cursor:pointer;white-space:nowrap;user-select:none}
+th.ord:after{content:' ↕';color:#8a90a0;font-weight:400}
+th.ord.asc:after{content:' ↑';color:#1a3a6b}th.ord.desc:after{content:' ↓';color:#1a3a6b}
+tr.vrow{cursor:pointer}tr.vrow:hover td{background:#e8f0fb}
+tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
+.vdet h4{margin:.2rem 0 .3rem;font-size:12.5px;color:#1a3a6b;break-after:avoid}
+.vdet ul{margin:0 0 .5rem;padding-left:1.1rem}
+.vdet li{font-size:12px}
+.grp{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:.05rem .4rem;background:#dce8f7;color:#1a3a6b;margin-right:.25rem}
+.grp.rev{background:#fff1d9;color:#9a5b00}
+.usr td select,.usr td input[type=text]{font-family:inherit;font-size:12.5px;padding:.3rem .4rem;border:1px solid #dde1e9;border-radius:6px;max-width:100%}
+.temp{font-family:monospace;font-size:16px;font-weight:700;letter-spacing:1px;background:#fff;border:1px dashed #1a3a6b;border-radius:6px;padding:.2rem .5rem}
 </style>
 </head>
 <body>
@@ -152,17 +167,13 @@ h2[id]{scroll-margin-top:16px}
 
 <section id="acceso">
  <div class="card"><div class="card-h">Acceso</div><div class="card-b">
-  <p style="margin-top:0">Escriban la clave y su nombre; el nombre queda registrado en cada aprobación.</p>
-  <div class="filtros">
-   <input type="password" id="clave" placeholder="Clave de acceso" style="flex:0 1 200px" onkeydown="if(event.key==='Enter')entrar()">
-   <input id="usuario" placeholder="Su nombre" style="flex:1 1 200px" onkeydown="if(event.key==='Enter')entrar()">
-   <button onclick="entrar()">Entrar</button>
-  </div>
-  <div id="estadoAcceso" style="font-size:12.5px;color:#4a5068"></div>
+  <p style="margin-top:0">Cada persona entra con su usuario y su contraseña; lo que aprueba o da de alta queda registrado con su nombre.</p>
+  <button onclick="arrancar()">Entrar</button>
+  <div id="estadoAcceso" style="font-size:12.5px;color:#4a5068;margin-top:.4rem"></div>
  </div></div>
 </section>
 
-<nav id="menu" class="no-print" style="display:none"><div class="menu-t">Secciones</div><a href="#s-hoy" data-s="s-hoy">El acervo hoy</a><a href="#s-subir" data-s="s-subir">Subir y actualizar</a><a href="#s-vence" data-s="s-vence">Vence en 90 días</a><a href="#s-amparan" data-s="s-amparan">Más productos amparan</a><a href="#s-explorar" data-s="s-explorar">Explorar por producto</a><a href="#s-paquete" data-s="s-paquete">Paquete documental</a><a href="#s-alta" data-s="s-alta">Dar de alta</a></nav>
+<nav id="menu" class="no-print" style="display:none"><div class="menu-t">Secciones</div><a href="#s-hoy" data-s="s-hoy">El acervo hoy</a><a href="#s-subir" data-s="s-subir" class="sol-doc">Subir y actualizar</a><a href="#s-vence" data-s="s-vence">Vencimientos</a><a href="#s-explorar" data-s="s-explorar">Explorar por producto</a><a href="#s-paquete" data-s="s-paquete">Paquete documental</a><a href="#s-alta" data-s="s-alta" class="sol-doc">Dar de alta</a><a href="#s-usuarios" data-s="s-usuarios" class="sol-admin">Usuarios y permisos</a></nav>
 <div id="app" style="display:none">
 <section>
  <h2 id="s-hoy">1. El acervo hoy</h2>
@@ -174,7 +185,7 @@ h2[id]{scroll-margin-top:16px}
  </div></div>
 </section>
 
-<section class="no-print">
+<section class="no-print sol-doc">
  <h2 id="s-subir">2. Subir y actualizar un documento</h2>
  <p>Suban uno o varios PDF; la IA los lee uno por uno, los compara contra el acervo y propone qué documento actualizar o si es uno nuevo. Revisen cada uno, corrijan lo necesario y aprueben: la actualización llega a todos los modelos ligados.</p>
  <div class="card"><div class="card-b">
@@ -192,31 +203,35 @@ h2[id]{scroll-margin-top:16px}
 </section>
 
 <section>
- <h2 id="s-vence">3. Lo que vence en los próximos 90 días</h2>
- <p>El aviso es por documento: una sola renovación resuelve todos los modelos que ampara.</p>
- <div class="card"><div class="tw"><table><thead><tr><th>Vence</th><th>Documento</th><th>Fabricante</th><th>Modelos</th><th class="no-print"></th></tr></thead><tbody id="vence"></tbody></table></div></div>
-</section>
-
-<section>
- <h2 id="s-amparan">4. Los documentos que más productos amparan</h2>
- <div class="card"><div class="tw"><table><thead><tr><th>Documento</th><th>Fabricante</th><th>Modelos</th><th>Estado</th></tr></thead><tbody id="topDocs"></tbody></table></div></div>
+ <h2 id="s-vence">3. Lo que vence en los próximos días</h2>
+ <p>El aviso es por documento: una sola renovación resuelve todos los productos que ampara. Den clic en un renglón para ver los productos; marquen los que quieran exportar o enviar por correo.</p>
+ <div class="filtros no-print">
+  <input id="v_q" placeholder="Buscar documento, número, fabricante o producto…" oninput="pintaVence()">
+  <select id="v_tipo" onchange="pintaVence()"><option value="">Todos los documentos</option></select>
+  <select id="v_fab" onchange="pintaVence()"><option value="">Todos los fabricantes</option></select>
+  <select id="v_dias" onchange="pintaVence()"><option value="30">30 días</option><option value="60">60 días</option><option value="90" selected>90 días</option><option value="180">180 días</option></select>
+ </div>
+ <div class="acc no-print" style="margin:0 0 .6rem"><button class="sec" onclick="exportarVence()">Exportar a Excel</button><button class="sec" onclick="correoVence()">Enviar por correo</button><span id="v_sel" style="font-size:12.5px;color:#4a5068;align-self:center"></span></div>
+ <div class="card"><div class="tw"><table><thead><tr><th class="no-print" style="width:26px"><input type="checkbox" id="v_todos" onchange="selTodosVence(this.checked)" title="Seleccionar todos"></th><th class="ord" data-c="f">Vence</th><th class="ord" data-c="dias">Días</th><th class="ord" data-c="doc">Documento</th><th class="ord" data-c="num">Número</th><th class="ord" data-c="fab">Fabricante</th><th class="ord" data-c="n">Productos</th><th class="no-print"></th></tr></thead><tbody id="vence"></tbody></table></div></div>
+ <div id="v_est" style="font-size:12px;color:#8a90a0"></div>
 </section>
 
 <section class="no-print">
- <h2 id="s-explorar">5. Explorar por producto</h2>
- <p>Cada cuadrito es un documento con su color de estado; den clic en el producto para ver el detalle.</p>
+ <h2 id="s-explorar">4. Explorar por producto</h2>
+ <p>Cada figura es un documento: la forma dice de qué familia es y el color su estado; den clic en el producto para ver el detalle.</p>
  <div class="filtros">
   <input id="q" placeholder="Buscar modelo, descripción o marca…" oninput="pinta()">
   <select id="fm" onchange="pinta()"><option value="">Todas las marcas</option></select>
   <select id="fe" onchange="pinta()"><option value="">Todos los estados</option><option value="ven">Con vencidos</option><option value="ren">Por renovar</option><option value="pdef">Sin documento</option><option value="ok">Todo vigente</option></select>
   <select id="ft" onchange="pinta()"><option value="">Equipos y consumibles</option><option value="E">Equipos</option><option value="C">Consumibles</option></select>
+  <select id="fg" onchange="pinta()"><option value="">Todos los grupos de uso</option></select>
  </div>
- <div class="card"><div class="card-b" style="padding-top:.2rem"><div id="cuenta" style="font-size:12px;color:#8a90a0;padding:.4rem 0"></div><div id="lista"></div><div class="mas"><button class="sec" id="btnMas" onclick="lim+=40;pinta(true)">Ver más</button></div></div></div>
+ <div class="card"><div class="card-b" style="padding-top:.2rem"><div id="cuenta" style="font-size:12px;color:#8a90a0;padding:.4rem 0"></div><div id="lista"></div><div class="mas"><button class="sec" id="btnMas" onclick="lim+=40;pinta(true)">Ver más</button></div><div class="leyfm" id="leyFormas"></div></div></div>
 </section>
 
 <section class="no-print">
- <h2 id="s-paquete">6. Paquete documental</h2>
- <p>Elijan los productos de una licitación y descarguen en un ZIP sus documentos, cada uno una sola vez aunque ampare varios productos. El ZIP trae un índice en Excel con el estado de cada documento y lo que falta o está vencido.</p>
+ <h2 id="s-paquete">5. Paquete documental</h2>
+ <p>Elijan los productos de una licitación y descarguen un ZIP con una carpeta por producto y sus documentos ordenados por parejas; si un documento ampara varios productos, se copia en la carpeta de cada uno. El ZIP trae un índice en Excel con el estado de cada documento y lo que falta o está vencido.</p>
  <div class="card"><div class="card-b">
   <div class="filtros"><input id="pq_q" placeholder="Buscar modelo, descripción o marca para agregar…" oninput="pqBuscar()"></div>
   <div id="pq_sug"></div>
@@ -229,8 +244,8 @@ h2[id]{scroll-margin-top:16px}
  </div></div>
 </section>
 
-<section class="no-print">
- <h2 id="s-alta">7. Dar de alta un producto</h2>
+<section class="no-print sol-doc">
+ <h2 id="s-alta">6. Dar de alta un producto</h2>
  <p>Para modelos nuevos: capturen los datos y marquen los documentos que le aplican. Proponemos los que suelen pedirse para ese tipo de producto; ajústenlos si hace falta. Después, cada documento se sube en la sección 2.</p>
  <div class="card"><div class="card-b">
   <div class="filtros">
@@ -250,10 +265,24 @@ h2[id]{scroll-margin-top:16px}
   <div id="a_res"></div>
  </div></div>
 </section>
+<section class="no-print sol-admin">
+ <h2 id="s-usuarios">7. Usuarios y permisos</h2>
+ <p>Cada persona tiene su usuario; el perfil decide qué puede hacer. <b>Administrador</b>: todo, más dar de alta usuarios, cambiar perfiles y restablecer contraseñas. <b>Documentación Pharmacur</b>: sube, aprueba documentos y da de alta productos. <b>Licitaciones</b> y <b>Consulta</b>: consultan el acervo, ven los PDF, arman paquetes y usan el resumen de convocatoria.</p>
+ <div class="card"><div class="card-h">Nueva cuenta</div><div class="card-b">
+  <div class="filtros"><input id="u_nombre" placeholder="Nombre completo"><input id="u_usuario" placeholder="Usuario (ej. kabarca)" autocapitalize="none"></div>
+  <div class="filtros"><input id="u_correo" placeholder="Correo"><input id="u_area" placeholder="Área (ej. Licitaciones)"><select id="u_perfil"><option value="consulta">Consulta</option><option value="licitaciones">Licitaciones</option><option value="documentacion">Documentación Pharmacur</option><option value="administrador">Administrador</option></select></div>
+  <div class="acc"><button id="btnNuevoUsr" onclick="nuevoUsuario()">Crear cuenta</button></div>
+  <div id="u_res"></div>
+ </div></div>
+ <div class="card"><div class="tw"><table class="usr"><thead><tr><th>Nombre</th><th>Usuario</th><th>Perfil</th><th>Activo</th><th>Último acceso</th><th></th></tr></thead><tbody id="usuarios"></tbody></table></div></div>
+ <div class="acc"><button class="sec" onclick="verBitacora()">Ver bitácora de movimientos</button></div>
+ <div id="bitacora"></div>
+</section>
 </div>
 </main>
-<footer>Información confidencial de Pharmacur; se consulta solo con clave. ExcelentIA · excelentia.com.mx</footer>
+<footer>Información confidencial de Pharmacur; se consulta solo con usuario y contraseña. ExcelentIA · excelentia.com.mx</footer>
 
+<script src="lib/cuenta.js"></script>
 <script>
 const API='https://n8n.excelentia.com.mx/webhook/acervo-api';
 const LEER='https://n8n.excelentia.com.mx/webhook/acervo-leer-documento';
@@ -268,23 +297,23 @@ const TIPO=id=>A.tipos[id]?A.tipos[id][1]:'';
 const norm=t=>String(t||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]+/g,' ').trim();
 const txt=v=>v==null?'':(typeof v==='object'?Object.values(v).filter(Boolean).join(', '):String(v));
 const verLink=doc=>doc&&doc.dr?`<a class="liga" href="#" onclick="event.preventDefault();event.stopPropagation();verPdf(${doc.k})">Ver PDF</a>`:'';
-async function verPdf(id){const w=window.open('about:blank','_blank');try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,accion:'pdf',datos:{documento_id:id}})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'sin archivo');if(w)w.location=j.url;else location.href=j.url}catch(e){if(w)w.close();alert('No se pudo abrir el PDF: '+e.message)}}
-try{CLAVE=localStorage.getItem('licit_clave')||'';USR=localStorage.getItem('acervo_usuario')||''}catch(e){}
-document.getElementById('clave').value=CLAVE;document.getElementById('usuario').value=USR;
+async function verPdf(id){const w=window.open('about:blank','_blank');try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CUENTA.token,accion:'pdf',datos:{documento_id:id}})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'sin archivo');if(w)w.location=j.url;else location.href=j.url}catch(e){if(w)w.close();alert('No se pudo abrir el PDF: '+e.message)}}
 
 async function api(body){
- const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({clave:CLAVE},body))});
- const j=await r.json();if(!j.ok)throw new Error(j.error||'No se pudo completar');return j;
+ try{return await CUENTA.api(body)}
+ catch(e){if(e.sinSesion){document.getElementById('app').style.display='none';document.getElementById('menu').style.display='none';document.getElementById('acceso').style.display='';document.getElementById('estadoAcceso').textContent='Tu sesión terminó; vuelve a entrar.'}throw e}
 }
-async function entrar(){
- CLAVE=document.getElementById('clave').value.trim();USR=document.getElementById('usuario').value.trim();
+async function arrancar(){
  const st=document.getElementById('estadoAcceso');
- if(!CLAVE||!USR){st.textContent='Escriban la clave y su nombre.';return}
- st.textContent='Cargando el acervo…';
  try{
+  const u=await CUENTA.asegurar();USR=u.nombre;
+  st.textContent='Cargando el acervo…';
   const j=await api({accion:'resumen'});
-  try{localStorage.setItem('licit_clave',CLAVE);localStorage.setItem('acervo_usuario',USR)}catch(e){}
-  cargar(j.acervo);document.getElementById('acceso').style.display='none';document.getElementById('app').style.display='';document.getElementById('menu').style.display='';activarMenu();
+  cargar(j.acervo);document.getElementById('acceso').style.display='none';document.getElementById('app').style.display='';document.getElementById('menu').style.display='';
+  const doc=CUENTA.puede('administrador','documentacion'),adm=CUENTA.puede('administrador');
+  document.querySelectorAll('.sol-doc').forEach(x=>x.style.display=doc?'':'none');
+  document.querySelectorAll('.sol-admin').forEach(x=>x.style.display=adm?'':'none');
+  activarMenu();if(adm)cargarUsuarios();
  }catch(e){st.textContent='No se pudo entrar: '+e.message}
 }
 async function recargar(){const j=await api({accion:'resumen'});cargar(j.acervo)}
@@ -292,7 +321,7 @@ async function recargar(){const j=await api({accion:'resumen'});cargar(j.acervo)
 function cargar(a){
  A=a;MID={};DK={};A.mods.forEach(m=>{m.d=m.d||[];MID[m.id]=m});A.docs.forEach(d=>DK[d.k]=d);
  marcas=[...new Set(A.mods.map(m=>m.ma))].filter(x=>x&&x!=='Sin asignar').sort();
- document.getElementById('metaInfo').innerHTML=`<span>Usuario: <b>${esc(USR)}</b></span><span>Actualizado: <b>${fecha(A.hoy)}</b></span><span>Lecturas de la IA: <b>${fmt(A.lecturas)}</b></span>`;
+ document.getElementById('metaInfo').innerHTML=`<span id="barraCta"></span><span>Actualizado: <b>${fecha(A.hoy)}</b></span><span>Lecturas de la IA: <b>${fmt(A.lecturas)}</b></span>`;CUENTA.barra(document.getElementById('barraCta'));
  const cnt={vig:0,ven:0,ren:0,pdef:0};let v90=0;const l90=new Date(A.hoy);l90.setDate(l90.getDate()+90);const lim90=l90.toISOString().slice(0,10);
  A.mods.forEach(m=>m.d.forEach(d=>{cnt[d[1]]++;if(d[2]&&d[2]>=A.hoy&&d[2]<=lim90)v90++;}));
  const tot=cnt.vig+cnt.ven+cnt.ren+cnt.pdef;const eq=A.mods.filter(m=>m.t==='E').length;
@@ -301,9 +330,12 @@ function cargar(a){
  document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="n ${k[3]}">${k[0]}</div><div class="l">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
  document.getElementById('barra').innerHTML=['vig','ren','ven','pdef'].map(e=>`<span style="width:${cnt[e]*100/tot}%;background:${COL[e]}"></span>`).join('');
  document.getElementById('leyenda').innerHTML=['vig','ren','ven','pdef'].map(e=>`<span><span class="dot" style="background:${COL[e]}"></span>${NOM[e]}: ${fmt(cnt[e])}</span>`).join('');
- document.getElementById('topDocs').innerHTML=[...A.docs].sort((a,b)=>b.mods.length-a.mods.length).slice(0,10).map(d=>`<tr><td>${esc(nomDoc(d))}<div>${verLink(d)}</div></td><td>${esc(marcaDe(d))}</td><td><b>${d.mods.length}</b></td><td>${estDe(d)}</td></tr>`).join('');
- const vd=A.docs.filter(d=>d.f[0]&&d.f[0]>=A.hoy&&d.f[0]<=lim90).sort((a,b)=>a.f[0]<b.f[0]?-1:1);
- document.getElementById('vence').innerHTML=vd.map(d=>`<tr><td style="white-space:nowrap">${fecha(d.f[0])}</td><td>${esc(nomDoc(d))}${d.num?'<div class="liga">'+esc(d.num)+'</div>':''}</td><td>${esc(marcaDe(d))}</td><td>${d.mods.length}</td><td class="no-print">${verLink(d)}</td></tr>`).join('')||'<tr><td colspan="5">Nada vence en los próximos 90 días.</td></tr>';
+ const tiposOrd=Object.keys(A.tipos).sort((a,b)=>(A.tipos[a][3]||0)-(A.tipos[b][3]||0));
+ document.getElementById('v_tipo').innerHTML='<option value="">Todos los documentos</option>'+tiposOrd.map(id=>`<option value="${id}">${esc(TIPO(id))}</option>`).join('');
+ document.getElementById('v_fab').innerHTML='<option value="">Todos los fabricantes</option>'+marcas.map(m=>`<option>${esc(m)}</option>`).join('');
+ document.getElementById('fg').innerHTML='<option value="">Todos los grupos de uso</option>'+(A.grupos||[]).map(g=>`<option value="${g[0]}">${esc(g[1])} · ${esc(g[2])}</option>`).join('')+'<option value="sin">Sin grupo asignado</option><option value="rev">Por revisar</option>';
+ document.getElementById('leyFormas').innerHTML=Object.entries(FAMS).map(([k,f])=>`<span>${forma(k,'#4a5068')} ${f[0]}</span>`).join('')+'<span style="flex-basis:100%;height:0"></span>'+['vig','ren','ven','pdef'].map(e=>`<span><span class="dot" style="background:${COL[e]}"></span>${NOM[e]}</span>`).join('');
+ pintaVence();
  const sel=document.getElementById('fm');sel.innerHTML='<option value="">Todas las marcas</option>'+marcas.map(m=>`<option>${esc(m)}</option>`).join('');
  pinta();prepAlta();pqPinta();
 }
@@ -313,14 +345,14 @@ const nomDoc=d=>d.tp.map(TIPO).join(' / ');
 
 function pinta(keep){
  if(!A)return;if(!keep)lim=40;
- const q=norm(document.getElementById('q').value),fm=document.getElementById('fm').value,fe=document.getElementById('fe').value,ft=document.getElementById('ft').value;
- const r=A.mods.filter(m=>{if(fm&&m.ma!==fm)return false;if(ft&&m.t!==ft)return false;const es=m.d.map(d=>d[1]);
+ const q=norm(document.getElementById('q').value),fm=document.getElementById('fm').value,fe=document.getElementById('fe').value,ft=document.getElementById('ft').value,fg=document.getElementById('fg').value;
+ const r=A.mods.filter(m=>{if(fm&&m.ma!==fm)return false;if(ft&&m.t!==ft)return false;const gs=m.g||[];if(fg==='sin'&&gs.length)return false;if(fg==='rev'&&!gs.some(g=>g[3]))return false;if(fg&&fg!=='sin'&&fg!=='rev'&&!gs.some(g=>String(g[0])===fg))return false;const es=m.d.map(d=>d[1]);
   if(fe==='ok'&&es.some(e=>e!=='vig'))return false;if(fe&&fe!=='ok'&&!es.includes(fe))return false;
   if(q&&!norm(m.mo+' '+m.de+' '+m.ma+' '+m.ta).includes(q))return false;return true;});
  document.getElementById('cuenta').textContent=fmt(r.length)+' modelos';
- document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t" style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start"><span>${esc(m.mo)} · ${esc(m.ma)}</span><button class="${SEL.has(m.id)?'':'sec'}" style="font-size:11px;padding:.15rem .5rem;flex-shrink:0" onclick="event.stopPropagation();pqToggle(${m.id})">${SEL.has(m.id)?'✓ En paquete':'+ Paquete'}</button></div><div class="s">${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
- <div class="sem">${m.d.map(d=>`<span class="sq" title="${esc(TIPO(d[0]))}: ${NOM[d[1]]}" style="background:${COL[d[1]]}"></span>`).join('')}</div>
- <div class="det"><table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${verLink(u)}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
+ document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t" style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start"><span>${esc(m.mo)} · ${esc(m.ma)}</span><button class="${SEL.has(m.id)?'':'sec'}" style="font-size:11px;padding:.15rem .5rem;flex-shrink:0" onclick="event.stopPropagation();pqToggle(${m.id})">${SEL.has(m.id)?'✓ En paquete':'+ Paquete'}</button></div><div class="s">${gruposDe(m)}${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
+ <div class="sem">${m.d.map(d=>`<span title="${esc(TIPO(d[0]))}: ${NOM[d[1]]}">${forma(FAM[d[0]]||'cal',COL[d[1]])}</span>`).join('')}</div>
+ <div class="det"><table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${forma(FAM[d[0]]||'cal',COL[d[1]])} ${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${verLink(u)}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
  document.getElementById('btnMas').style.display=r.length>lim?'':'none';
 }
 
@@ -370,7 +402,7 @@ async function leerCola(){
   const tick=setInterval(()=>st.textContent=`Leyendo ${k+1} de ${pend.length}: ${it.f.name}… ${Math.round((Date.now()-t1)/1000)} s`,1000);
   try{
    const b64=await new Promise((res,ko)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(it.f)});
-   const res=await fetch(LEER,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,nombre:it.f.name,pdf_b64:b64})});
+   const res=await fetch(LEER,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CUENTA.token,nombre:it.f.name,pdf_b64:b64})});
    const j=await res.json();if(!j.ok)throw new Error(j.error||'No se pudo leer');
    if(!j.nombre)j.nombre=it.f.name;
    it.j=j;it.estado='leido';ok++;costo+=Number(j.costo_mxn)||0;
@@ -460,7 +492,7 @@ function prepAlta(){
 function sugerirReq(){
  const t=document.getElementById('a_tipo').value[0];const ms=A.mods.filter(m=>m.t===t);const c={};
  ms.forEach(m=>new Set(m.d.map(d=>d[0])).forEach(x=>c[x]=(c[x]||0)+1));
- document.getElementById('a_req').innerHTML=Object.keys(A.tipos).sort((a,b)=>Number(a)-Number(b)).map(id=>`<label><input type="checkbox" class="areq" value="${id}" ${(c[id]||0)>=ms.length*0.5?'checked':''}> ${esc(TIPO(id))}</label>`).join('');
+ document.getElementById('a_req').innerHTML=Object.keys(A.tipos).sort((a,b)=>(A.tipos[a][3]||0)-(A.tipos[b][3]||0)).map(id=>`<label><input type="checkbox" class="areq" value="${id}" ${(c[id]||0)>=ms.length*0.5?'checked':''}> ${esc(TIPO(id))}</label>`).join('');
 }
 function avisoDup(){const v=norm(document.getElementById('a_modelo').value);const m=v&&A.mods.find(x=>norm(x.mo)===v);document.getElementById('a_dup').textContent=m?'Ya existe un modelo con ese nombre ('+m.ma+'); revisen antes de darlo de alta.':''}
 async function altaProducto(){
@@ -497,8 +529,8 @@ async function descargarPaquete(){
  if(!SEL.size){st.textContent='Agreguen al menos un producto.';return}
  bt.disabled=true;const t0=Date.now();const tick=setInterval(()=>st.textContent='Armando el paquete… '+Math.round((Date.now()-t0)/1000)+' s',1000);
  try{
-  const r=await fetch(PAQ,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({clave:CLAVE,productos:[...SEL],solo_vigentes:document.getElementById('pq_solo').checked,usuario:USR})});
-  if(!r.ok)throw new Error('el servidor respondió '+r.status);
+  const r=await fetch(PAQ,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CUENTA.token,productos:[...SEL],solo_vigentes:document.getElementById('pq_solo').checked})});
+  if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(/sesi/i.test(t)?'tu sesión terminó; vuelve a entrar':'el servidor respondió '+r.status)}
   const blob=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const mm=/filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd);
   const nombre=mm?decodeURIComponent(mm[1]):'Paquete_documental_Pharmacur_'+new Date().toISOString().slice(0,10)+'.zip';
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
@@ -506,13 +538,103 @@ async function descargarPaquete(){
  }catch(e){st.textContent='No se pudo armar el paquete: '+e.message}
  finally{clearInterval(tick);bt.disabled=false}
 }
+// ===== Formas por familia de documento (la forma es la familia; el color, el estado) =====
+const FAMS={san:['Sanitarios'],clv:['Libre venta'],cal:['Calidad'],man:['Manuales'],fol:['Folletos'],car:['Cartas']};
+const FAM={6:'san',7:'san',8:'san',9:'san',10:'san',11:'clv',12:'clv',13:'cal',14:'cal',15:'cal',16:'cal',17:'cal',18:'cal',2:'man',3:'man',4:'fol',5:'fol',1:'car',19:'car'};
+function forma(f,c){
+ const P={san:'<circle cx="8" cy="8" r="6.5"/>',clv:'<polygon points="8,1.2 14,4.6 14,11.4 8,14.8 2,11.4 2,4.6"/>',cal:'<rect x="2" y="2" width="12" height="12" rx="1.5"/>',man:'<polygon points="8,1.5 15,14.5 1,14.5"/>',fol:'<polygon points="8,0.8 15.2,8 8,15.2 0.8,8"/>',car:'<polygon points="8,0.8 10.1,5.6 15.3,6 11.3,9.4 12.6,14.6 8,11.8 3.4,14.6 4.7,9.4 0.7,6 5.9,5.6"/>'};
+ return `<svg class="fm" viewBox="0 0 16 16" aria-hidden="true"><g fill="${c}">${P[f]||P.cal}</g></svg>`;
+}
+const gruposDe=m=>(m.g||[]).map(g=>{const x=(A.grupos||[]).find(y=>y[0]===g[0]);return x?`<span class="grp${g[3]?' rev':''}" title="${g[1]?'Grupo principal':'Grupo secundario'}${g[3]?' · por revisar':''}">${esc(x[2])}</span>`:''}).join('');
+
+// ===== Vencimientos: filtros, orden por columna, renglones desplegables, exportar y correo =====
+let VORD={c:'f',d:1};const VSEL=new Set();let VLIST=[];
+const diasA=f=>Math.round((new Date(f+'T12:00:00')-new Date(A.hoy+'T12:00:00'))/86400000);
+function prodsDoc(d){const ms=d.mods.map(i=>MID[i]).filter(Boolean);return{E:ms.filter(m=>m.t==='E').sort((a,b)=>a.mo.localeCompare(b.mo)),C:ms.filter(m=>m.t!=='E').sort((a,b)=>a.mo.localeCompare(b.mo))}}
+function listaVence(){
+ const q=norm(document.getElementById('v_q').value),tp=document.getElementById('v_tipo').value,fb=document.getElementById('v_fab').value,dias=Number(document.getElementById('v_dias').value)||90;
+ const lim=new Date(A.hoy+'T12:00:00');lim.setDate(lim.getDate()+dias);const L=lim.toISOString().slice(0,10);
+ return A.docs.filter(d=>d.f[0]&&d.f[0]>=A.hoy&&d.f[0]<=L).map(d=>({d,f:d.f[0],dias:diasA(d.f[0]),doc:nomDoc(d),num:d.num||'',fab:marcaDe(d),n:d.mods.length}))
+  .filter(r=>(!tp||String(r.d.tp[0])===tp)&&(!fb||r.d.mods.some(i=>MID[i]&&MID[i].ma===fb))&&(!q||norm(r.doc+' '+r.num+' '+r.fab+' '+r.d.mods.map(i=>MID[i]?MID[i].mo+' '+MID[i].de:'').join(' ')).includes(q)))
+  .sort((a,b)=>{const x=a[VORD.c],y=b[VORD.c];return(typeof x==='number'?x-y:String(x).localeCompare(String(y)))*VORD.d});
+}
+function pintaVence(){
+ if(!A)return;VLIST=listaVence();
+ document.querySelectorAll('th.ord').forEach(th=>{th.classList.toggle('asc',th.dataset.c===VORD.c&&VORD.d===1);th.classList.toggle('desc',th.dataset.c===VORD.c&&VORD.d===-1)});
+ document.getElementById('vence').innerHTML=VLIST.map(r=>{const d=r.d,pr=prodsDoc(d);
+  const li=ms=>ms.map(m=>`<li><b>${esc(m.mo)}</b> · ${esc(m.de||m.ta)}</li>`).join('');
+  return`<tr class="vrow" onclick="if(!event.target.closest('input,a'))this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'"><td class="no-print"><input type="checkbox" ${VSEL.has(d.k)?'checked':''} onchange="selVence(${d.k},this.checked)"></td><td style="white-space:nowrap">${fecha(r.f)}</td><td><span class="chip ${r.dias<=30?'e-ven':r.dias<=60?'e-ren':'e-vig'}">${r.dias}</span></td><td>${forma(FAM[d.tp[0]]||'cal','#4a5068')} ${esc(r.doc)}</td><td class="liga">${esc(r.num)}</td><td>${esc(r.fab)}</td><td><b>${r.n}</b> ▾</td><td class="no-print" style="white-space:nowrap">${verLink(d)}</td></tr>
+  <tr class="vdet" style="display:none"><td colspan="8">${pr.E.length?`<h4>Equipos (${pr.E.length})</h4><ul>${li(pr.E)}</ul>`:''}${pr.C.length?`<h4>Consumibles (${pr.C.length})</h4><ul>${li(pr.C)}</ul>`:''}</td></tr>`}).join('')||'<tr><td colspan="8">Nada vence en ese periodo con esos filtros.</td></tr>';
+ document.getElementById('v_est').textContent=VLIST.length+' documentos · '+VLIST.reduce((s,r)=>s+r.n,0)+' ligas a productos';
+ document.getElementById('v_sel').textContent=VSEL.size?VSEL.size+' seleccionados':'Sin selección: se usa toda la lista filtrada';
+ document.getElementById('v_todos').checked=VLIST.length>0&&VLIST.every(r=>VSEL.has(r.d.k));
+}
+document.addEventListener('click',e=>{const th=e.target.closest('th.ord');if(!th)return;VORD=VORD.c===th.dataset.c?{c:VORD.c,d:-VORD.d}:{c:th.dataset.c,d:1};pintaVence()});
+function selVence(k,on){on?VSEL.add(k):VSEL.delete(k);pintaVence()}
+function selTodosVence(on){VLIST.forEach(r=>on?VSEL.add(r.d.k):VSEL.delete(r.d.k));pintaVence()}
+const elegidosVence=()=>{const s=VLIST.filter(r=>VSEL.has(r.d.k));return s.length?s:VLIST};
+function cargarExcelJS(){return window.ExcelJS?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el generador de Excel'));document.head.appendChild(s)})}
+async function exportarVence(){
+ const rs=elegidosVence();if(!rs.length){alert('No hay documentos en la lista.');return}
+ await cargarExcelJS();const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Vencimientos',{views:[{state:'frozen',ySplit:3}]});
+ ws.getCell('A1').value='Documentos por vencer · corte '+fecha(A.hoy);ws.getCell('A1').font={bold:true,size:13,color:{argb:'FF1A3A6B'}};
+ const H=['Vence','Días','Documento','Número','Fabricante','Tipo de producto','Código','Descripción'];const b={style:'thin',color:{argb:'FFDDE1E9'}};
+ ws.getRow(3).values=H;ws.getRow(3).eachCell(c=>{c.font={bold:true,color:{argb:'FF1A3A6B'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCE8F7'}};c.border={top:b,bottom:b,left:b,right:b}});
+ let r=4;rs.forEach(x=>{const pr=prodsDoc(x.d);[...pr.E.map(m=>['Equipo',m]),...pr.C.map(m=>['Consumible',m])].forEach(([t,m])=>{const row=ws.getRow(r++);row.values=[new Date(x.f+'T12:00:00'),x.dias,x.doc,x.num,m.ma,t,m.mo,m.de||m.ta];row.getCell(1).numFmt='dd/mm/yyyy';row.eachCell(c=>{c.border={top:b,bottom:b,left:b,right:b};c.alignment={vertical:'top',wrapText:true}})})});
+ [12,7,34,20,22,13,22,50].forEach((w,i)=>ws.getColumn(i+1).width=w);ws.autoFilter={from:'A3',to:'H3'};
+ const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download='Vencimientos_Pharmacur_'+A.hoy+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+async function correoVence(){
+ const rs=elegidosVence();if(!rs.length){alert('No hay documentos en la lista.');return}
+ const lin=rs.map(x=>{const pr=prodsDoc(x.d);return`• ${x.doc}${x.num?' · No. '+x.num:''} · ${x.fab} · vence ${fecha(x.f)} (${x.dias} días) · ${pr.E.length} equipos y ${pr.C.length} consumibles: ${[...pr.E,...pr.C].slice(0,12).map(m=>m.mo).join(', ')}${x.n>12?' y '+(x.n-12)+' más':''}`});
+ const cuerpo='Buen día, estos documentos del acervo vencen pronto y conviene iniciar su renovación:\n\n'+lin.join('\n')+'\n\nEl detalle completo está en el acervo documental (sección 3, vencimientos).';
+ try{await navigator.clipboard.writeText(cuerpo)}catch(e){}
+ let b=cuerpo;if(b.length>1700)b=lin.slice(0,8).join('\n').slice(0,1500)+'\n… (la lista completa se copió; péguenla aquí)';
+ location.href='mailto:?subject='+encodeURIComponent('Documentos por vencer ('+rs.length+')')+'&body='+encodeURIComponent(b);
+}
+
+// ===== Usuarios y permisos (solo administrador) =====
+let USRS=[];
+const fh=t=>{try{return new Date(t).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}catch(e){return String(t).slice(0,16)}};
+const PERF={administrador:'Administrador',documentacion:'Documentación Pharmacur',licitaciones:'Licitaciones',consulta:'Consulta'};
+async function cargarUsuarios(){try{const j=await api({accion:'usuarios'});USRS=j.usuarios||[];pintaUsuarios()}catch(e){document.getElementById('usuarios').innerHTML='<tr><td colspan="6">No se pudo cargar: '+esc(e.message)+'</td></tr>'}}
+function pintaUsuarios(){
+ document.getElementById('usuarios').innerHTML=USRS.map(u=>`<tr><td><input type="text" id="un_${u.id}" value="${esc(u.nombre)}"><div class="s" style="font-size:11px;color:#8a90a0">${esc(u.area||'')}${u.correo?' · '+esc(u.correo):''}</div></td><td>${esc(u.usuario)}${u.debe_cambiar?'<div class="s" style="font-size:11px;color:#9a5b00">Aún no cambia su contraseña</div>':''}</td><td><select id="up_${u.id}">${Object.entries(PERF).map(([k,v])=>`<option value="${k}" ${u.perfil===k?'selected':''}>${v}</option>`).join('')}</select></td><td><input type="checkbox" id="ua_${u.id}" ${u.activo?'checked':''}></td><td style="white-space:nowrap">${u.ultimo_acceso?fh(u.ultimo_acceso):'—'}</td><td><button class="sec" style="font-size:11.5px;padding:.2rem .5rem;margin:0 0 .25rem" onclick="guardarUsuario(${u.id})">Guardar</button> <button class="sec" style="font-size:11.5px;padding:.2rem .5rem" onclick="restablecer(${u.id})">Restablecer contraseña</button></td></tr>`).join('')||'<tr><td colspan="6">Sin usuarios</td></tr>';
+}
+const avisoTemp=(quien,t)=>`<div class="nota">Contraseña temporal de <b>${esc(quien)}</b>: <span class="temp">${esc(t)}</span><br>Se muestra una sola vez; compártanla por un medio privado. Al entrar, la plataforma le pide elegir una contraseña propia.</div>`;
+async function nuevoUsuario(){
+ const g=id=>document.getElementById(id).value.trim();const out=document.getElementById('u_res');
+ const datos={nombre:g('u_nombre'),usuario:g('u_usuario').toLowerCase(),correo:g('u_correo'),area:g('u_area'),perfil:document.getElementById('u_perfil').value};
+ if(!datos.nombre||!datos.usuario){out.innerHTML='<div class="alerta">Escriban el nombre y el usuario.</div>';return}
+ const bt=document.getElementById('btnNuevoUsr');bt.disabled=true;
+ try{const j=await api({accion:'guardar_usuario',datos});out.innerHTML=avisoTemp(datos.nombre,j.temporal);['u_nombre','u_usuario','u_correo','u_area'].forEach(id=>document.getElementById(id).value='');await cargarUsuarios()}
+ catch(e){out.innerHTML='<div class="alerta">'+esc(e.message)+'</div>'}
+ bt.disabled=false;
+}
+async function guardarUsuario(id){
+ const u=USRS.find(x=>x.id===id);if(!u)return;
+ const datos={id,nombre:document.getElementById('un_'+id).value.trim(),perfil:document.getElementById('up_'+id).value,activo:document.getElementById('ua_'+id).checked,correo:u.correo||'',area:u.area||''};
+ try{await api({accion:'guardar_usuario',datos});document.getElementById('u_res').innerHTML='<div class="nota">✓ Se guardaron los cambios de '+esc(datos.nombre)+(datos.activo?'':'; su acceso quedó desactivado')+'.</div>';await cargarUsuarios()}
+ catch(e){document.getElementById('u_res').innerHTML='<div class="alerta">'+esc(e.message)+'</div>'}
+}
+async function restablecer(id){
+ const u=USRS.find(x=>x.id===id);if(!u||!confirm('¿Restablecer la contraseña de '+u.nombre+'? Se cierra su sesión y recibe una temporal.'))return;
+ try{const j=await api({accion:'restablecer',datos:{id}});document.getElementById('u_res').innerHTML=avisoTemp(u.nombre,j.temporal);await cargarUsuarios()}
+ catch(e){document.getElementById('u_res').innerHTML='<div class="alerta">'+esc(e.message)+'</div>'}
+}
+const ACCB={entrar:'Entró',entrar_fallido:'Intento fallido de entrada',aprobar:'Aprobó un documento',alta_producto:'Dio de alta un producto',paquete:'Descargó un paquete',guardar_usuario:'Guardó una cuenta',restablecer:'Restableció una contraseña',cambiar_contrasena:'Cambió su contraseña',guardar_grupos:'Validó grupos de uso'};
+async function verBitacora(){
+ const box=document.getElementById('bitacora');box.innerHTML='<div class="s">Cargando…</div>';
+ try{const j=await api({accion:'bitacora'});box.innerHTML=`<div class="card" style="margin-top:.6rem"><div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Movimiento</th><th>Detalle</th></tr></thead><tbody>${(j.bitacora||[]).map(b=>`<tr><td style="white-space:nowrap">${fh(b.fecha)}</td><td>${esc(b.usuario||'')}</td><td>${esc(ACCB[b.accion]||b.accion)}</td><td style="font-size:11.5px;color:#4a5068">${esc(b.detalle?Object.entries(b.detalle).filter(([k,v])=>v!=null&&v!==''&&k!=='clave').map(([k,v])=>k+': '+v).join(' · '):'')}</td></tr>`).join('')||'<tr><td colspan="4">Sin movimientos</td></tr>'}</tbody></table></div></div>`}
+ catch(e){box.innerHTML='<div class="alerta">'+esc(e.message)+'</div>'}
+}
 function activarMenu(){
  const links=[...document.querySelectorAll('#menu a')];
  links.forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.s);const y=t.getBoundingClientRect().top+window.scrollY-(window.innerWidth<1180?64:16);window.scrollTo({top:y,behavior:'smooth'})});
  const marca=()=>{let act=links[0];for(const a of links){const t=document.getElementById(a.dataset.s);if(t.getBoundingClientRect().top<140)act=a}links.forEach(a=>a.classList.toggle('on',a===act));if(window.innerWidth<1180)act.scrollIntoView({block:'nearest',inline:'nearest'})};
  window.addEventListener('scroll',()=>requestAnimationFrame(marca),{passive:true});marca();
 }
-if(CLAVE&&USR)entrar();
+if(CUENTA.token)arrancar();
 </script>
 
 </body>

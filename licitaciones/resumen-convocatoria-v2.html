@@ -273,6 +273,7 @@
     <div class="header-tit">
       <h1>Resumen de convocatoria</h1>
       <p>Agente de licitaciones · Pharmacur</p>
+      <div id="barraCta" style="font-size:12.5px;color:#dce8f7;margin-top:.35rem"></div>
     </div>
   </div>
 </header>
@@ -282,8 +283,7 @@
   <section class="card no-print" id="secClave">
     <div class="card-cab"><span>Acceso</span></div>
     <div class="card-body">
-      <label class="lbl" for="clave">Clave de acceso</label>
-      <input type="password" id="clave" placeholder="Escribe la clave que te compartió ExcelentIA" autocomplete="current-password">
+      <p style="margin:0">Entra con tu usuario y contraseña de la plataforma Pharmacur (los mismos del acervo documental).</p>
       <div class="error oculto" id="errClave" style="margin-top:.6rem"></div>
       <div class="acciones">
         <button class="btn btn-pri" id="btnEntrar">Entrar</button>
@@ -473,6 +473,7 @@
 <footer class="no-print">ExcelentIA · Agente de resumen de convocatoria · versión 2 en desarrollo</footer>
 <div class="toast" id="toast"></div>
 
+<script src="lib/cuenta.js"></script>
 <script>
 const API = 'https://rcotlydvsubvdapubnkx.supabase.co/functions/v1/licit-resumen-dev';
 const $ = id => document.getElementById(id);
@@ -532,9 +533,9 @@ const pintar1 = zona(1, archivos1, 'btnGenerar');
 const pintar2 = zona(2, archivos2, 'btnActualizar');
 
 async function llamar(accion, datos) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, clave, ...datos }) });
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, token: CUENTA.token, ...datos }) });
   const j = await r.json().catch(() => ({ ok: false, error: 'Respuesta no válida del servidor' }));
-  if (r.status === 401) { const e = new Error(j.error || 'Clave de acceso incorrecta.'); e.sinClave = true; throw e; }
+  if (r.status === 401) { try { localStorage.removeItem('pharmacur_token'); } catch (x) {} const e = new Error(j.error || 'Tu sesión terminó.'); e.sinClave = true; throw e; }
   if (!r.ok || j.ok === false && accion !== 'estado') throw new Error(j.error || 'Error de conexión');
   return j;
 }
@@ -610,7 +611,7 @@ async function procesar(lista, base) {
     pintarResultado(Math.round((Date.now() - t0) / 1000), !!base);
   } catch (err) {
     clearInterval(timer);
-    if (err.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; }
+    if (err.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; }
     $('txtError').textContent = err.message;
     mostrar(['secError']);
   }
@@ -919,7 +920,7 @@ async function preguntar() {
     historial.push({ rol: 'usuario', texto: q }, { rol: 'agente', texto: j.respuesta || '' });
     historial = historial.slice(-8);
   } catch (err) {
-    if (err.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; }
+    if (err.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; }
     espera.classList.remove('pensando'); espera.classList.add('err');
     espera.textContent = err.message || 'No se pudo obtener la respuesta, intenta de nuevo.';
   } finally { $('btnPreguntar').disabled = false; $('pregunta').focus(); }
@@ -1006,7 +1007,7 @@ async function asegurarPerfil() {
 }
 $('btnVolver').onclick = async () => {
   try { if (await asegurarPerfil()) pintarResultado(null, false); }
-  catch (e) { if (e.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; } $('errPerfil').textContent = e.message; $('errPerfil').classList.remove('oculto'); }
+  catch (e) { if (e.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; } $('errPerfil').textContent = e.message; $('errPerfil').classList.remove('oculto'); }
 };
 function pintarUsuario() {
   const h = document.querySelector('.header-tit');
@@ -1079,7 +1080,7 @@ $('txtCorreo').addEventListener('click', e => {
       cerrar(); pintarJunta();
       toast('Pregunta agregada a la lista de la junta');
     } catch (err) {
-      if (err.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; }
+      if (err.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; }
       toast(err.message); ok.disabled = false; ok.textContent = 'Redactar pregunta';
     }
   };
@@ -1150,7 +1151,7 @@ $('btnEjecutivo').onclick = async () => {
     $('txtEjecutivo').innerHTML = textoAHtml(ejecutivoTxt);
     $('accEjecutivo').classList.remove('oculto');
   } catch (e) {
-    if (e.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; }
+    if (e.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; }
     $('txtEjecutivo').innerHTML = `<p>${esc(e.message)}</p>`;
   } finally { $('btnEjecutivo').disabled = false; }
 };
@@ -1192,7 +1193,7 @@ $('btnComparar').onclick = async () => {
     est.textContent = `Comparativo listo en ${Math.floor((Date.now() - t0) / 1000)} s · contra: ${archivos3.map(f => f.name).join(', ')}`;
     archivos3.splice(0); pintar3();
   } catch (e) {
-    if (e.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; }
+    if (e.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; }
     est.textContent = e.message;
   } finally { clearInterval(reloj); $('btnComparar').disabled = !archivos3.length; }
 };
@@ -1396,38 +1397,32 @@ $('btnWordM').onclick = async () => {
   } catch (e) { toast(e.message); } finally { $('btnWordM').disabled = false; }
 };
 
-// Acceso con clave
+// Acceso con usuario y contraseña (la misma cuenta del acervo)
 function pedirClave(msg) {
-  clave = ''; guardarClave('');
-  $('clave').value = '';
   $('errClave').textContent = msg || '';
   $('errClave').classList.toggle('oculto', !msg);
   mostrar(['secClave']);
-  setTimeout(() => $('clave').focus(), 50);
 }
-async function entrar(valor, silencioso) {
-  const v = String(valor || '').trim();
-  if (!v) { if (!silencioso) pedirClave('Escribe la clave de acceso.'); else pedirClave(); return; }
+async function entrar(primera) {
   $('btnEntrar').disabled = true;
-  clave = v;
   try {
-    await llamar('verificar', {});
-    guardarClave(v);
+    const u = primera && !CUENTA.token ? null : await CUENTA.asegurar();
+    if (!u) { pedirClave(''); return; }
+    CUENTA.barra($('barraCta'));
     $('errClave').classList.add('oculto');
     const p = await cargarPerfiles();
     if (p) { perfil = p; pintarUsuario(); }
     verPerfil(p);
   } catch (e) {
-    pedirClave(e.sinClave ? (silencioso ? '' : 'Clave incorrecta, revísala.') : 'No se pudo validar la clave: ' + e.message);
+    pedirClave(e.sinClave || e.sinSesion ? 'Tu sesión terminó; vuelve a entrar.' : 'No se pudo entrar: ' + e.message);
   } finally { $('btnEntrar').disabled = false; }
 }
-$('btnEntrar').onclick = () => entrar($('clave').value);
-$('clave').addEventListener('keydown', e => { if (e.key === 'Enter') entrar($('clave').value); });
-entrar(leerClave(), true);
+$('btnEntrar').onclick = () => entrar(false);
+entrar(true);
 
 $('btnGenerar').onclick = async () => {
   try { if (!(await asegurarPerfil())) return; }
-  catch (e) { if (e.sinClave) { pedirClave('La clave ya no es válida; escríbela de nuevo.'); return; } $('errPerfil').textContent = e.message; $('errPerfil').classList.remove('oculto'); return; }
+  catch (e) { if (e.sinClave) { pedirClave('Tu sesión terminó; vuelve a entrar.'); return; } $('errPerfil').textContent = e.message; $('errPerfil').classList.remove('oculto'); return; }
   procesar(archivos1, '');
 };
 $('btnActualizar').onclick = () => procesar(archivos2, trabajoActual);
