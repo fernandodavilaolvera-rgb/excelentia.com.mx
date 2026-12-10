@@ -199,6 +199,41 @@
           <input type="text" id="asc" placeholder="Se calcula automáticamente al ingresar peso y talla" readonly />
         </div>
       </div>
+      <div class="field-group">
+        <div class="field">
+          <label for="presion_arterial">Presión arterial (mmHg)</label>
+          <input type="text" id="presion_arterial" placeholder="Ej. 120/80" inputmode="text" />
+        </div>
+        <div class="field">
+          <label for="frecuencia_cardiaca">Frecuencia cardiaca (lpm)</label>
+          <input type="text" id="frecuencia_cardiaca" placeholder="Ej. 70" inputmode="numeric" />
+        </div>
+      </div>
+      <div class="field-group full">
+        <div class="field">
+          <label for="medico_refiere">Médico que refiere</label>
+          <input type="text" id="medico_refiere" placeholder="A quién va dirigido el estudio" />
+        </div>
+      </div>
+      <div class="section-label">Prótesis valvulares</div>
+      <div class="field-group">
+        <div class="field">
+          <label for="protesis_aortica">Prótesis en posición aórtica</label>
+          <select id="protesis_aortica">
+            <option value="">No tiene</option>
+            <option value="mecanica">Mecánica</option>
+            <option value="biologica">Biológica</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="protesis_mitral">Prótesis en posición mitral</label>
+          <select id="protesis_mitral">
+            <option value="">No tiene</option>
+            <option value="mecanica">Mecánica</option>
+            <option value="biologica">Biológica</option>
+          </select>
+        </div>
+      </div>
       <div class="section-label">Imágenes del estudio</div>
       <div class="upload-zone" id="upload-zone">
         <input type="file" id="file-input" accept="image/jpeg,image/png" multiple style="display:none;" />
@@ -338,6 +373,7 @@
     fd.append('peso',document.getElementById('peso').value);
     fd.append('talla',document.getElementById('talla').value);
     fd.append('asc',document.getElementById('asc').value);
+    ['presion_arterial','frecuencia_cardiaca','medico_refiere','protesis_aortica','protesis_mitral'].forEach(id=>fd.append(id,document.getElementById(id).value.trim()));
     fd.append('total_imagenes',selectedFiles.length);
     fd.append('grupo',grupoSel.value);
     fd.append('doctor_id','fer-davila-pruebas');
@@ -346,8 +382,7 @@
       const res=await fetch(WEBHOOK_URL,{method:'POST',body:fd});
       if(res.ok){
         showStatus('✓ Estudio enviado correctamente. El reporte se generará en breve en tu Drive.','success');
-        ['nombre','sexo','fecha_nacimiento','edad','peso','talla','asc'].forEach(id=>document.getElementById(id).value='');
-        ['tipo'].forEach(id=>document.getElementById(id).value='');
+        ['nombre','sexo','fecha_nacimiento','edad','peso','talla','asc','presion_arterial','frecuencia_cardiaca','medico_refiere','protesis_aortica','protesis_mitral'].forEach(id=>document.getElementById(id).value='');
         document.getElementById('fecha').valueAsDate=new Date();
         document.querySelectorAll('input[name="grupo"]').forEach(r=>r.checked=false);
         selectedFiles=[];renderPreviews();
