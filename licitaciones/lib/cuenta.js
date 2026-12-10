@@ -2,7 +2,7 @@
    el resumen de convocatoria y las convocatorias del giro. Sin datos del cliente en este archivo. */
 (function () {
   const API = 'https://n8n.excelentia.com.mx/webhook/acervo-api';
-  const K_TOKEN = 'pharmacur_token', K_USR = 'pharmacur_usuario';
+  const K_TOKEN = 'pharmacur_token', K_USR = 'pharmacur_usuario', K_CLAVE = 'pharmacur_clave_temporal';
   const PERFILES = { administrador: 'Administrador', documentacion: 'Documentación Pharmacur', licitaciones: 'Licitaciones', consulta: 'Consulta' };
   const leer = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const guardar = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
@@ -23,14 +23,16 @@
 .cta-barra a{color:#fff;text-decoration:underline;cursor:pointer}`;
   function estilos() { if (document.getElementById('cta-css')) return; const s = document.createElement('style'); s.id = 'cta-css'; s.textContent = css; document.head.appendChild(s); }
 
+  // Credencial para las llamadas: el token de la cuenta o, mientras se entregan las cuentas, la clave compartida con el nombre
+  function cred() { const t = leer(K_TOKEN); if (t) return { token: t }; const c = leer(K_CLAVE); return c ? { clave: c, usuario: (usuario && usuario.nombre) || '' } : {}; }
   async function api(body) {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ token: leer(K_TOKEN) }, body)) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign(cred(), body)) });
     const j = await r.json().catch(() => ({ ok: false, error: 'Respuesta no válida del servidor' }));
     if (j.sesion === false) { limpiar(); const e = new Error(j.error || 'Tu sesión terminó'); e.sinSesion = true; throw e; }
     if (!j.ok) throw new Error(j.error || 'No se pudo completar');
     return j;
   }
-  function limpiar() { guardar(K_TOKEN, ''); guardar(K_USR, ''); usuario = null; }
+  function limpiar() { guardar(K_TOKEN, ''); guardar(K_USR, ''); guardar(K_CLAVE, ''); usuario = null; }
   function modal(html) {
     estilos();
     const f = document.createElement('div'); f.className = 'cta-fondo'; f.innerHTML = `<div class="cta-caja">${html}</div>`;
@@ -44,7 +46,9 @@
         <label>Usuario</label><input id="cta-u" autocomplete="username" autocapitalize="none">
         <label>Contraseña</label><input id="cta-p" type="password" autocomplete="current-password">
         <button id="cta-b">Entrar</button><div class="cta-msg" id="cta-m"></div>
-        <div style="font-size:11.5px;color:#8a90a0;margin-top:.4rem">¿Olvidaste tu contraseña? Pídele al administrador de la plataforma que la restablezca.</div></div>`);
+        <div style="font-size:11.5px;color:#8a90a0;margin-top:.4rem">¿Olvidaste tu contraseña? Pídele al administrador de la plataforma que la restablezca.</div>
+        <div style="font-size:12px;margin-top:.7rem;border-top:1px solid #eef1f6;padding-top:.6rem">¿Todavía no tienes usuario? <a id="cta-l" style="color:#1e5096;text-decoration:underline;cursor:pointer">Entra con la clave de Pharmacur</a></div>
+        <div id="cta-leg" style="display:none"><label>Clave de Pharmacur</label><input id="cta-c" type="password"><label>Tu nombre</label><input id="cta-n"><button id="cta-bl" class="cta-sec">Entrar con la clave</button></div></div>`);
       const u = f.querySelector('#cta-u'), p = f.querySelector('#cta-p'), b = f.querySelector('#cta-b'), m = f.querySelector('#cta-m');
       const ir = async () => {
         if (!u.value.trim() || !p.value) { m.textContent = 'Escribe tu usuario y tu contraseña.'; return; }
@@ -58,6 +62,17 @@
         } catch (e) { m.textContent = e.message; b.disabled = false; }
       };
       b.onclick = ir; [u, p].forEach(x => x.onkeydown = e => { if (e.key === 'Enter') ir(); });
+      f.querySelector('#cta-l').onclick = () => { f.querySelector('#cta-leg').style.display = ''; f.querySelector('#cta-c').focus(); };
+      f.querySelector('#cta-bl').onclick = async () => {
+        const c = f.querySelector('#cta-c').value.trim(), n = f.querySelector('#cta-n').value.trim();
+        if (!c || !n) { m.textContent = 'Escribe la clave y tu nombre.'; return; }
+        try {
+          guardar(K_TOKEN, ''); guardar(K_CLAVE, c); usuario = { nombre: n };
+          const j = await api({ accion: 'yo', clave: c, usuario: n });
+          usuario = Object.assign({}, j.usuario, { nombre: n, legado: true }); guardar(K_USR, JSON.stringify(usuario));
+          f.remove(); ok(usuario);
+        } catch (e) { guardar(K_CLAVE, ''); m.textContent = 'La clave no es correcta.'; }
+      };
       setTimeout(() => u.focus(), 50);
     });
   }
@@ -84,8 +99,8 @@
   }
   // Devuelve el usuario con sesión válida; si no hay, pide entrar
   async function asegurar() {
-    if (leer(K_TOKEN)) {
-      try { const j = await api({ accion: 'yo' }); usuario = j.usuario; guardar(K_USR, JSON.stringify(usuario)); if (usuario.debe_cambiar) await cambiar(true); return usuario; }
+    if (leer(K_TOKEN) || leer(K_CLAVE)) {
+      try { const j = await api({ accion: 'yo' }); usuario = leer(K_TOKEN) ? j.usuario : Object.assign({}, j.usuario, { nombre: (usuario && usuario.nombre) || j.usuario.nombre, legado: true }); guardar(K_USR, JSON.stringify(usuario)); if (usuario.debe_cambiar) await cambiar(true); return usuario; }
       catch (e) { if (!e.sinSesion) throw e; }
     }
     return pedirEntrada();
@@ -95,10 +110,10 @@
   function barra(el) {
     if (!el || !usuario) return;
     estilos();
-    el.innerHTML = `<span class="cta-barra"><span>Usuario: <b>${esc(usuario.nombre)}</b> · ${esc(PERFILES[usuario.perfil] || usuario.perfil)}</span><a data-c="1">Cambiar contraseña</a><a data-s="1">Salir</a></span>`;
-    el.querySelector('[data-c]').onclick = () => cambiar(false);
+    el.innerHTML = `<span class="cta-barra"><span>Usuario: <b>${esc(usuario.nombre)}</b> · ${usuario.legado ? 'clave temporal de Pharmacur' : esc(PERFILES[usuario.perfil] || usuario.perfil)}</span>${usuario.legado ? '' : '<a data-c="1">Cambiar contraseña</a>'}<a data-s="1">Salir</a></span>`;
+    if (!usuario.legado) el.querySelector('[data-c]').onclick = () => cambiar(false);
     el.querySelector('[data-s]').onclick = salir;
   }
   const puede = (...perfiles) => !!usuario && perfiles.includes(usuario.perfil);
-  window.CUENTA = { api, asegurar, salir, barra, cambiar, puede, pedirEntrada, PERFILES, get token() { return leer(K_TOKEN); }, get usuario() { return usuario; } };
+  window.CUENTA = { api, cred, asegurar, salir, barra, cambiar, puede, pedirEntrada, PERFILES, get token() { return leer(K_TOKEN) || leer(K_CLAVE); }, get usuario() { return usuario; } };
 })();

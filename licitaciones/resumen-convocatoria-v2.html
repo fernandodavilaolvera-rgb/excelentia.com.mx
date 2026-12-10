@@ -534,7 +534,7 @@ const pintar1 = zona(1, archivos1, 'btnGenerar');
 const pintar2 = zona(2, archivos2, 'btnActualizar');
 
 async function llamar(accion, datos) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, token: CUENTA.token, ...datos }) });
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, ...CUENTA.cred(), ...datos }) });
   const j = await r.json().catch(() => ({ ok: false, error: 'Respuesta no válida del servidor' }));
   if (r.status === 401) { try { localStorage.removeItem('pharmacur_token'); } catch (x) {} const e = new Error(j.error || 'Tu sesión terminó.'); e.sinClave = true; throw e; }
   if (!r.ok || j.ok === false && accion !== 'estado') throw new Error(j.error || 'Error de conexión');

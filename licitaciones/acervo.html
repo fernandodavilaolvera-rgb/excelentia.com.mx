@@ -298,7 +298,7 @@ const TIPO=id=>A.tipos[id]?A.tipos[id][1]:'';
 const norm=t=>String(t||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]+/g,' ').trim();
 const txt=v=>v==null?'':(typeof v==='object'?Object.values(v).filter(Boolean).join(', '):String(v));
 const verLink=doc=>doc&&doc.dr?`<a class="liga" href="#" onclick="event.preventDefault();event.stopPropagation();verPdf(${doc.k})">Ver PDF</a>`:'';
-async function verPdf(id){const w=window.open('about:blank','_blank');try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CUENTA.token,accion:'pdf',datos:{documento_id:id}})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'sin archivo');if(w)w.location=j.url;else location.href=j.url}catch(e){if(w)w.close();alert('No se pudo abrir el PDF: '+e.message)}}
+async function verPdf(id){const w=window.open('about:blank','_blank');try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...CUENTA.cred(),accion:'pdf',datos:{documento_id:id}})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'sin archivo');if(w)w.location=j.url;else location.href=j.url}catch(e){if(w)w.close();alert('No se pudo abrir el PDF: '+e.message)}}
 
 async function api(body){
  try{return await CUENTA.api(body)}
@@ -403,7 +403,7 @@ async function leerCola(){
   const tick=setInterval(()=>st.textContent=`Leyendo ${k+1} de ${pend.length}: ${it.f.name}… ${Math.round((Date.now()-t1)/1000)} s`,1000);
   try{
    const b64=await new Promise((res,ko)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(it.f)});
-   const res=await fetch(LEER,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CUENTA.token,nombre:it.f.name,pdf_b64:b64})});
+   const res=await fetch(LEER,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...CUENTA.cred(),nombre:it.f.name,pdf_b64:b64})});
    const j=await res.json();if(!j.ok)throw new Error(j.error||'No se pudo leer');
    if(!j.nombre)j.nombre=it.f.name;
    it.j=j;it.estado='leido';ok++;costo+=Number(j.costo_mxn)||0;
@@ -530,7 +530,7 @@ async function descargarPaquete(){
  if(!SEL.size){st.textContent='Agreguen al menos un producto.';return}
  bt.disabled=true;const t0=Date.now();const tick=setInterval(()=>st.textContent='Armando el paquete… '+Math.round((Date.now()-t0)/1000)+' s',1000);
  try{
-  const r=await fetch(PAQ,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:CUENTA.token,productos:[...SEL],solo_vigentes:document.getElementById('pq_solo').checked})});
+  const r=await fetch(PAQ,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...CUENTA.cred(),productos:[...SEL],solo_vigentes:document.getElementById('pq_solo').checked})});
   if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(/sesi/i.test(t)?'tu sesión terminó; vuelve a entrar':'el servidor respondió '+r.status)}
   const blob=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const mm=/filename\*?=(?:UTF-8'')?"?([^";]+)/i.exec(cd);
   const nombre=mm?decodeURIComponent(mm[1]):'Paquete_documental_Pharmacur_'+new Date().toISOString().slice(0,10)+'.zip';
