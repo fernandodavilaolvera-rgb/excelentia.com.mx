@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor de Marca · Administración (prueba)</title>
+<link rel="icon" href="img/mm-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0c2d62;--ink:#14213d;--txt:#4a5470;--muted:#8a93ab;--line:#e2e6f0;--bg:#f5f7fc;--purple:#4f3fd8;--lav:#eeebfd;--cyan2:#dff4fb;--ok:#1f8a5b;--err:#c2412d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.5}
+h1,h2,h3{font-family:'Montserrat',sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.hwrap{max-width:1100px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.8rem}
+.brand .mm{height:36px}.brand .ct{height:42px;border:1px solid var(--line);border-radius:10px;padding:3px;background:#fff}
+.brand .x{color:var(--muted);font-weight:700}
+.tagh{font-family:'Montserrat',sans-serif;font-weight:800;color:var(--purple);font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+main{max-width:1100px;margin:0 auto;padding:1.2rem 1.2rem 3rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.2rem;margin-bottom:1rem}
+.card h2{font-size:18px;margin-bottom:.3rem}
+.lead{color:var(--txt);font-size:13.5px;margin-bottom:.6rem}
+input,select{font-family:inherit;font-size:14px;width:100%;border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px var(--lav)}
+label{display:block;font-weight:600;font-size:13px;margin:.6rem 0 .25rem}
+.btn{border:none;border-radius:10px;background:var(--purple);color:#fff;font-weight:700;font-size:14px;padding:.6rem 1rem;cursor:pointer;font-family:inherit}
+.btn:hover{background:#3f30c4}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.kpi{background:var(--bg);border-radius:14px;padding:.8rem 1rem}
+.kpi span{font-size:12.5px;color:var(--txt);font-weight:600}
+.kpi b{display:block;font-family:'Montserrat',sans-serif;font-size:24px;color:var(--navy)}
+.bar{height:10px;background:#e8ebf3;border-radius:99px;overflow:hidden;margin-top:.4rem}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),#00a3d9)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.f4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 .8rem}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:560px}
+thead{display:table-header-group}
+th{text-align:left;background:var(--lav);color:var(--navy);padding:.5rem .6rem;font-size:12.5px}
+td{padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+tr{break-inside:avoid}
+.note{background:var(--cyan2);border-radius:12px;padding:.7rem .9rem;font-size:13.5px;color:var(--navy);margin-bottom:1rem}
+.login{max-width:420px;margin:3rem auto}
+.msg{font-weight:600;font-size:13.5px;margin-top:.6rem}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(130px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:12px;font-weight:600;transition:.3s;z-index:50}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.hidden{display:none!important}
+@media (max-width:760px){.grid{grid-template-columns:1fr 1fr}.two,.f4{grid-template-columns:1fr}}
+@media (max-width:600px){main{padding:1rem .7rem}.kpi b{font-size:20px}}
+@media print{
+  @page{size:Letter;margin:13mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print,.btn,.toast{display:none!important}
+  main,section,.card,div{break-inside:auto}
+  .kpi,tr{break-inside:avoid}
+  h1,h2,h3{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a[href]:after{content:none}
+}
+</style>
+</head>
+<body>
+<header><div class="hwrap"><div class="brand"><img class="mm" src="img/mm-logo.png" alt="Motor de Marca"><span class="x">x</span><img class="ct" src="img/caintra.png" alt="Caintra"></div><span class="tagh">Administración · prueba de concepto</span></div></header>
+<main>
+  <div class="card login" id="vLogin">
+    <h2>Entrar a la administración</h2>
+    <div class="lead">Esta pantalla simula lo que en producción llegaría solo desde el sistema de Caintra.</div>
+    <label>Clave</label><input type="password" id="clave" onkeydown="if(event.key==='Enter')entrar()">
+    <button class="btn" style="margin-top:.8rem" onclick="entrar()">Entrar</button>
+    <div class="msg" id="lMsg" style="color:var(--err)"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="note">En producción, Caintra nos comparte por API o base de datos quién pagó, el día, el monto y el plan; con eso el sistema asigna los créditos solo. Aquí lo puedes simular registrando el pago a mano.</div>
+    <div class="card">
+      <h2>Uso y presupuesto de la prueba</h2>
+      <div class="grid" id="kpis"></div>
+      <div style="margin-top:1rem"><b>Gasto en OpenAI</b> <span id="gTxt" style="color:var(--txt)"></span><div class="bar"><i id="gBar"></i></div></div>
+      <div class="tbl" style="margin-top:1rem"><table><thead><tr><th>Ruta</th><th>Propuestas</th><th>Créditos por uso</th><th>Costo real promedio (USD)</th><th>Costo total (USD)</th></tr></thead><tbody id="tRutas"></tbody></table></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h2>Registrar pago de Caintra</h2>
+        <div class="lead">Al guardar, los créditos del plan se suman al socio.</div>
+        <label>Socio</label><select id="pSocio"></select>
+        <label>Plan</label><select id="pPlan" onchange="ponerMonto()"></select>
+        <label>Monto (MXN)</label><input id="pMonto" type="number">
+        <label>Referencia de Caintra</label><input id="pRef" placeholder="Ej. CTR-58300">
+        <label>Fecha de pago</label><input id="pFecha" type="date">
+        <button class="btn" style="margin-top:.9rem" onclick="registrarPago()">Registrar pago</button>
+      </div>
+      <div class="card">
+        <h2>Alta de socio del padrón</h2>
+        <div class="lead">Crea el acceso con número de socio y contraseña.</div>
+        <label>Número de socio</label><input id="aNum" placeholder="Ej. NL-1006">
+        <label>Empresa</label><input id="aEmp">
+        <label>Contacto</label><input id="aCon">
+        <label>Giro</label><input id="aGiro">
+        <label>Municipio</label><input id="aMun" placeholder="Ej. Monterrey, N.L.">
+        <label>Contraseña inicial</label><input id="aPass" value="Caintra2026">
+        <button class="btn" style="margin-top:.9rem" onclick="alta()">Dar de alta</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Socios</h2>
+      <div class="tbl"><table><thead><tr><th>Número</th><th>Empresa</th><th>Giro</th><th>Plan</th><th>Créditos</th><th>Propuestas</th><th>Costo IA (USD)</th></tr></thead><tbody id="tSocios"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Pagos recibidos</h2>
+      <div class="tbl"><table><thead><tr><th>Fecha</th><th>Socio</th><th>Plan</th><th>Monto</th><th>Referencia</th><th>Créditos</th></tr></thead><tbody id="tPagos"></tbody></table></div>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const sb=supabase.createClient('https://rcotlydvsubvdapubnkx.supabase.co','sb_publishable_cikBH4AxmpYZbk_gGNZelg_y-NBVX9T',{auth:{persistSession:false}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n||0).toLocaleString('es-MX',{maximumFractionDigits:2});
+const usd=n=>'$'+Number(n||0).toFixed(3);
+let CLAVE='',D=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3000)}
+async function entrar(){CLAVE=$('clave').value;const ok=await cargar();if(ok){$('vLogin').classList.add('hidden');$('app').classList.remove('hidden')}}
+async function cargar(){
+  const {data,error}=await sb.rpc('mm_admin',{p_clave:CLAVE});
+  if(error||!data||!data.ok){$('lMsg').textContent=(data&&data.error)||'No se pudo entrar';return false}
+  D=data;pintar();return true;
+}
+function pintar(){
+  const tot=D.socios.reduce((a,s)=>a+s.creaciones,0),cred=D.socios.reduce((a,s)=>a+s.creditos,0),ing=D.pagos.reduce((a,p)=>a+Number(p.monto),0);
+  const pres=Number(D.presupuesto_usd),g=Number(D.gasto_usd);
+  $('kpis').innerHTML=[['Socios',D.socios.length],['Propuestas generadas',tot],['Créditos disponibles',cred],['Pagos registrados',money(ing)]].map(k=>'<div class="kpi"><span>'+k[0]+'</span><b>'+k[1]+'</b></div>').join('');
+  $('gTxt').textContent=usd(g)+' de '+usd(pres)+' USD ('+Math.round(g/pres*100)+'%)';$('gBar').style.width=Math.min(100,g/pres*100)+'%';
+  const nom={logo:'Logo',publicacion:'Publicación',estrategia:'Estrategia'};
+  $('tRutas').innerHTML=['logo','publicacion','estrategia'].map(r=>{const x=(D.por_ruta||[]).find(y=>y.ruta===r)||{};return '<tr><td>'+nom[r]+'</td><td>'+(x.n||0)+'</td><td>'+D.costos[r]+'</td><td>'+(x.n?usd(x.costo_prom):'—')+'</td><td>'+(x.n?usd(x.costo_total):'—')+'</td></tr>'}).join('');
+  $('pSocio').innerHTML=D.socios.map(s=>'<option value="'+esc(s.numero_socio)+'">'+esc(s.numero_socio+' · '+s.empresa)+'</option>').join('');
+  $('pPlan').innerHTML=D.planes.map(p=>'<option value="'+p.clave+'">'+esc(p.nombre)+' · '+money(p.precio_mxn)+' · '+p.creditos_mes+' créditos</option>').join('');
+  ponerMonto();if(!$('pFecha').value)$('pFecha').value=new Date().toISOString().slice(0,10);
+  $('tSocios').innerHTML=D.socios.map(s=>'<tr><td>'+esc(s.numero_socio)+'</td><td><b>'+esc(s.empresa)+'</b></td><td>'+esc(s.giro)+'</td><td>'+esc(s.plan||'—')+'</td><td>'+s.creditos+'</td><td>'+s.creaciones+'</td><td>'+usd(s.costo_usd)+'</td></tr>').join('');
+  $('tPagos').innerHTML=D.pagos.map(p=>'<tr><td>'+esc(p.fecha_pago)+'</td><td>'+esc(p.numero_socio)+'</td><td>'+esc(p.plan)+'</td><td>'+money(p.monto)+'</td><td>'+esc(p.referencia||'')+'</td><td>+'+p.creditos_asignados+'</td></tr>').join('');
+}
+function ponerMonto(){const p=D.planes.find(x=>x.clave===$('pPlan').value);if(p)$('pMonto').value=p.precio_mxn}
+async function registrarPago(){
+  const {data}=await sb.rpc('mm_admin_pago',{p_clave:CLAVE,p_numero:$('pSocio').value,p_monto:Number($('pMonto').value),p_plan:$('pPlan').value,p_referencia:$('pRef').value.trim()||null,p_fecha:$('pFecha').value});
+  if(data&&data.ok){toast('Pago registrado; créditos asignados');$('pRef').value='';cargar()}else toast((data&&data.error)||'No se pudo registrar')
+}
+async function alta(){
+  const v=id=>$(id).value.trim();
+  if(!v('aNum')||!v('aEmp')||!v('aPass')){toast('Número, empresa y contraseña son obligatorios');return}
+  const {data}=await sb.rpc('mm_admin_alta',{p_clave:CLAVE,p_numero:v('aNum').toUpperCase(),p_empresa:v('aEmp'),p_contacto:v('aCon'),p_giro:v('aGiro'),p_municipio:v('aMun'),p_password:v('aPass')});
+  if(data&&data.ok){toast('Socio dado de alta');['aNum','aEmp','aCon','aGiro','aMun'].forEach(i=>$(i).value='');cargar()}else toast((data&&data.error)||'No se pudo dar de alta')
+}
+</script>
+</body>
+</html>

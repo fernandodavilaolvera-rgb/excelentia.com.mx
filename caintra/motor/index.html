@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor de Marca · Caintra Nuevo León</title>
+<link rel="icon" href="img/mm-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0c2d62;--ink:#14213d;--txt:#4a5470;--muted:#8a93ab;--line:#e2e6f0;--bg:#f5f7fc;--purple:#4f3fd8;--purple2:#6a5cf0;--lav:#eeebfd;--cyan:#00a3d9;--cyan2:#dff4fb;--dark:#17183f;--ok:#1f8a5b;--err:#c2412d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+h1,h2,h3,.mont{font-family:'Montserrat',sans-serif}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:14.5px;color:var(--ink);width:100%;border:1px solid var(--line);border-radius:12px;padding:.65rem .8rem;background:#fff}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--purple2);box-shadow:0 0 0 3px var(--lav)}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-weight:600;font-size:13.5px;margin:.8rem 0 .3rem;color:var(--ink)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:.25rem}
+.btn{border:none;border-radius:12px;background:var(--purple);color:#fff;font-weight:700;font-size:14.5px;padding:.7rem 1.15rem;display:inline-flex;align-items:center;gap:.45rem;transition:.15s}
+.btn:hover{background:#3f30c4}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.sec:hover{background:var(--lav)}
+.btn.cyan{background:#c9f1fb;color:var(--navy)}
+.btn.cyan:hover{background:#b0e9f8}
+.btn.ghost{background:transparent;color:var(--purple);padding:.4rem .5rem}
+.btn.sm{padding:.45rem .8rem;font-size:13px;border-radius:10px}
+.hidden{display:none!important}
+/* header */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hwrap{max-width:1180px;margin:0 auto;padding:.7rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.8rem}
+.brand .mm{height:40px}
+.brand .x{color:var(--muted);font-weight:700}
+.brand .ct{height:46px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+nav{display:flex;align-items:center;gap:.3rem}
+nav a{font-weight:700;color:var(--navy);text-decoration:none;padding:.45rem .7rem;border-radius:10px;font-size:14.5px;cursor:pointer}
+nav a.on{color:var(--purple)}
+nav a:hover{background:var(--lav)}
+.creds{display:flex;align-items:center;gap:.4rem;background:var(--lav);color:var(--purple);font-weight:800;border-radius:999px;padding:.35rem .8rem;font-size:13.5px;white-space:nowrap}
+.creds b{font-size:15px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--lav);color:var(--purple);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:none;position:relative}
+.menu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(20,33,61,.12);padding:.4rem;min-width:220px;text-align:left}
+.menu div{padding:.5rem .7rem;font-size:13.5px;color:var(--txt)}
+.menu button{width:100%;text-align:left;background:none;border:none;padding:.55rem .7rem;border-radius:8px;font-weight:600;color:var(--navy)}
+.menu button:hover{background:var(--lav)}
+main{max-width:1180px;margin:0 auto;padding:1.2rem 1.2rem 3rem}
+/* login */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:linear-gradient(135deg,var(--lav),var(--cyan2))}
+.lcard{background:#fff;border-radius:22px;border:1px solid var(--line);padding:2rem;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(20,33,61,.08)}
+.lcard .brand{justify-content:center;margin-bottom:1.2rem}
+.lcard h1{font-size:24px;text-align:center;color:var(--navy)}
+.lcard p{text-align:center;color:var(--txt);font-size:14px;margin-top:.3rem}
+.demo{background:var(--lav);border-radius:12px;padding:.7rem .9rem;font-size:13px;color:var(--purple);margin-top:1rem}
+.err{color:var(--err);font-size:13.5px;font-weight:600;margin-top:.6rem}
+/* hero */
+.hero{background:linear-gradient(110deg,#ece8fd 0%,#e6effc 50%,#dcf3fb 100%);border-radius:26px;padding:2.4rem 1.5rem 2rem;text-align:center;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 14px,rgba(79,63,216,.08) 14px 15px)}
+.hero:before{left:-260px;bottom:-260px}.hero:after{right:-250px;top:-230px;background:repeating-radial-gradient(circle,transparent 0 14px,rgba(0,163,217,.12) 14px 15px)}
+.kicker{font-family:'Montserrat',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.6px;color:var(--purple);text-transform:uppercase}
+.hero h1{font-size:44px;line-height:1.1;color:var(--ink);margin:.4rem 0 .4rem;font-weight:800}
+.hero .sub{font-size:17px;color:var(--ink)}
+.ask{max-width:720px;margin:1.3rem auto 0;background:#fff;border:1.5px solid #d6cff8;border-radius:18px;padding:1rem 1.1rem;text-align:left;position:relative;z-index:1}
+.ask b{font-size:15px}
+.ask textarea{border:none;padding:.5rem 0;min-height:56px;font-size:15px;box-shadow:none;resize:none}
+.ask .row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:.7rem;gap:.6rem;flex-wrap:wrap}
+.attach{display:flex;align-items:center;gap:.4rem;color:var(--purple);font-weight:700;font-size:13.5px;background:none;border:none}
+.attach i{width:26px;height:26px;border-radius:50%;background:var(--lav);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:17px}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{background:var(--lav);color:var(--purple);border-radius:999px;padding:.2rem .65rem;font-size:12.5px;font-weight:700;display:inline-flex;gap:.35rem;align-items:center}
+.chip img{width:20px;height:20px;object-fit:contain;border-radius:4px;background:#fff}
+.sec-t{font-family:'Montserrat',sans-serif;font-weight:700;font-size:17px;margin:1.6rem 0 .8rem}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.route{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.2rem;display:flex;gap:1rem;cursor:pointer;position:relative;transition:.15s;text-align:left}
+.route:hover{border-color:#cfc8f7;box-shadow:0 8px 24px rgba(79,63,216,.08)}
+.ric{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ric svg{width:34px;height:34px}
+.route h3{font-size:19px;color:var(--ink)}
+.route p{color:var(--txt);font-size:14px}
+.route .go{position:absolute;right:1rem;bottom:1rem;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+.cost{display:inline-block;margin-top:.5rem;font-size:12px;font-weight:700;background:var(--bg);border-radius:999px;padding:.15rem .6rem;color:var(--txt)}
+.opt{position:absolute;right:1rem;top:.9rem;font-size:10.5px;font-weight:800;color:var(--purple);background:var(--lav);border-radius:999px;padding:.15rem .5rem;letter-spacing:.3px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:#fff;border:1px dashed #cfc8f7;border-radius:16px;padding:.9rem 1.1rem;margin-top:1rem;flex-wrap:wrap}
+/* brief + lienzo */
+.work{display:grid;grid-template-columns:380px 1fr;gap:1.2rem;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.3rem}
+.panel h2{font-size:26px;color:var(--ink)}
+.panel .lead{color:var(--txt);margin-bottom:.6rem}
+.instr{border:1.5px solid #d6cff8;border-radius:14px;padding:.8rem .9rem;margin-top:.6rem}
+.instr .t{display:flex;align-items:center;gap:.4rem;font-weight:700}
+.instr textarea{border:none;padding:.4rem 0;min-height:70px;box-shadow:none}
+.understood{background:var(--cyan2);color:var(--navy);border-radius:12px;padding:.6rem .8rem;font-size:13.5px;margin-top:.6rem}
+.adj{background:var(--lav);color:var(--purple);border-radius:12px;padding:.6rem .8rem;font-size:13px;font-weight:600;margin-top:.6rem;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+.reds{display:flex;gap:.4rem;flex-wrap:wrap}
+.reds button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .85rem;font-weight:600;font-size:13.5px;color:var(--navy)}
+.reds button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.filebox{display:flex;align-items:center;gap:.6rem;border:1px solid var(--line);border-radius:12px;padding:.55rem .7rem;font-size:13.5px;color:var(--txt)}
+.filebox img{width:40px;height:40px;object-fit:contain;border-radius:6px;background:var(--bg)}
+.filebox .btn{margin-left:auto}
+.foot{font-size:12.5px;color:var(--muted);margin-top:.8rem}
+.lienzo{background:linear-gradient(160deg,#1c1d4a,#17183f 60%,#141536);border-radius:22px;padding:1.5rem;color:#fff;min-height:520px}
+.lienzo .kicker{color:#c9f1fb}
+.lienzo h2{font-size:30px;margin:.2rem 0}
+.lienzo .lead{color:#c5c9e6}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+.box{border-radius:16px;min-height:280px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.box.a{background:#eef0f4}
+.box.b{background:#e6f7fc;border:2px solid #8fdcf3}
+.box img{max-width:86%;max-height:250px;object-fit:contain}
+.tag{position:absolute;left:.8rem;top:.8rem;background:#fff;color:var(--navy);font-size:11.5px;font-weight:800;border-radius:999px;padding:.25rem .65rem;letter-spacing:.3px}
+.box.b .tag{color:var(--purple)}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:1rem}
+.box.b .empty{color:#5a6a8a}
+.acts{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem;flex-wrap:wrap;align-items:center}
+.lienzo .btn.sec{background:transparent;color:#fff;border-color:#4b4d86}
+.lienzo .btn.sec:hover{background:#26285c}
+.note{border-top:1px solid #34366e;margin-top:1.2rem;padding-top:.8rem;font-size:13px;font-weight:600;color:#dfe2f5}
+.pub{display:grid;grid-template-columns:1.1fr 1fr;gap:1rem;margin-top:1rem}
+.pub .img{background:#26285c;border-radius:16px;min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pub .img img{width:100%;display:block}
+.post{background:#fff;color:var(--ink);border-radius:16px;padding:1rem;font-size:14px;white-space:pre-wrap}
+.post h4{font-family:'Montserrat',sans-serif;margin-bottom:.4rem;color:var(--navy)}
+.est{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}
+.est .c{background:#fff;color:var(--ink);border-radius:14px;padding:.9rem 1rem}
+.est .c.full{grid-column:1/-1}
+.est .c h4{font-family:'Montserrat',sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--purple);margin-bottom:.3rem}
+.est ul{margin-left:1.1rem}
+.wait{display:flex;flex-direction:column;align-items:center;gap:.8rem;color:#c5c9e6;font-weight:600;text-align:center;padding:1rem}
+.spin{width:44px;height:44px;border:4px solid #34366e;border-top-color:#8fdcf3;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.okmsg{background:#e3f6ec;color:var(--ok);border-radius:12px;padding:.6rem .8rem;font-weight:700;font-size:13.5px;margin-top:.8rem}
+.lienzo .okmsg{background:#1f4f45;color:#b8f0d6}
+.errmsg{background:#fdeeea;color:var(--err);border-radius:12px;padding:.6rem .8rem;font-weight:600;font-size:13.5px;margin-top:.8rem}
+.lienzo .errmsg{background:#4a2330;color:#ffc9bd}
+/* mi marca */
+.mm-grid{display:grid;grid-template-columns:320px 1fr;gap:1.2rem;align-items:start}
+.logo-prev{background:var(--bg);border-radius:16px;min-height:200px;display:flex;align-items:center;justify-content:center;padding:1rem}
+.logo-prev img{max-width:100%;max-height:200px}
+.swatches{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
+.sw{display:flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:12px;padding:.3rem .5rem .3rem .3rem;font-size:12.5px;font-family:monospace}
+.sw input{width:34px;height:30px;padding:0;border:none;border-radius:8px;cursor:pointer}
+.sw button{background:none;border:none;color:var(--muted);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+/* creaciones */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.gi{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.15s}
+.gi:hover{border-color:#cfc8f7}
+.gi .th{aspect-ratio:1;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gi .th img{width:100%;height:100%;object-fit:contain}
+.gi .th .tx{padding:1rem;font-size:13px;color:var(--txt);overflow:hidden;max-height:100%}
+.gi .cap{padding:.6rem .8rem;font-size:13px;display:flex;justify-content:space-between;gap:.4rem;align-items:center}
+.st{font-size:11px;font-weight:800;border-radius:999px;padding:.12rem .5rem}
+.st.propuesta{background:var(--cyan2);color:#036b8f}.st.aprobada{background:#e3f6ec;color:var(--ok)}.st.error{background:#fdeeea;color:var(--err)}.st.procesando{background:var(--lav);color:var(--purple)}
+.movs{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:.5rem}
+.movs thead{display:table-header-group}
+.movs th{text-align:left;color:var(--muted);font-weight:600;padding:.45rem;border-bottom:1px solid var(--line)}
+.movs td{padding:.45rem;border-bottom:1px solid var(--line)}
+.plus{color:var(--ok);font-weight:700}.minus{color:var(--err);font-weight:700}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(130px);background:var(--ink);color:#fff;padding:.75rem 1.1rem;border-radius:12px;font-weight:600;font-size:14px;transition:.3s;z-index:50;max-width:92%}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.help{position:fixed;right:18px;bottom:18px;background:#25d366;color:#fff;border-radius:999px;padding:.6rem .95rem;font-weight:700;font-size:13.5px;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:15}
+@media (max-width:980px){.work,.mm-grid{grid-template-columns:1fr}.routes{grid-template-columns:1fr}}
+@media (max-width:600px){
+  .hwrap{flex-wrap:wrap;padding:.6rem .8rem}
+  .brand .mm{height:30px}.brand .ct{height:36px}
+  nav{order:3;width:100%;justify-content:space-between}
+  nav a{font-size:13.5px;padding:.4rem .5rem}
+  main{padding:1rem .7rem 4rem}
+  .hero{padding:1.8rem 1rem 1.4rem;border-radius:20px}
+  .hero h1{font-size:30px}.hero .sub{font-size:15px}
+  .cmp,.pub,.est,.two{grid-template-columns:1fr}
+  .lienzo{padding:1.1rem}.lienzo h2{font-size:23px}
+  .panel h2{font-size:22px}
+  .acts .btn{flex:1;justify-content:center}
+}
+@media print{
+  @page{size:Letter;margin:13mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,.no-print,.help,.toast,.acts,.btn{display:none!important}
+  main,section,.panel,.lienzo,div{break-inside:auto}
+  .box,.gi,.est .c,.post,img,tr{break-inside:avoid}
+  h1,h2,h3,h4,.kicker{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  a[href]:after{content:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<section id="vLogin" class="login hidden">
+  <div class="lcard">
+    <div class="brand"><img class="mm" src="img/mm-logo.png" alt="Motor de Marca"><span class="x">x</span><img class="ct" src="img/caintra.png" alt="Caintra Nuevo León"></div>
+    <h1>Bienvenido</h1>
+    <p>Entra con tu número de socio de Caintra</p>
+    <label for="lNum">Número de socio</label>
+    <input id="lNum" placeholder="Ej. NL-1001" autocomplete="username">
+    <label for="lPass">Contraseña</label>
+    <input id="lPass" type="password" autocomplete="current-password">
+    <div class="err hidden" id="lErr"></div>
+    <button class="btn" style="width:100%;justify-content:center;margin-top:1rem" id="lBtn" onclick="entrar()">Entrar</button>
+    <div class="demo"><b>Prueba de concepto.</b> Socios de ejemplo del NL-1001 al NL-1005, contraseña Caintra2026.</div>
+  </div>
+</section>
+
+<!-- ===== APP ===== -->
+<div id="app" class="hidden">
+<header>
+  <div class="hwrap">
+    <div class="brand"><img class="mm" src="img/mm-logo.png" alt="Motor de Marca"><span class="x">x</span><img class="ct" src="img/caintra.png" alt="Caintra Nuevo León"></div>
+    <nav class="no-print">
+      <a data-v="inicio" class="on">Inicio</a>
+      <a data-v="marca">Mi marca</a>
+      <a data-v="creaciones">Mis creaciones</a>
+      <span class="creds" title="Créditos disponibles"><b id="hCred">0</b> créditos</span>
+      <button class="av" id="hAv" onclick="toggleMenu(event)"></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- INICIO -->
+  <section id="vInicio">
+    <div class="hero">
+      <div class="kicker">Diseño asistido por IA / para PyMEs</div>
+      <h1>¿Qué quieres hacer hoy?</h1>
+      <div class="sub">Mejora la imagen de tu empresa a partir de la marca que ya tienes.</div>
+      <div class="ask">
+        <b>Cuéntanos qué quieres mejorar</b>
+        <textarea id="qTxt" placeholder="Ej. Quiero que mi logo se vea más profesional sin cambiar mis colores."></textarea>
+        <div class="chips" id="qChips"></div>
+        <div class="row">
+          <button class="attach" onclick="$('qFile').click()"><i>+</i>Adjuntar logo o referencias</button>
+          <input type="file" id="qFile" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="adjuntarInicio(this)">
+          <button class="btn" id="qBtn" onclick="interpretar()">Continuar →</button>
+        </div>
+      </div>
+    </div>
+    <div class="banner hidden" id="bMarca">
+      <div><b>Configura Mi marca una sola vez.</b> <span style="color:var(--txt)">Sube tu logo y tomamos tus colores para que todo lo que crees salga con tu identidad.</span></div>
+      <button class="btn sm" onclick="ir('marca')">Configurar ahora</button>
+    </div>
+    <div class="sec-t">O elige por dónde empezar</div>
+    <div class="routes">
+      <div class="route" onclick="abrirRuta('logo')"><div class="ric" style="background:var(--lav)"><svg viewBox="0 0 24 24" fill="none" stroke="#4f3fd8" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 21l9-5 9 5z"/></svg></div><div><h3>Mejorar mi logotipo</h3><p>Refina el logo que ya usas.</p><span class="cost" data-c="logo"></span></div><span class="go" style="background:var(--lav);color:var(--purple)">→</span></div>
+      <div class="route" onclick="abrirRuta('publicacion')"><div class="ric" style="background:var(--cyan2)"><svg viewBox="0 0 24 24" fill="none" stroke="#036b8f" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></svg></div><div><h3>Crear una publicación</h3><p>Diseña para redes con tu marca.</p><span class="cost" data-c="publicacion"></span></div><span class="go" style="background:var(--cyan2);color:#036b8f">→</span></div>
+      <div class="route" onclick="abrirRuta('estrategia')"><span class="opt">OPCIONAL</span><div class="ric" style="background:#f0e9fb"><svg viewBox="0 0 24 24" fill="none" stroke="#6b3fb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h4v-4h4v-4h4V6h3M15 3l3 3-3 3"/></svg></div><div><h3>Aclarar mi estrategia</h3><p>Define tu público y tono.</p><span class="cost" data-c="estrategia"></span></div><span class="go" style="background:#f0e9fb;color:#6b3fb0">→</span></div>
+    </div>
+  </section>
+
+  <!-- RUTA: BRIEF + LIENZO -->
+  <section id="vRuta" class="hidden">
+    <div class="work">
+      <div class="panel">
+        <h2>Tu brief</h2>
+        <div class="lead">Pide un ajuste con tus propias palabras.</div>
+        <div class="understood hidden" id="rEnt"></div>
+        <div class="instr">
+          <div class="t">✦ Instrucción para la IA</div>
+          <textarea id="rInstr" placeholder="Escribe lo que quieres lograr"></textarea>
+        </div>
+        <div class="adj hidden" id="rAdj"><span>Vas a pedir un ajuste sobre la propuesta actual</span><button class="btn ghost sm" onclick="cancelarAjuste()">Empezar de nuevo</button></div>
+        <div id="rCampos"></div>
+        <button class="btn" style="width:100%;justify-content:center;margin-top:1.1rem" id="rGen" onclick="generar()">Generar propuesta</button>
+        <div class="foot">Las instrucciones se pueden editar en cualquier momento.</div>
+      </div>
+      <div class="lienzo" id="rLienzo"></div>
+    </div>
+  </section>
+
+  <!-- MI MARCA -->
+  <section id="vMarca" class="hidden">
+    <div class="mm-grid">
+      <div class="panel">
+        <h2>Mi marca</h2>
+        <div class="lead">Lo que aprobaste se reutiliza en cada ruta.</div>
+        <div class="logo-prev" id="mLogo"><span class="empty">Aún no subes tu logo</span></div>
+        <button class="btn sec" style="width:100%;justify-content:center;margin-top:.7rem" onclick="$('mFile').click()">Subir o cambiar logo</button>
+        <input type="file" id="mFile" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="subirLogoMarca(this)">
+        <label>Colores de tu marca</label>
+        <div class="swatches" id="mCols"></div>
+        <button class="btn ghost sm" onclick="agregarColor()">+ Agregar color</button>
+        <div class="hint">Los tomamos de tu logo; puedes corregirlos.</div>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:20px">Tu negocio en pocas palabras</h2>
+        <div class="lead">Con esto la IA habla como tu marca. Si no sabes qué poner, usa "Aclarar mi estrategia".</div>
+        <div class="two">
+          <div><label>¿Qué vendes?</label><textarea id="mVende" placeholder="Ej. Cajas y empaques de cartón para industria"></textarea></div>
+          <div><label>¿A quién le vendes?</label><textarea id="mPub" placeholder="Ej. Plantas manufactureras del área metropolitana"></textarea></div>
+          <div><label>¿Por qué te eligen?</label><textarea id="mProp" placeholder="Ej. Entregamos en 48 horas y a la medida"></textarea></div>
+          <div><label>¿Cómo debe sonar tu marca?</label><textarea id="mTono" placeholder="Ej. Profesional, cercana y directa"></textarea></div>
+        </div>
+        <div id="mEst"></div>
+        <div class="acts" style="justify-content:flex-start"><button class="btn" onclick="guardarMarca()">Guardar mi marca</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREACIONES -->
+  <section id="vCreaciones" class="hidden">
+    <div class="panel">
+      <h2>Mis creaciones</h2>
+      <div class="lead">Todo lo que has creado; toca una para verla o pedir ajustes.</div>
+      <div class="gal" id="cGal"></div>
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h2 style="font-size:20px">Movimientos de créditos</h2>
+      <div style="overflow-x:auto"><table class="movs"><thead><tr><th>Fecha</th><th>Concepto</th><th>Créditos</th></tr></thead><tbody id="cMov"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<a class="help no-print" href="https://wa.me/5215547850510?text=Hola%2C%20necesito%20ayuda%20con%20Motor%20de%20Marca" target="_blank" rel="noopener">💬 Ayuda</a>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPA_URL='https://rcotlydvsubvdapubnkx.supabase.co';
+const SUPA_KEY='sb_publishable_cikBH4AxmpYZbk_gGNZelg_y-NBVX9T';
+const WEBHOOK='https://n8n.excelentia.com.mx/webhook/motor-marca';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RUTAS={logo:'Mejorar mi logotipo',publicacion:'Crear una publicación',estrategia:'Aclarar mi estrategia'};
+let YO=null, SES=null, R={ruta:null,brief:{},resumen:'',padre:null,actual:null,adjunto:null}, poll=null, adjInicio=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
+function ini(n){return String(n||'').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'S'}
+function costo(r){return (YO&&YO.costos&&YO.costos[r])||0}
+
+/* ===== sesión ===== */
+async function arrancar(){
+  const {data}=await sb.auth.getSession(); SES=data.session;
+  if(!SES){$('vLogin').classList.remove('hidden');$('app').classList.add('hidden');return}
+  await cargar(); $('vLogin').classList.add('hidden'); $('app').classList.remove('hidden'); ir('inicio');
+}
+async function entrar(){
+  const n=$('lNum').value.trim(), p=$('lPass').value;
+  $('lErr').classList.add('hidden');
+  if(!n||!p){$('lErr').textContent='Escribe tu número de socio y tu contraseña';$('lErr').classList.remove('hidden');return}
+  $('lBtn').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:n.toLowerCase()+'@socios.motordemarca.test',password:p});
+  $('lBtn').disabled=false;
+  if(error){$('lErr').textContent='Número de socio o contraseña incorrectos';$('lErr').classList.remove('hidden');return}
+  arrancar();
+}
+async function salir(){await sb.auth.signOut();location.reload()}
+async function cargar(){
+  const {data,error}=await sb.rpc('mm_yo');
+  if(error||!data||!data.ok){toast('No encontramos tu acceso como socio');await sb.auth.signOut();location.reload();return}
+  YO=data; pintarEncabezado();
+}
+function pintarEncabezado(){
+  $('hCred').textContent=YO.socio.creditos; $('hAv').textContent=ini(YO.socio.empresa);
+  document.querySelectorAll('.cost[data-c]').forEach(e=>e.textContent=costo(e.dataset.c)+(costo(e.dataset.c)===1?' crédito':' créditos'));
+  $('bMarca').classList.toggle('hidden',!!(YO.marca&&YO.marca.logo_url));
+}
+function toggleMenu(e){
+  e.stopPropagation(); const old=document.querySelector('.menu'); if(old){old.remove();return}
+  const m=document.createElement('div'); m.className='menu';
+  m.innerHTML='<div><b>'+esc(YO.socio.empresa)+'</b><br>Socio '+esc(YO.socio.numero_socio)+'<br>Plan '+esc(YO.plan?YO.plan.nombre:'sin plan')+' · '+(YO.plan?YO.plan.creditos_mes:0)+' créditos al mes</div><button onclick="ir(\'creaciones\')">Mis creaciones y créditos</button><button onclick="salir()">Salir</button>';
+  $('hAv').appendChild(m);
+}
+document.addEventListener('click',()=>{const m=document.querySelector('.menu');if(m)m.remove()});
+
+/* ===== navegación ===== */
+function ir(v){
+  ['inicio','ruta','marca','creaciones'].forEach(x=>$('v'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==v));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='marca')pintarMarca(); if(v==='creaciones')pintarCreaciones();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>ir(a.dataset.v));
+
+/* ===== archivos ===== */
+async function subirImagen(file,carpeta){
+  if(!file)return null;
+  if(file.size>8*1024*1024){toast('La imagen pesa más de 8 MB');return null}
+  const ext=(file.type.split('/')[1]||'png').replace('jpeg','jpg');
+  const path=carpeta+'/'+SES.user.id+'/'+Date.now()+'.'+ext;
+  const {error}=await sb.storage.from('motor-marca').upload(path,file,{contentType:file.type,upsert:true});
+  if(error){toast('No se pudo subir la imagen');return null}
+  return sb.storage.from('motor-marca').getPublicUrl(path).data.publicUrl;
+}
+function coloresDeImagen(url){
+  return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{
+    const c=document.createElement('canvas'),s=80;c.width=s;c.height=s;const x=c.getContext('2d');x.drawImage(im,0,0,s,s);
+    const d=x.getImageData(0,0,s,s).data,cnt={};
+    for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const r=d[i],g=d[i+1],b=d[i+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mn>225)continue;if(mx-mn<18&&mx>170)continue;
+      const k=[r,g,b].map(v=>Math.round(v/32)*32).map(v=>Math.min(255,v));const key=k.join(',');cnt[key]=cnt[key]||{n:0,r:0,g:0,b:0};cnt[key].n++;cnt[key].r+=r;cnt[key].g+=g;cnt[key].b+=b}
+    const top=Object.values(cnt).sort((a,b)=>b.n-a.n).slice(0,3).map(o=>'#'+[o.r/o.n,o.g/o.n,o.b/o.n].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''));
+    res(top)}catch(e){res([])}};im.onerror=()=>res([]);im.src=url})
+}
+async function adjuntarInicio(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;toast('Subiendo imagen…');
+  const url=await subirImagen(f,'refs');if(!url)return;adjInicio=url;
+  $('qChips').innerHTML='<span class="chip"><img src="'+url+'">'+esc(f.name.slice(0,28))+' <a style="cursor:pointer" onclick="adjInicio=null;this.parentNode.remove()">✕</a></span>';
+}
+
+/* ===== inicio: interpretar ===== */
+async function llamar(body){
+  const {data}=await sb.auth.getSession(); SES=data.session;
+  if(!SES){location.reload();return null}
+  const r=await fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:SES.access_token},body))});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===401){toast('Tu sesión expiró; vuelve a entrar');setTimeout(salir,1500);return null}
+  return j;
+}
+async function interpretar(){
+  const t=$('qTxt').value.trim();
+  if(!t){toast('Escribe qué quieres mejorar o elige una opción abajo');return}
+  $('qBtn').disabled=true;$('qBtn').textContent='Entendiendo…';
+  const j=await llamar({accion:'interpretar',instruccion:t});
+  $('qBtn').disabled=false;$('qBtn').textContent='Continuar →';
+  if(!j||!j.ok){toast((j&&j.error)||'No pudimos entender tu instrucción; elige una opción abajo');return}
+  const br=j.brief||{}; if(adjInicio&&j.ruta==='logo')br.logo_url=adjInicio; if(adjInicio&&j.ruta!=='logo')br.referencia_url=adjInicio;
+  abrirRuta(j.ruta,{instruccion:t,brief:br,resumen:j.resumen});
+}
+
+/* ===== ruta ===== */
+function abrirRuta(ruta,pre){
+  pre=pre||{};
+  R={ruta,brief:Object.assign({},pre.brief||{}),resumen:pre.resumen||'',padre:null,actual:null};
+  if(ruta==='logo'&&!R.brief.logo_url&&YO.marca&&YO.marca.logo_url)R.brief.logo_url=YO.marca.logo_url;
+  if(ruta==='estrategia'){const m=YO.marca||{};R.brief.que_vende=R.brief.que_vende||m.que_vende||'';R.brief.a_quien=R.brief.a_quien||m.publico||'';R.brief.por_que=R.brief.por_que||m.propuesta_valor||''}
+  if(ruta==='publicacion'&&!R.brief.red)R.brief.red='Instagram';
+  $('rInstr').value=pre.instruccion||'';
+  $('rEnt').classList.toggle('hidden',!R.resumen);$('rEnt').innerHTML='<b>Entendí:</b> '+esc(R.resumen);
+  $('rAdj').classList.add('hidden');
+  pintarCampos();pintarLienzo();ir('ruta');
+}
+function campo(id,lab,val,ph){return '<label>'+lab+'</label><input id="'+id+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'">'}
+function pintarCampos(){
+  const b=R.brief,c=$('rCampos');let h='';
+  if(R.ruta==='logo'){
+    h+='<label>Logotipo actual</label><div class="filebox">'+(b.logo_url?'<img src="'+esc(b.logo_url)+'">':'')+'<span>'+(b.logo_url?'Tu logo':'Sin logo; crearemos uno nuevo')+'</span><button class="btn sec sm" onclick="$(\'rFile\').click()">'+(b.logo_url?'Cambiar':'Subir')+'</button></div><input type="file" id="rFile" class="hidden" accept="image/png,image/jpeg,image/webp" onchange="subirLogoRuta(this)">';
+    h+=campo('fConservar','Elementos que se conservan',b.conservar,'Ej. Nombre, símbolo de caja y azul');
+    h+=campo('fMejorar','Qué quieres mejorar',b.mejorar,'Ej. Tipografía, proporción y legibilidad');
+  }else if(R.ruta==='publicacion'){
+    h+='<label>Red social</label><div class="reds">'+['Instagram','Facebook','LinkedIn'].map(r=>'<button class="'+(b.red===r?'on':'')+'" onclick="R.brief.red=\''+r+'\';pintarCampos()">'+r+'</button>').join('')+'</div>';
+    h+=campo('fObjetivo','Objetivo',b.objetivo,'Ej. Dar a conocer nuestro servicio de entrega rápida');
+    h+=campo('fMensaje','Mensaje principal',b.mensaje,'Ej. Entregamos en 48 horas en todo Monterrey');
+    if(!(YO.marca&&YO.marca.logo_url))h+='<div class="hint">Tip: sube tu logo en Mi marca para que aparezca en tus publicaciones.</div>';
+  }else{
+    h+=campo('fVende','¿Qué vendes?',b.que_vende,'Ej. Empaques de cartón a la medida');
+    h+=campo('fQuien','¿A quién le vendes?',b.a_quien,'Ej. Plantas manufactureras de Nuevo León');
+    h+=campo('fPorque','¿Por qué te eligen?',b.por_que,'Ej. Entregamos rápido y sin mínimos');
+  }
+  c.innerHTML=h;
+  $('rGen').textContent=(R.padre?'Actualizar propuesta':'Generar propuesta')+' ('+costo(R.ruta)+(costo(R.ruta)===1?' crédito)':' créditos)');
+}
+function leerCampos(){
+  const g=id=>$(id)?$(id).value.trim():undefined,b=R.brief;
+  if(R.ruta==='logo'){b.conservar=g('fConservar');b.mejorar=g('fMejorar')}
+  else if(R.ruta==='publicacion'){b.objetivo=g('fObjetivo');b.mensaje=g('fMensaje')}
+  else{b.que_vende=g('fVende');b.a_quien=g('fQuien');b.por_que=g('fPorque')}
+}
+async function subirLogoRuta(inp){const f=inp.files[0];inp.value='';if(!f)return;leerCampos();toast('Subiendo logo…');const u=await subirImagen(f,'logos');if(u){R.brief.logo_url=u;pintarCampos();pintarLienzo()}}
+function cancelarAjuste(){R.padre=null;R.actual=null;$('rAdj').classList.add('hidden');pintarCampos();pintarLienzo()}
+
+async function generar(){
+  leerCampos();
+  const instr=$('rInstr').value.trim();
+  if(R.padre&&!instr){toast('Escribe qué ajuste quieres');$('rInstr').focus();return}
+  if(!instr&&R.ruta==='publicacion'&&!R.brief.mensaje){toast('Escribe tu instrucción o el mensaje principal');return}
+  if(YO.socio.creditos<costo(R.ruta)){toast('No te alcanzan los créditos; tu saldo se recarga con tu siguiente pago a Caintra');return}
+  $('rGen').disabled=true;
+  pintarLienzo('espera');
+  const j=await llamar({accion:'generar',ruta:R.ruta,instruccion:instr,brief:R.brief,padre_id:R.padre});
+  if(!j||!j.ok){$('rGen').disabled=false;pintarLienzo('error',(j&&j.error)||'No pudimos iniciar la propuesta');return}
+  YO.socio.creditos=j.saldo;pintarEncabezado();
+  esperar(j.creacion_id);
+}
+function esperar(id){
+  clearInterval(poll);const t0=Date.now();
+  poll=setInterval(async()=>{
+    const {data}=await sb.rpc('mm_creacion',{p_id:id});
+    if(data&&data.estado&&data.estado!=='procesando'){
+      clearInterval(poll);$('rGen').disabled=false;YO.socio.creditos=data.saldo;pintarEncabezado();
+      if(data.estado==='error'){pintarLienzo('error','Algo falló al crear tu propuesta; te devolvimos tus créditos. Intenta de nuevo.');return}
+      R.actual=data;YO.creaciones.unshift(data);pintarLienzo();
+    }else if(Date.now()-t0>300000){clearInterval(poll);$('rGen').disabled=false;pintarLienzo('error','Está tardando más de lo normal; revisa en Mis creaciones en unos minutos.')}
+  },3000);
+}
+function pintarLienzo(modo,msg){
+  const L=$('rLienzo'),a=R.actual,tit={logo:'Logotipo',publicacion:'Publicación',estrategia:'Estrategia'}[R.ruta];
+  let h='<div class="kicker">Lienzo / '+tit+'</div><h2>'+(R.ruta==='estrategia'?'Revisa tu estrategia':'Compara antes de aprobar')+'</h2><div class="lead">'+esc(YO.socio.empresa)+' · '+esc(YO.socio.giro||'')+'</div>';
+  const espera='<div class="wait"><div class="spin"></div>La IA está trabajando en tu propuesta<br><span style="font-weight:400;font-size:13px">Esto tarda entre 30 segundos y 2 minutos; no cierres la página.</span></div>';
+  if(R.ruta==='logo'){
+    const base=R.padre?R.padreUrl:R.brief.logo_url;
+    h+='<div class="cmp"><div class="box a"><span class="tag">01 LOGO ACTUAL</span>'+(base?'<img src="'+esc(base)+'">':'<div class="empty">Sin logo; la IA creará uno nuevo</div>')+'</div><div class="box b"><span class="tag">02 PROPUESTA DE IA</span>'+(modo==='espera'?espera.replace('wait"','wait" style="color:#5a6a8a"'):a&&a.resultado_url?'<img src="'+esc(a.resultado_url)+'">':'<div class="empty">Aquí aparecerá la propuesta</div>')+'</div></div>';
+  }else if(R.ruta==='publicacion'){
+    const tx=(a&&a.resultado_texto)||{};
+    h+='<div class="pub"><div class="img">'+(modo==='espera'?espera:a&&a.resultado_url?'<img src="'+esc(a.resultado_url)+'">':'<div class="empty">Aquí aparecerá tu publicación</div>')+'</div><div class="post"><h4>Texto para '+esc(tx.red||R.brief.red||'tu red')+'</h4>'+(tx.texto_post?esc(tx.texto_post):'<span style="color:var(--muted)">El texto aparecerá aquí</span>')+(tx.texto_post?'<div style="margin-top:.7rem"><button class="btn sec sm" onclick="copiar()">Copiar texto</button></div>':'')+'</div></div>';
+  }else{
+    const e=(a&&a.resultado_texto)||null;
+    if(modo==='espera')h+=espera;
+    else if(e){h+='<div class="est"><div class="c full"><h4>En pocas palabras</h4>'+esc(e.resumen||'')+'</div><div class="c"><h4>Propuesta de valor</h4>'+esc(e.propuesta_valor||'')+'</div><div class="c"><h4>Tu público</h4>'+esc(e.publico||'')+'</div><div class="c"><h4>Tono</h4>'+esc(e.tono||'')+'</div><div class="c"><h4>Qué evitar</h4>'+esc(e.que_evitar||'')+'</div><div class="c"><h4>Mensajes clave</h4><ul>'+(e.mensajes_clave||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="c"><h4>Frases para usar</h4><ul>'+(e.frases||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>'}
+    else h+='<div class="empty" style="color:#c5c9e6;padding:3rem 1rem">Cuéntanos qué vendes, a quién y por qué te eligen; la IA te propone tu posicionamiento y tono.</div>';
+  }
+  if(modo==='error')h+='<div class="errmsg">'+esc(msg)+'</div>';
+  if(a&&modo!=='espera'){
+    h+='<div class="acts">'+(a.estado==='aprobada'?'<span class="okmsg" style="margin:0">✓ Aprobada y guardada en Mi marca</span>':'')+'<button class="btn sec" onclick="pedirAjuste()">Pedir ajustes</button>'+(a.resultado_url?'<a class="btn sec" href="'+esc(a.resultado_url)+'" target="_blank" rel="noopener" download>Descargar</a>':'')+(a.estado!=='aprobada'?'<button class="btn cyan" onclick="aprobar()">Aprobar y guardar</button>':'')+'</div>';
+  }
+  h+='<div class="note">'+(R.ruta==='logo'?'Tu logo original no cambia hasta que apruebes una propuesta.':R.ruta==='publicacion'?'Revisa el diseño y el texto antes de publicarlo.':'Al aprobar, tu tono y público se guardan en Mi marca para tus siguientes piezas.')+'</div>';
+  L.innerHTML=h;
+}
+function pedirAjuste(){R.padre=R.actual.id;R.padreUrl=R.actual.resultado_url;$('rAdj').classList.remove('hidden');$('rInstr').value='';$('rInstr').placeholder='Ej. Haz el símbolo más grande y conserva el azul';$('rInstr').focus();pintarCampos();window.scrollTo({top:0,behavior:'smooth'})}
+async function aprobar(){
+  const {data}=await sb.rpc('mm_aprobar',{p_id:R.actual.id});
+  if(!data||!data.ok){toast('No se pudo aprobar');return}
+  YO.marca=data.marca;R.actual.estado='aprobada';
+  const c=YO.creaciones.find(x=>x.id===R.actual.id);if(c)c.estado='aprobada';
+  if(R.ruta==='logo'&&R.actual.resultado_url){const cols=await coloresDeImagen(R.actual.resultado_url);if(cols.length){const r2=await sb.rpc('mm_guardar_marca',{p:{colores:cols}});if(r2.data&&r2.data.ok)YO.marca=r2.data.marca}}
+  pintarEncabezado();pintarLienzo();toast('Guardado en Mi marca ✓');
+}
+function copiar(){const t=(R.actual.resultado_texto||{}).texto_post||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Texto copiado')).catch(()=>toast('Selecciona el texto para copiarlo'))}
+
+/* ===== mi marca ===== */
+let COLS=[];
+function pintarMarca(){
+  const m=YO.marca||{};
+  $('mLogo').innerHTML=m.logo_url?'<img src="'+esc(m.logo_url)+'">':'<span class="empty">Aún no subes tu logo</span>';
+  COLS=(m.colores||[]).slice();pintarColores();
+  $('mVende').value=m.que_vende||'';$('mPub').value=m.publico||'';$('mProp').value=m.propuesta_valor||'';$('mTono').value=m.tono||'';
+  const e=m.estrategia;
+  $('mEst').innerHTML=e?'<label>Estrategia aprobada</label><div class="hint" style="font-size:13.5px;color:var(--txt)">'+esc(e.resumen||'')+'</div>':'';
+}
+function pintarColores(){
+  $('mCols').innerHTML=COLS.map((c,i)=>'<span class="sw"><input type="color" value="'+c+'" onchange="COLS['+i+']=this.value;pintarColores()">'+c+'<button onclick="COLS.splice('+i+',1);pintarColores()">✕</button></span>').join('')||'<span class="hint">Sin colores todavía</span>';
+}
+function agregarColor(){COLS.push('#0c2d62');pintarColores()}
+async function subirLogoMarca(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;toast('Subiendo logo…');
+  const u=await subirImagen(f,'logos');if(!u)return;
+  const cols=await coloresDeImagen(u);
+  const {data}=await sb.rpc('mm_guardar_marca',{p:{logo_url:u,colores:cols.length?cols:COLS}});
+  if(data&&data.ok){YO.marca=data.marca;pintarMarca();pintarEncabezado();toast('Logo guardado; tomamos '+cols.length+' colores')}
+}
+async function guardarMarca(){
+  const {data}=await sb.rpc('mm_guardar_marca',{p:{colores:COLS,que_vende:$('mVende').value.trim(),publico:$('mPub').value.trim(),propuesta_valor:$('mProp').value.trim(),tono:$('mTono').value.trim()}});
+  if(data&&data.ok){YO.marca=data.marca;toast('Mi marca guardada ✓')}else toast('No se pudo guardar')
+}
+
+/* ===== creaciones ===== */
+async function pintarCreaciones(){
+  await cargar();
+  const g=$('cGal');
+  g.innerHTML=YO.creaciones.length?YO.creaciones.map((c,i)=>{
+    const t=c.resultado_texto||{};
+    const th=c.resultado_url?'<img src="'+esc(c.resultado_url)+'" loading="lazy">':'<div class="tx">'+esc(t.resumen||t.propuesta_valor||c.instruccion||'')+'</div>';
+    return '<div class="gi" onclick="abrirCreacion('+i+')"><div class="th">'+th+'</div><div class="cap"><b>'+esc(RUTAS[c.ruta])+'</b><span class="st '+c.estado+'">'+c.estado+'</span></div></div>'}).join(''):'<div class="empty">Aún no creas nada; empieza en Inicio</div>';
+  $('cMov').innerHTML=(YO.movimientos||[]).map(m=>'<tr><td>'+new Date(m.fecha).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+'</td><td>'+esc(m.detalle)+'</td><td class="'+(m.creditos>0?'plus':'minus')+'">'+(m.creditos>0?'+':'')+m.creditos+'</td></tr>').join('');
+}
+function abrirCreacion(i){
+  const c=YO.creaciones[i];if(c.estado==='procesando'){toast('Esta propuesta sigue en proceso');return}
+  abrirRuta(c.ruta,{instruccion:c.instruccion,brief:c.brief});R.actual=c.estado==='error'?null:c;pintarLienzo(c.estado==='error'?'error':null,'Esta propuesta falló y se devolvieron los créditos');
+}
+
+$('lPass').addEventListener('keydown',e=>{if(e.key==='Enter')entrar()});
+arrancar();
+</script>
+</body>
+</html>
