@@ -146,6 +146,10 @@ tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
 .vdet li{font-size:12px}
 .grp{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:.05rem .4rem;background:#dce8f7;color:#1a3a6b;margin-right:.25rem}
 .grp.rev{background:#fff1d9;color:#9a5b00}
+.stp{display:inline-block;font-size:10.5px;font-weight:600;border-radius:6px;padding:.05rem .4rem;background:#eef1f6;color:#4a5068;margin-right:.25rem}
+.stp.fu{background:#e3f4e1;color:#2c6e27}
+.fuente-ed{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:12.5px;padding:.45rem 0 .1rem}
+.fuente-ed select{font-size:12.5px;padding:.2rem .4rem}
 .usr td select,.usr td input[type=text]{font-family:inherit;font-size:12.5px;padding:.3rem .4rem;border:1px solid #dde1e9;border-radius:6px;max-width:100%}
 .temp{font-family:monospace;font-size:16px;font-weight:700;letter-spacing:1px;background:#fff;border:1px dashed #1a3a6b;border-radius:6px;padding:.2rem .5rem}
 </style>
@@ -229,6 +233,7 @@ tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
   <select id="fe" onchange="pinta()"><option value="">Todos los estados</option><option value="ven">Con vencidos</option><option value="ren">Por renovar</option><option value="pdef">Sin documento</option><option value="ok">Todo vigente</option></select>
   <select id="ft" onchange="pinta()"><option value="">Equipos y consumibles</option><option value="E">Equipos</option><option value="C">Consumibles</option></select>
   <select id="fg" onchange="pinta()"><option value="">Todos los grupos de uso</option></select>
+  <select id="ff" onchange="pinta()"><option value="">Todas las fuentes</option><option value="compra_publica">Compra pública</option><option value="procedimiento_vigente">Procedimiento vigente</option><option value="convenio_proveedor">Convenio con proveedor</option><option value="sin">Sin fuente asignada</option></select>
  </div>
  <div class="card"><div class="card-b" style="padding-top:.2rem"><div id="cuenta" style="font-size:12px;color:#8a90a0;padding:.4rem 0"></div><div id="lista"></div><div class="mas"><button class="sec" id="btnMas" onclick="lim+=40;pinta(true)">Ver más</button></div><div class="leyfm" id="leyFormas"></div></div></div>
 </section>
@@ -304,6 +309,19 @@ const txt=v=>v==null?'':(typeof v==='object'?Object.values(v).filter(Boolean).jo
 const verLink=doc=>doc&&doc.dr?`<a class="liga" href="#" onclick="event.preventDefault();event.stopPropagation();verPdf(${doc.k})">Ver PDF</a>`:'';
 async function verPdf(id){const w=window.open('about:blank','_blank');try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...CUENTA.cred(),accion:'pdf',datos:{documento_id:id}})});const j=await r.json();if(!j.ok||!j.url)throw new Error(j.error||'sin archivo');if(w)w.location=j.url;else location.href=j.url}catch(e){if(w)w.close();alert('No se pudo abrir el PDF: '+e.message)}}
 
+const FUENTES={compra_publica:'Compra pública',procedimiento_vigente:'Procedimiento vigente',convenio_proveedor:'Convenio con proveedor'};
+function fuenteEd(m){
+ const ed=CUENTA.puede('administrador','documentacion');
+ if(!ed)return`<div class="fuente-ed"><b>Fuente:</b> ${m.fu?FUENTES[m.fu]:'Sin asignar'} · <b>Estatus:</b> ${esc(m.st||'Sin dato')}</div>`;
+ return`<div class="fuente-ed" onclick="event.stopPropagation()"><b>Fuente:</b><select onchange="guardarFuente(${m.id},this)"><option value="">Sin asignar</option>${Object.entries(FUENTES).map(([k,v])=>`<option value="${k}"${m.fu===k?' selected':''}>${v}</option>`).join('')}</select><span class="s" id="fu_${m.id}"></span> · <b>Estatus:</b> ${esc(m.st||'Sin dato')}</div>`;
+}
+async function guardarFuente(id,sel){
+ const m=MID[id],ant=m.fu,v=sel.value,msg=document.getElementById('fu_'+id);
+ msg.textContent='Guardando…';
+ try{const j=await api({accion:'guardar_fuente',datos:{productos:[id],fuente:v}});if(!j.ok)throw new Error(j.error||'no se guardó');m.fu=v;msg.textContent='Guardado';setTimeout(()=>{msg.textContent=''},2500);
+  const s=sel.closest('.mod').querySelector('.s');if(s){const old=s.querySelector('.stp.fu');if(old)old.remove();if(v){const sp=document.createElement('span');sp.className='stp fu';sp.title='Fuente';sp.textContent=FUENTES[v];const st=s.querySelector('.stp:not(.fu)');(st?st.after(sp):s.prepend(sp))}}}
+ catch(e){sel.value=ant||'';msg.textContent='No se pudo guardar: '+e.message}
+}
 async function api(body){
  try{return await CUENTA.api(body)}
  catch(e){if(e.sinSesion){document.getElementById('app').style.display='none';document.getElementById('menu').style.display='none';document.getElementById('acceso').style.display='';document.getElementById('estadoAcceso').textContent='Tu sesión terminó; vuelve a entrar.'}throw e}
@@ -350,14 +368,14 @@ const nomDoc=d=>d.tp.map(TIPO).join(' / ');
 
 function pinta(keep){
  if(!A)return;if(!keep)lim=40;
- const q=norm(document.getElementById('q').value),fm=document.getElementById('fm').value,fe=document.getElementById('fe').value,ft=document.getElementById('ft').value,fg=document.getElementById('fg').value;
- const r=A.mods.filter(m=>{if(fm&&m.ma!==fm)return false;if(ft&&m.t!==ft)return false;const gs=m.g||[];if(fg==='sin'&&gs.length)return false;if(fg==='rev'&&!gs.some(g=>g[3]))return false;if(fg&&fg!=='sin'&&fg!=='rev'&&!gs.some(g=>String(g[0])===fg))return false;const es=m.d.map(d=>d[1]);
+ const q=norm(document.getElementById('q').value),fm=document.getElementById('fm').value,fe=document.getElementById('fe').value,ft=document.getElementById('ft').value,fg=document.getElementById('fg').value,ff=document.getElementById('ff').value;
+ const r=A.mods.filter(m=>{if(fm&&m.ma!==fm)return false;if(ft&&m.t!==ft)return false;if(ff==='sin'&&m.fu)return false;if(ff&&ff!=='sin'&&m.fu!==ff)return false;const gs=m.g||[];if(fg==='sin'&&gs.length)return false;if(fg==='rev'&&!gs.some(g=>g[3]))return false;if(fg&&fg!=='sin'&&fg!=='rev'&&!gs.some(g=>String(g[0])===fg))return false;const es=m.d.map(d=>d[1]);
   if(fe==='ok'&&es.some(e=>e!=='vig'))return false;if(fe&&fe!=='ok'&&!es.includes(fe))return false;
   if(q&&!norm(m.mo+' '+m.de+' '+m.ma+' '+m.ta).includes(q))return false;return true;});
  document.getElementById('cuenta').textContent=fmt(r.length)+' modelos';
- document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t" style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start"><span>${esc(m.mo)} · ${esc(m.ma)}</span><button class="${SEL.has(m.id)?'':'sec'}" style="font-size:11px;padding:.15rem .5rem;flex-shrink:0" onclick="event.stopPropagation();pqToggle(${m.id})">${SEL.has(m.id)?'✓ En paquete':'+ Paquete'}</button></div><div class="s">${gruposDe(m)}${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
+ document.getElementById('lista').innerHTML=r.slice(0,lim).map(m=>`<div class="mod" onclick="this.classList.toggle('open')"><div class="t" style="display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start"><span>${esc(m.mo)} · ${esc(m.ma)}</span><button class="${SEL.has(m.id)?'':'sec'}" style="font-size:11px;padding:.15rem .5rem;flex-shrink:0" onclick="event.stopPropagation();pqToggle(${m.id})">${SEL.has(m.id)?'✓ En paquete':'+ Paquete'}</button></div><div class="s">${gruposDe(m)}${m.st?`<span class="stp" title="Estatus del producto">${esc(m.st)}</span>`:''}${m.fu?`<span class="stp fu" title="Fuente">${FUENTES[m.fu]}</span>`:''}${esc(m.de||m.ta)} · ${m.t==='E'?'Equipo':'Consumible'}</div>
  <div class="sem">${m.d.map(d=>`<span title="${esc(TIPO(d[0]))}: ${NOM[d[1]]}">${forma(FAM[d[0]]||'cal',COL[d[1]])}</span>`).join('')}</div>
- <div class="det"><table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${forma(FAM[d[0]]||'cal',COL[d[1]])} ${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${verLink(u)}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
+ <div class="det">${fuenteEd(m)}<table><tbody>${m.d.map(d=>{const u=DK[d[3]];const n=u?u.mods.length:1;return`<tr><td>${forma(FAM[d[0]]||'cal',COL[d[1]])} ${esc(TIPO(d[0]))}</td><td><span class="chip e-${d[1]}">${NOM[d[1]]}</span></td><td style="white-space:nowrap">${fecha(d[2])}</td><td class="liga">${n>1?'Ampara '+n+' modelos':''} ${verLink(u)}</td></tr>`}).join('')}</tbody></table></div></div>`).join('');
  document.getElementById('btnMas').style.display=r.length>lim?'':'none';
 }
 
@@ -627,7 +645,7 @@ async function restablecer(id){
  try{const j=await api({accion:'restablecer',datos:{id}});document.getElementById('u_res').innerHTML=avisoTemp(u.nombre,j.temporal);await cargarUsuarios()}
  catch(e){document.getElementById('u_res').innerHTML='<div class="alerta">'+esc(e.message)+'</div>'}
 }
-const ACCB={entrar:'Entró',entrar_fallido:'Intento fallido de entrada',aprobar:'Aprobó un documento',alta_producto:'Dio de alta un producto',paquete:'Descargó un paquete',guardar_usuario:'Guardó una cuenta',restablecer:'Restableció una contraseña',cambiar_contrasena:'Cambió su contraseña',guardar_grupos:'Validó grupos de uso'};
+const ACCB={guardar_fuente:'Asignó la fuente de un producto',entrar:'Entró',entrar_fallido:'Intento fallido de entrada',aprobar:'Aprobó un documento',alta_producto:'Dio de alta un producto',paquete:'Descargó un paquete',guardar_usuario:'Guardó una cuenta',restablecer:'Restableció una contraseña',cambiar_contrasena:'Cambió su contraseña',guardar_grupos:'Validó grupos de uso'};
 async function verBitacora(){
  const box=document.getElementById('bitacora');box.innerHTML='<div class="s">Cargando…</div>';
  try{const j=await api({accion:'bitacora'});box.innerHTML=`<div class="card" style="margin-top:.6rem"><div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Movimiento</th><th>Detalle</th></tr></thead><tbody>${(j.bitacora||[]).map(b=>`<tr><td style="white-space:nowrap">${fh(b.fecha)}</td><td>${esc(b.usuario||'')}</td><td>${esc(ACCB[b.accion]||b.accion)}</td><td style="font-size:11.5px;color:#4a5068">${esc(b.detalle?Object.entries(b.detalle).filter(([k,v])=>v!=null&&v!==''&&k!=='clave').map(([k,v])=>k+': '+v).join(' · '):'')}</td></tr>`).join('')||'<tr><td colspan="4">Sin movimientos</td></tr>'}</tbody></table></div></div>`}
