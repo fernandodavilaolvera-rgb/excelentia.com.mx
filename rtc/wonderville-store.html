@@ -379,6 +379,28 @@ header .subtitle {
   margin: 18px 14px 4px;
 }
 
+/* ── CORTE DEL DÍA ── */
+.corte-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.corte-box{background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.22);border-radius:12px;padding:9px 6px;text-align:center}
+.corte-box small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:3px}
+.corte-box b{font-family:'Black Ops One',cursive;font-size:14px;color:var(--neon-green,#00ff88);letter-spacing:.02em}
+.corte-grand{background:rgba(0,229,255,0.06);border:1.5px solid rgba(0,229,255,0.35);border-radius:14px;padding:11px;text-align:center;margin-bottom:10px}
+.corte-grand small{display:block;font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--text-dim);text-transform:uppercase;margin-bottom:3px}
+.corte-grand b{font-family:'Black Ops One',cursive;font-size:24px;color:#00e5ff;text-shadow:0 0 14px rgba(0,229,255,.35)}
+.op-row{display:flex;align-items:center;gap:9px;width:100%;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:11px;padding:9px 11px;margin-bottom:6px;cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;transition:border-color .15s}
+.op-row:active{border-color:rgba(0,255,136,.45)}
+.op-hora{font-size:10px;font-weight:800;color:var(--text-dim);min-width:38px}
+.op-mid{flex:1;min-width:0}
+.op-items{font-size:11px;font-weight:700;color:#e8f5ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-pago{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.op-ef{color:#00ff88}.op-ta{color:#ffe600}.op-tr{color:#00e5ff}
+.op-monto{font-family:'Black Ops One',cursive;font-size:13px;color:#fff;white-space:nowrap}
+.op-edit{font-size:11px;color:var(--text-dim);opacity:.6}
+.corte-vacio{font-size:11px;font-weight:700;color:var(--text-dim);text-align:center;padding:14px 0;opacity:.75}
+.pay-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px}
+.pay-pick button{padding:11px 4px;border-radius:10px;border:1.5px solid rgba(0,255,136,0.25);background:rgba(0,255,136,0.04);color:var(--text-dim);font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer}
+.pay-pick button.on{border-color:#00ff88;background:rgba(0,255,136,0.16);color:#00ff88;box-shadow:0 0 10px rgba(0,255,136,.25)}
+
 /* ── DB BUTTON ── */
 .db-section { margin: 14px 14px 0; }
 .db-btn {
@@ -674,6 +696,16 @@ header .subtitle {
   <div class="btn-grid-3" id="artGrid"></div>
 </div>
 
+<div class="divider"></div>
+
+<!-- SECCIÓN 7: CORTE DEL DÍA -->
+<div class="section">
+  <div class="art-head">
+    <p class="section-label" style="margin:0">Corte del día <span style="opacity:0.4;font-size:9px;letter-spacing:0.1em">· toca una venta para corregirla</span></p>
+  </div>
+  <div id="corteWrap"></div>
+</div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
@@ -696,6 +728,18 @@ const FIXED_PRODUCTS = [
   { key:'stickers',  name:'Stickers',  basePrice:120 },
 ];
 const ART_COUNT = 10;
+// Artículos de fábrica: viven en el código, no en el celular.
+// Siempre vuelven con su precio y "Borrar todos" no los toca.
+const ART_DEFAULTS = [
+  { name:'Book',         price:400 },   // Art 1 (cuadrícula principal)
+  { name:'Book Staff',   price:200 },
+  { name:'Pau',          price:30  },
+  { name:'Póster',       price:150 },
+  { name:'Póster Lalo',  price:150 },
+  { name:'Abanico',      price:250 },
+  { name:'Playeras new', price:350 },
+];
+const ART_LOCKED = ART_DEFAULTS.length;
 
 // ── ESTADO ──
 let fixedQty    = FIXED_PRODUCTS.map(()=>0);
@@ -703,23 +747,32 @@ let fixedPrices = FIXED_PRODUCTS.map(p=>p.basePrice);
 const ART_KEY = 'wv_articulos_extra';
 function cargarArtConfigs(){
   const vacio = Array(ART_COUNT).fill(null).map(()=>({name:'',icon:'🎁',price:0,configured:false}));
+  let base = vacio;
   try{
     const g = JSON.parse(localStorage.getItem(ART_KEY) || 'null');
-    if(!Array.isArray(g)) return vacio;
-    return vacio.map((v,i)=>{
-      const c = g[i];
-      return (c && c.configured && c.name)
-        ? {name:String(c.name), icon:'🎁', price:Number(c.price)||0, configured:true}
-        : v;
-    });
-  }catch(e){ return vacio; }
+    if(Array.isArray(g)){
+      base = vacio.map((v,i)=>{
+        const c = g[i];
+        return (c && c.configured && c.name)
+          ? {name:String(c.name), icon:'🎁', price:Number(c.price)||0, configured:true}
+          : v;
+      });
+    }
+  }catch(e){ base = vacio; }
+  // Los de fábrica mandan siempre: nombre y precio vienen del código
+  ART_DEFAULTS.forEach((d,i)=>{
+    base[i] = {name:d.name, icon:'🎁', price:d.price, configured:true, fijo:true};
+  });
+  return base;
 }
 function guardarArtConfigs(){
   try{ localStorage.setItem(ART_KEY, JSON.stringify(artConfigs)); }catch(e){}
 }
 let artConfigs  = cargarArtConfigs();
 let artQty      = Array(ART_COUNT).fill(0);
-let artPrices   = Array(ART_COUNT).fill(0);
+// Arranca con el precio real de cada artículo (antes nacía en ceros y los
+// botones mostraban $0 hasta tocar Limpiar; el total salía mal).
+let artPrices   = artConfigs.map(c=>c.price);
 let paymentMethod = null;
 let modalMode = null, modalIdx = -1;
 
@@ -865,7 +918,7 @@ function createArtBtn(i) {
     () => {
       // Doble tap
       if (artConfigs[i].configured) openEditArtPrice(i);
-      else openConfigArt(i);
+      else openConfigArt(i);   // los de fábrica siempre están configurados
     }
   );
   return btn;
@@ -955,21 +1008,22 @@ function updateArtHint(){
   const hint = document.getElementById('artHint');
   const btn  = document.getElementById('artResetBtn');
   if(!hint) return;
-  const n = artConfigs.filter(c=>c.configured).length;
+  const n = artConfigs.filter((c,i)=>c.configured && i>=ART_LOCKED).length;
+  const libres = ART_COUNT - ART_LOCKED - n;
   hint.textContent = n
-    ? `✓ ${n} de ${ART_COUNT} puestos · se quedan guardados para la próxima función`
-    : `Toca un botón vacío para ponerle nombre y precio · quedan guardados`;
+    ? `✓ ${ART_LOCKED} de fábrica + ${n} que agregaste · ${libres} ${libres===1?'lugar libre':'lugares libres'}`
+    : `✓ ${ART_LOCKED} de fábrica con precio fijo · toca un botón vacío para agregar otro`;
   if(btn) btn.style.display = n ? '' : 'none';
 }
 
 // Borra la configuración de TODOS los artículos extra
 function resetArtConfigs(){
-  const n = artConfigs.filter(c=>c.configured).length;
-  if(!n) return;
-  if(!confirm(`¿Borrar los ${n} artículos extra configurados?\n\nSolo se borran los botones. Las ventas ya registradas no se tocan.`)) return;
-  artConfigs = Array(ART_COUNT).fill(null).map(()=>({name:'',icon:'🎁',price:0,configured:false}));
+  const n = artConfigs.filter((c,i)=>c.configured && i>=ART_LOCKED).length;
+  if(!n){ showToast('No hay artículos agregados que borrar'); return; }
+  if(!confirm(`¿Borrar los ${n} artículos que agregaste?\n\nLos de fábrica (${ART_DEFAULTS.map(d=>d.name).join(', ')}) no se tocan, y las ventas ya registradas tampoco.`)) return;
+  for(let i=ART_LOCKED;i<ART_COUNT;i++) artConfigs[i]={name:'',icon:'🎁',price:0,configured:false};
   artQty     = Array(ART_COUNT).fill(0);
-  artPrices  = Array(ART_COUNT).fill(0);
+  artPrices  = artConfigs.map(c=>c.price);
   guardarArtConfigs();
   updateUI();
   showToast('Artículos extra borrados');
@@ -1117,8 +1171,13 @@ function updatePendingBar(){
   if(!bar) return;
   const q = getQueue();
   if(!q.length){ bar.classList.remove('show','sending'); return; }
-  const monto = q.reduce((a,v)=>a+(Number(v.total)||0),0);
-  txt.innerHTML = `⏳ ${q.length} ${q.length===1?'venta pendiente':'ventas pendientes'} · $${monto.toLocaleString('es-MX')}`
+  const ventas = q.filter(v=>v.tipo!=='edit');
+  const edits  = q.length - ventas.length;
+  const monto  = ventas.reduce((a,v)=>a+(Number(v.total)||0),0);
+  const partes = [];
+  if(ventas.length) partes.push(`${ventas.length} ${ventas.length===1?'venta':'ventas'} · $${monto.toLocaleString('es-MX')}`);
+  if(edits) partes.push(`${edits} ${edits===1?'corrección':'correcciones'}`);
+  txt.innerHTML = `⏳ ${partes.join(' · ')} sin enviar`
                 + `<small>Se envían solas cuando vuelva la señal</small>`;
   bar.classList.add('show');
 }
@@ -1171,6 +1230,142 @@ window.addEventListener('online', ()=>flushQueue(false));
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) flushQueue(false); });
 setInterval(()=>{ if(getQueue().length) flushQueue(false); }, 30000);
 
+// ══════════════════════════════════════════════════════════════
+//  CORTE DEL DÍA  ·  ventas de hoy, con monto y pago corregibles
+// ══════════════════════════════════════════════════════════════
+const VENTAS_KEY = 'wv_ventas_dia';
+
+function hoyISO(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function nuevoFolio(){
+  return 'F'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+}
+function getVentas(){
+  try{ return JSON.parse(localStorage.getItem(VENTAS_KEY)||'[]'); }catch(e){ return []; }
+}
+function setVentas(v){
+  try{
+    // se guardan solo los últimos 14 días para no llenar el celular
+    const corte = new Date(Date.now()-14*86400000).toISOString().slice(0,10);
+    localStorage.setItem(VENTAS_KEY, JSON.stringify(v.filter(x=>x.dia>=corte)));
+  }catch(e){}
+  renderCorte();
+}
+function ventasDeHoy(){
+  const h=hoyISO();
+  return getVentas().filter(v=>v.dia===h);
+}
+const PAGO_CLASE={Efectivo:'op-ef',Tarjeta:'op-ta',Transferencia:'op-tr'};
+const PAGO_CORTO={Efectivo:'Efectivo',Tarjeta:'Tarjeta',Transferencia:'Transfer.'};
+
+function renderCorte(){
+  const wrap=document.getElementById('corteWrap');
+  if(!wrap) return;
+  const v=ventasDeHoy();
+  const tot=v.reduce((a,x)=>a+x.total,0);
+  const ef =v.filter(x=>x.pago==='Efectivo').reduce((a,x)=>a+x.total,0);
+  const ta =v.filter(x=>x.pago==='Tarjeta').reduce((a,x)=>a+x.total,0);
+  const tr =v.filter(x=>x.pago==='Transferencia').reduce((a,x)=>a+x.total,0);
+  const m=n=>'$'+n.toLocaleString('es-MX');
+
+  let html=`<div class="corte-grand"><small>Total del día · ${v.length} ${v.length===1?'venta':'ventas'}</small><b>${m(tot)}</b></div>
+  <div class="corte-tot">
+    <div class="corte-box"><small>Efectivo</small><b>${m(ef)}</b></div>
+    <div class="corte-box"><small>Tarjeta</small><b style="color:#ffe600">${m(ta)}</b></div>
+    <div class="corte-box"><small>Transfer</small><b style="color:#00e5ff">${m(tr)}</b></div>
+  </div>`;
+
+  if(!v.length){
+    html+=`<p class="corte-vacio">Todavía no hay ventas hoy</p>`;
+  }else{
+    v.slice().reverse().forEach(x=>{
+      html+=`<button class="op-row" onclick="editarVenta('${x.folio}')">
+        <span class="op-hora">${x.hora}</span>
+        <span class="op-mid">
+          <span class="op-items">${(x.items||'Venta').replace(/</g,'&lt;')}</span>
+          <span class="op-pago ${PAGO_CLASE[x.pago]||''}">${PAGO_CORTO[x.pago]||x.pago}${x.editada?' · corregida':''}</span>
+        </span>
+        <span class="op-monto">${m(x.total)}</span>
+        <span class="op-edit">✎</span>
+      </button>`;
+    });
+  }
+  wrap.innerHTML=html;
+}
+
+// Edita monto y forma de pago de una venta ya registrada
+let editPago=null, editFolio=null;
+function editarVenta(folio){
+  const v=getVentas().find(x=>x.folio===folio);
+  if(!v) return;
+  editFolio=folio; editPago=v.pago; modalMode='editVenta'; modalIdx=-1;
+  document.getElementById('modalTitle').textContent='Corregir venta';
+  document.getElementById('modalSubtitle').textContent=`${v.hora} · ${v.items||'Venta'}`;
+  document.getElementById('modalFields').innerHTML=`
+    <div class="modal-field">
+      <label>Monto</label>
+      <input type="number" id="modalInput" value="${v.total}" min="0" inputmode="numeric">
+    </div>
+    <div class="modal-field">
+      <label>Forma de pago</label>
+      <div class="pay-pick" id="payPick">
+        <button type="button" data-pago="Efectivo" onclick="pickPago('Efectivo')">Efectivo</button>
+        <button type="button" data-pago="Tarjeta" onclick="pickPago('Tarjeta')">Tarjeta</button>
+        <button type="button" data-pago="Transferencia" onclick="pickPago('Transferencia')">Transfer.</button>
+      </div>
+    </div>`;
+  pickPago(v.pago);
+  document.getElementById('modalConfirm').onclick=()=>guardarCorreccion();
+  openModal();
+  setTimeout(()=>{ const i=document.getElementById('modalInput'); if(i) i.select(); },300);
+}
+function pickPago(p){
+  editPago=p;
+  const box=document.getElementById('payPick');
+  if(!box) return;
+  [...box.children].forEach(b=>{ b.className = (b.dataset.pago===p) ? 'on' : ''; });
+}
+function guardarCorreccion(){
+  const nuevo=parseInt(document.getElementById('modalInput').value);
+  if(isNaN(nuevo)||nuevo<0){ showToast('Monto no válido',true); return; }
+  const lista=getVentas();
+  const v=lista.find(x=>x.folio===editFolio);
+  if(!v){ closeModal(); return; }
+  const igual = (v.total===nuevo && v.pago===editPago);
+  v.total=nuevo; v.pago=editPago; v.editada=true;
+  setVentas(lista);
+  closeModal();
+  if(igual){ showToast('Sin cambios'); return; }
+
+  const ef=editPago==='Efectivo'?nuevo:0;
+  const ta=editPago==='Tarjeta'?nuevo:0;
+  const tr=editPago==='Transferencia'?nuevo:0;
+
+  // Si la venta todavía está en la cola, se corrige ahí y no se manda nada
+  const q=getQueue();
+  const pend=q.find(x=>x.folio===editFolio);
+  if(pend){
+    const pr=new URLSearchParams(pend.qs);
+    pr.set('total',nuevo); pr.set('efectivo',ef); pr.set('tarjeta',ta); pr.set('transfer',tr);
+    pend.qs=pr.toString(); pend.total=nuevo;
+    setQueue(q);
+    showToast('✓ Corregida · aún no se había enviado');
+    return;
+  }
+  const qs=new URLSearchParams({accion:'editar',folio:editFolio,total:nuevo,efectivo:ef,tarjeta:ta,transfer:tr}).toString();
+  enviarVenta(qs).then(ok=>{
+    if(ok) showToast('✓ Corregida también en el Sheet');
+    else{
+      const q2=getQueue();
+      q2.push({qs,total:0,fecha:new Date().toLocaleString('es-MX'),tipo:'edit',folio:editFolio});
+      setQueue(q2);
+      showToast('✓ Corregida · la corrección se envía sola');
+    }
+  });
+}
+
 // ── REGISTRAR VENTA ──
 async function registerSale(){
   const total=calcTotal();
@@ -1182,7 +1377,11 @@ async function registerSale(){
   const itemParts=[];
   FIXED_PRODUCTS.forEach((p,i)=>{ if(fixedQty[i]>0) itemParts.push(`${fixedQty[i]}x ${p.name}${fixedPrices[i]!==p.basePrice?' ($'+fixedPrices[i]+')':''}`); });
   artConfigs.forEach((c,i)=>{ if(c.configured&&artQty[i]>0) itemParts.push(`${artQty[i]}x ${c.name}`); });
+  const folio=nuevoFolio();
   const items=itemParts.join(', ');
+  // El folio viaja al final de Productos para poder corregir la fila después.
+  // Va tras una coma: el dashboard descarta lo que no sea "Nx Nombre".
+  const itemsConFolio = items ? items+', #'+folio : '#'+folio;
   const esEfectivo=pago==='Efectivo'?total:0;
   const esTarjeta=pago==='Tarjeta'?total:0;
   const esTransferencia=pago==='Transferencia'?total:0;
@@ -1205,19 +1404,23 @@ async function registerSale(){
     art1:artQty.reduce((a,q,i)=>a+(artConfigs[i].configured?q:0),0),
     art2:0,
     art3:0,
-    items, total,
+    items: itemsConFolio, total, folio,
     efectivo:esEfectivo,
     tarjeta:esTarjeta,
     transfer:esTransferencia
   });
   // Si hay ventas esperando, esta se forma detrás para no adelantarse
   const qs = params.toString();
+  // El corte del día se guarda siempre, haya señal o no
+  const vs = getVentas();
+  vs.push({folio, dia:hoyISO(), hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}), items, total, pago});
+  setVentas(vs);
   let entregada = false;
   if(!getQueue().length) entregada = await enviarVenta(qs);
 
   if(!entregada){
     const q = getQueue();
-    q.push({ qs, total, fecha });
+    q.push({ qs, total, fecha, folio });
     setQueue(q);
     showToast(`✓ Guardada · $${total.toLocaleString('es-MX')} (${pago}) · se enviará sola`);
   }else{
@@ -1230,6 +1433,7 @@ async function registerSale(){
 // ── INIT ──
 initButtons();
 updateUI();
+renderCorte();
 updatePendingBar();
 flushQueue(false);
 
