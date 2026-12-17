@@ -649,27 +649,6 @@ header .subtitle {
 
 <div class="divider"></div>
 
-<!-- SECCIÓN 3: FORMA DE PAGO -->
-<div class="section">
-  <p class="section-label">Forma de pago</p>
-  <div class="btn-grid-3">
-    <button class="main-btn" onclick="selectPayment('Efectivo')" id="pay-Efectivo">
-      <span class="btn-icon">💵</span>
-      <span class="pay-label">Efectivo</span>
-    </button>
-    <button class="main-btn" onclick="selectPayment('Tarjeta')" id="pay-Tarjeta">
-      <span class="btn-icon">💳</span>
-      <span class="pay-label">Tarjeta</span>
-    </button>
-    <button class="main-btn" onclick="selectPayment('Transferencia')" id="pay-Transferencia">
-      <span class="btn-icon">📲</span>
-      <span class="pay-label">Transfer.</span>
-    </button>
-  </div>
-</div>
-
-<div class="divider"></div>
-
 <!-- SECCIÓN 4: ACCIÓN -->
 <div class="section">
   <div class="action-row">
@@ -733,6 +712,11 @@ const ART_DEFAULTS = [
   { name:'Book Staff',       price:200 },
 ];
 const ART_LOCKED = ART_DEFAULTS.length;
+// Dic 2026: se quitó Tarjeta. Su columna sigue en el Sheet y se manda en cero.
+const PAGOS = [
+  { key:'Efectivo',      label:'Efectivo',  icon:'💵' },
+  { key:'Transferencia', label:'Transfer.', icon:'📲' },
+];
 
 // ── ESTADO ──
 let fixedQty    = FIXED_PRODUCTS.map(()=>0);
@@ -881,6 +865,16 @@ function initButtons() {
   // Los artículos de fábrica van arriba, en la misma cuadrícula
   for(let i=0; i<ART_LOCKED; i++) grid.appendChild(createArtBtn(i));
 
+  // Formas de pago: ocupan los 2 lugares que quedan a la derecha de Book Staff
+  PAGOS.forEach(pg => {
+    const btn = document.createElement('button');
+    btn.className = 'main-btn';
+    btn.id = 'pay-'+pg.key;
+    btn.onclick = () => selectPayment(pg.key);
+    btn.innerHTML = `<span class="btn-icon">${pg.icon}</span><span class="pay-label">${pg.label}</span>`;
+    grid.appendChild(btn);
+  });
+
   // Abajo quedan los editables
   const artGrid = document.getElementById('artGrid');
   for(let i=ART_LOCKED; i<ART_COUNT; i++) artGrid.appendChild(createArtBtn(i));
@@ -957,9 +951,9 @@ function updateUI() {
   document.getElementById('cartSummary').textContent = parts.join('  ·  ');
 
   // Pago
-  ['Efectivo','Tarjeta','Transferencia'].forEach(m=>{
-    const el = document.getElementById('pay-'+m);
-    el.className = 'main-btn'+(m===paymentMethod?' active-pay':'');
+  PAGOS.forEach(pg=>{
+    const el = document.getElementById('pay-'+pg.key);
+    if(el) el.className = 'main-btn'+(pg.key===paymentMethod?' active-pay':'');
   });
 
   const hasItems = fixedQty.some(q=>q>0)||artQty.some(q=>q>0);
@@ -1264,9 +1258,9 @@ function renderCorte(){
   const m=n=>'$'+n.toLocaleString('es-MX');
 
   let html=`<div class="corte-grand"><small>Total del día · ${v.length} ${v.length===1?'venta':'ventas'}</small><b>${m(tot)}</b></div>
-  <div class="corte-tot">
+  <div class="corte-tot" style="grid-template-columns:repeat(${ta>0?3:2},1fr)">
     <div class="corte-box"><small>Efectivo</small><b>${m(ef)}</b></div>
-    <div class="corte-box"><small>Tarjeta</small><b style="color:#ffe600">${m(ta)}</b></div>
+    ${ta>0?`<div class="corte-box"><small>Tarjeta</small><b style="color:#ffe600">${m(ta)}</b></div>`:''}
     <div class="corte-box"><small>Transfer</small><b style="color:#00e5ff">${m(tr)}</b></div>
   </div>`;
 
@@ -1303,9 +1297,8 @@ function editarVenta(folio){
     </div>
     <div class="modal-field">
       <label>Forma de pago</label>
-      <div class="pay-pick" id="payPick">
+      <div class="pay-pick" id="payPick" style="grid-template-columns:repeat(2,1fr)">
         <button type="button" data-pago="Efectivo" onclick="pickPago('Efectivo')">Efectivo</button>
-        <button type="button" data-pago="Tarjeta" onclick="pickPago('Tarjeta')">Tarjeta</button>
         <button type="button" data-pago="Transferencia" onclick="pickPago('Transferencia')">Transfer.</button>
       </div>
     </div>`;
