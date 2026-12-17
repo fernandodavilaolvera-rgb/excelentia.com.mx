@@ -24,7 +24,9 @@
   function estilos() { if (document.getElementById('cta-css')) return; const s = document.createElement('style'); s.id = 'cta-css'; s.textContent = css; document.head.appendChild(s); }
 
   // Credencial para las llamadas: el token de la cuenta o, mientras se entregan las cuentas, la clave compartida con el nombre
-  function cred() { const t = leer(K_TOKEN); if (t) return { token: t }; const c = leer(K_CLAVE); return c ? { clave: c, usuario: (usuario && usuario.nombre) || '' } : {}; }
+  function cred() { const t = leer(K_TOKEN); return t ? { token: t } : {}; }
+  // La clave compartida se apagó el 17-dic-2026: se borra lo que haya quedado guardado
+  try { localStorage.removeItem(K_CLAVE); } catch (e) {}
   async function api(body) {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign(cred(), body)) });
     const j = await r.json().catch(() => ({ ok: false, error: 'Respuesta no válida del servidor' }));
@@ -46,9 +48,7 @@
         <label>Usuario</label><input id="cta-u" autocomplete="username" autocapitalize="none">
         <label>Contraseña</label><input id="cta-p" type="password" autocomplete="current-password">
         <button id="cta-b">Entrar</button><div class="cta-msg" id="cta-m"></div>
-        <div style="font-size:11.5px;color:#8a90a0;margin-top:.4rem">¿Olvidaste tu contraseña? Pídele al administrador de la plataforma que la restablezca.</div>
-        <div style="font-size:12px;margin-top:.7rem;border-top:1px solid #eef1f6;padding-top:.6rem">¿Todavía no tienes usuario? <a id="cta-l" style="color:#1e5096;text-decoration:underline;cursor:pointer">Entra con la clave de Pharmacur</a></div>
-        <div id="cta-leg" style="display:none"><label>Clave de Pharmacur</label><input id="cta-c" type="password"><label>Tu nombre</label><input id="cta-n"><button id="cta-bl" class="cta-sec">Entrar con la clave</button></div></div>`);
+        <div style="font-size:11.5px;color:#8a90a0;margin-top:.4rem">¿No tienes usuario u olvidaste tu contraseña? Pídele al administrador de la plataforma que te dé de alta o la restablezca.</div></div>`);
       const u = f.querySelector('#cta-u'), p = f.querySelector('#cta-p'), b = f.querySelector('#cta-b'), m = f.querySelector('#cta-m');
       const ir = async () => {
         if (!u.value.trim() || !p.value) { m.textContent = 'Escribe tu usuario y tu contraseña.'; return; }
@@ -62,17 +62,6 @@
         } catch (e) { m.textContent = e.message; b.disabled = false; }
       };
       b.onclick = ir; [u, p].forEach(x => x.onkeydown = e => { if (e.key === 'Enter') ir(); });
-      f.querySelector('#cta-l').onclick = () => { f.querySelector('#cta-leg').style.display = ''; f.querySelector('#cta-c').focus(); };
-      f.querySelector('#cta-bl').onclick = async () => {
-        const c = f.querySelector('#cta-c').value.trim(), n = f.querySelector('#cta-n').value.trim();
-        if (!c || !n) { m.textContent = 'Escribe la clave y tu nombre.'; return; }
-        try {
-          guardar(K_TOKEN, ''); guardar(K_CLAVE, c); usuario = { nombre: n };
-          const j = await api({ accion: 'yo', clave: c, usuario: n });
-          usuario = Object.assign({}, j.usuario, { nombre: n, legado: true }); guardar(K_USR, JSON.stringify(usuario));
-          f.remove(); ok(usuario);
-        } catch (e) { guardar(K_CLAVE, ''); m.textContent = 'La clave no es correcta.'; }
-      };
       setTimeout(() => u.focus(), 50);
     });
   }
