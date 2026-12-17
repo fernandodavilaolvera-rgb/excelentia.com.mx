@@ -141,7 +141,7 @@ body.ed .tarea:hover,body.ed.fer tr[data-t]:hover td,body.ed.fer tr[data-g]:hove
 <div class="barra"><div class="top"><div class="marca">Alondra 25<small>Remodelación y mudanza</small></div><span class="chip" id="chip">Cargando…</span><button class="btn-ed no-print" id="btnRec" aria-label="Recargar" title="Recargar">↻</button><button class="btn-ed no-print" id="btnEd">Editar</button></div>
 <nav class="tabs no-print" id="tabs"><button data-v="resumen" class="on">Resumen</button><button data-v="gastos">Gastos</button><button data-v="caja">Dinero de Jorge</button><button data-v="pendientes">Pendientes</button><button data-v="presupuesto">Presupuesto</button><button data-v="mudanza">Mudanza</button></nav></div>
 <main class="wrap">
-<section class="vista on" id="v-resumen"><h2>Resumen</h2><p class="ayuda">Tope de la remodelación, lo estimado, lo gastado y cómo vamos por fase.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><button class="btn sec" onclick="abrirAjustes()">Ajustes</button></div><div id="resumen"></div></section>
+<section class="vista on" id="v-resumen"><h2>Resumen</h2><p class="ayuda">Lo gastado, lo estimado y cómo vamos por fase.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><button class="btn sec" onclick="abrirAjustes()">Ajustes</button></div><div id="resumen"></div></section>
 <section class="vista" id="v-gastos"><h2>Gastos</h2><p class="ayuda">Todo lo que se ha pagado, del más reciente al más antiguo.</p><div class="acciones solo-ed no-print"><button class="btn" onclick="abrirGasto()">+ Gasto</button><span class="ayuda" style="margin:0;align-self:center">Toca un gasto para corregirlo o borrarlo.</span></div><div id="gastos"></div></section>
 <section class="vista" id="v-caja"><h2>Dinero de Jorge</h2><p class="ayuda">Lo que le has dado a Jorge para compras y en qué lo ha gastado, para aclarar cualquier duda al momento.</p>
 <div class="acciones solo-ed no-print"><button class="btn" onclick="abrirEntrega()">Registrar entrega</button><button class="btn sec" onclick="abrirGasto(null,true)">Registrar compra de Jorge</button></div><div id="caja"></div></section>
@@ -180,14 +180,11 @@ function pintar(){
   let fases='';(D.fases||[]).forEach((f,i)=>{const ts=T.filter(t=>t.fase===i),h=ts.filter(t=>t.estado==='hecho').length,p=ts.length?h/ts.length*100:0;
     fases+=`<div class="fase-res"><span class="nom">${i+1}. ${esc(f)}</span><span class="mini"><span style="width:${p}%"></span></span><span class="c">${h}/${ts.length}</span></div>`;});
   $('resumen').innerHTML=`<div class="kpis">
-   <div class="kpi"><div class="l">Gastado</div><div class="n">${mx(gas)}</div><div class="s">Material ${mx(gMat)} · Mano de obra ${mx(gMo)}</div></div>
-   <div class="kpi"><div class="l">Disponible</div><div class="n ${tope-gas<0?'over':''}">${mx(tope-gas)}</div><div class="s">${pct.toFixed(0)}% del tope gastado</div></div>
-   <div class="kpi"><div class="l">Tope</div><div class="n">${mx(tope)}</div><div class="s">Colchón para imprevistos: ${mx(imp)} (${D.imprevistos_pct||0}%)</div></div>
-   <div class="kpi"><div class="l">Estimado</div><div class="n">${mx(est)}</div><div class="s">${sinEst?sinEst+' pasos sin estimar':'Todos los pasos estimados'}</div></div></div>
-   <div class="tarjeta" style="margin-top:.85rem"><div class="medidor ${nivel}"><span class="est" style="width:${pctE}%"></span><span class="gas" style="width:${Math.min(pct,100)}%"></span></div>
-   <div class="leyenda"><span><i style="background:var(--ok)"></i>Gastado</span><span><i style="background:var(--arena)"></i>Estimado</span><span>Tope ${mx(tope)}</span></div>
-   <div class="semaforo">${sem}</div>${est>tope?`<div class="semaforo over">El estimado ya supera el tope por ${mx(est-tope)}</div>`:''}</div>
-   <div class="seccion-t">Avance por fase · ${hechas} de ${T.length} pasos terminados</div><div class="tarjeta">${fases}</div>`;
+   <div class="kpi"><div class="l">Gastado</div><div class="n">${mx(gas)}</div><div class="s">${G.length} gastos registrados</div></div>
+   <div class="kpi"><div class="l">Material</div><div class="n">${mx(gMat)}</div><div class="s">${gas?Math.round(gMat/gas*100):0}% de lo gastado</div></div>
+   <div class="kpi"><div class="l">Mano de obra</div><div class="n">${mx(gMo)}</div><div class="s">${gas?Math.round(gMo/gas*100):0}% de lo gastado</div></div>
+   <div class="kpi"><div class="l">Estimado</div><div class="n">${mx(est)}</div><div class="s">${sinEst?sinEst+' pendientes sin estimar':'Todos los pendientes estimados'}</div></div></div>
+   <div class="seccion-t">Avance por fase · ${hechas} de ${T.length} pendientes terminados</div><div class="tarjeta">${fases}</div>`;
   pintarPend();
   let filas='',totM=0,totO=0,totG=0;
   (D.fases||[]).forEach((f,i)=>{const k='b'+i,ab=ABI.has(k);let r='',sm=0,so=0,sg=0;
@@ -308,12 +305,10 @@ function abrirGasto(id,caja){const g=id?D.gastos.find(g=>g.id===id):{fecha:new D
   if(id)$('bDel').onclick=async()=>{if($('bDel').dataset.ok!=='1'){$('bDel').dataset.ok='1';$('bDel').textContent='¿Seguro? Toca otra vez';return;}
     if(await guardar(X=>{X.gastos=X.gastos.filter(x=>x.id!==id);}))cerrar();};}
 function abrirAjustes(){modal(`<h3>Ajustes</h3>
-  <div class="campo"><label>Tope de la remodelación</label><input id="aTop" inputmode="decimal" value="${D.tope}"></div>
-  <div class="dos"><div class="campo"><label>Imprevistos (%)</label><input id="aImp" inputmode="decimal" value="${D.imprevistos_pct}"></div>
-  <div class="campo"><label>Tarifa de Jorge por día</label><input id="aTar" inputmode="decimal" value="${D.tarifa_jorge}"></div></div>
+  <div class="campo"><label>Tarifa de Jorge por día</label><input id="aTar" inputmode="decimal" value="${D.tarifa_jorge}"></div>
   <div class="pie-m"><button class="btn sec" onclick="cerrar()">Cancelar</button><button class="btn" id="bOk">Guardar</button></div>`);
-  $('bOk').onclick=async()=>{const t=num($('aTop').value),i=num($('aImp').value),j=num($('aTar').value);
-    if(await guardar(X=>{if(t!=null)X.tope=t;if(i!=null)X.imprevistos_pct=i;if(j!=null)X.tarifa_jorge=j;}))cerrar();};}
+  $('bOk').onclick=async()=>{const j=num($('aTar').value);
+    if(await guardar(X=>{if(j!=null)X.tarifa_jorge=j;}))cerrar();};}
 $('btnRec').onclick=async()=>{$('btnRec').disabled=true;$('chip').textContent='Recargando…';await cargar();$('btnRec').disabled=false;};
 function pintarM(){if(!M)return;const I=M.items||[],tot=i=>(+i.cantidad||1)*(+i.costo||0);
   const todo=I.reduce((a,i)=>a+tot(i),0),pag=I.filter(i=>i.estado==='Pagado'||i.estado==='Comprado').reduce((a,i)=>a+tot(i),0);
