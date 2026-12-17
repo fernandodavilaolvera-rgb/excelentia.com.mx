@@ -714,37 +714,30 @@ header .subtitle {
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDN44EUi60072uE3YdK2t4A-C9zqk8rdLzZXrv9kTOYCLBJmHTYDS1XtkvggRiICI/exec';
 
 // ── PRODUCTOS FIJOS ──
+// Dic 2026: salieron los botones de playeras por personaje, Tote Bag,
+// Gorra y Stickers. Sus columnas SIGUEN en el Sheet (van en cero) para no
+// romper el histórico ni el dashboard. Oráculo es el único que conserva
+// columna propia; los demás botones suman en Art 1 con su nombre en Productos.
 const FIXED_PRODUCTS = [
-  { key:'constance', name:'Constance', basePrice:350 },
-  { key:'janedoe',   name:'Jane Doe',  basePrice:350 },
-  { key:'ocean',     name:'Ocean',     basePrice:350 },
-  { key:'mischa',    name:'Mischa',    basePrice:350 },
-  { key:'noel',      name:'Noel',      basePrice:350 },
-  { key:'ricky',     name:'Ricky',     basePrice:350 },
-  { key:'bolsas',    name:'Tote Bag',  basePrice:210 },
-  { key:'karnak',    name:'Karnak',    basePrice:350 },
   { key:'oraculos',  name:'Oráculo',   basePrice:150 },
-  { key:'gorras',    name:'Gorra',     basePrice:150 },
-  { key:'stickers',  name:'Stickers',  basePrice:120 },
 ];
-const ART_COUNT = 10;
+const ART_COUNT = 9;   // 6 de fábrica + 3 editables
 // Artículos de fábrica: viven en el código, no en el celular.
 // Siempre vuelven con su precio y "Borrar todos" no los toca.
 const ART_DEFAULTS = [
-  { name:'Book',         price:400 },   // Art 1 (cuadrícula principal)
-  { name:'Book Staff',   price:200 },
-  { name:'Pau',          price:30  },
-  { name:'Póster',       price:150 },
-  { name:'Póster Lalo',  price:150 },
-  { name:'Abanico',      price:250 },
-  { name:'Playeras new', price:350 },
+  { name:'Playeras new',     price:350 },
+  { name:'Póster',           price:150 },
+  { name:'Póster Lalo',      price:150 },
+  { name:'Book',             price:400 },
+  { name:'Tarjetas Sueltas', price:30  },
+  { name:'Book Staff',       price:200 },
 ];
 const ART_LOCKED = ART_DEFAULTS.length;
 
 // ── ESTADO ──
 let fixedQty    = FIXED_PRODUCTS.map(()=>0);
 let fixedPrices = FIXED_PRODUCTS.map(p=>p.basePrice);
-const ART_KEY = 'wv_articulos_extra';
+const ART_KEY = 'wv_articulos_extra_v2';
 function cargarArtConfigs(){
   const vacio = Array(ART_COUNT).fill(null).map(()=>({name:'',icon:'🎁',price:0,configured:false}));
   let base = vacio;
@@ -885,16 +878,16 @@ function initButtons() {
     grid.appendChild(btn);
   });
 
-  // Art 1 como 6º botón
-  grid.appendChild(createArtBtn(0));
+  // Los artículos de fábrica van arriba, en la misma cuadrícula
+  for(let i=0; i<ART_LOCKED; i++) grid.appendChild(createArtBtn(i));
 
-  // Art 2-6
+  // Abajo quedan los editables
   const artGrid = document.getElementById('artGrid');
-  for(let i=1; i<ART_COUNT; i++) artGrid.appendChild(createArtBtn(i));
+  for(let i=ART_LOCKED; i<ART_COUNT; i++) artGrid.appendChild(createArtBtn(i));
 }
 
 function createArtBtn(i) {
-  const isArt1 = i===0;
+  const isArt1 = i < ART_LOCKED;   // los de fábrica usan el botón grande
   const btn = document.createElement('button');
   btn.className = isArt1 ? 'main-btn' : 'art-btn';
   btn.id = 'art-btn-'+i;
@@ -975,7 +968,7 @@ function updateUI() {
 
 function updateArtBtn(i) {
   const cfg    = artConfigs[i];
-  const isArt1 = i===0;
+  const isArt1 = i < ART_LOCKED;
   const btn    = document.getElementById('art-btn-'+i);
   const badge  = document.getElementById('art-badge-'+i);
   const layerE = document.getElementById('art-empty-'+i);
@@ -1011,8 +1004,8 @@ function updateArtHint(){
   const n = artConfigs.filter((c,i)=>c.configured && i>=ART_LOCKED).length;
   const libres = ART_COUNT - ART_LOCKED - n;
   hint.textContent = n
-    ? `✓ ${ART_LOCKED} de fábrica + ${n} que agregaste · ${libres} ${libres===1?'lugar libre':'lugares libres'}`
-    : `✓ ${ART_LOCKED} de fábrica con precio fijo · toca un botón vacío para agregar otro`;
+    ? `✓ ${n} ${n===1?'agregado':'agregados'} · ${libres} ${libres===1?'lugar libre':'lugares libres'}`
+    : `Toca un botón vacío para ponerle nombre y precio · se guardan en el celular`;
   if(btn) btn.style.display = n ? '' : 'none';
 }
 
@@ -1385,20 +1378,21 @@ async function registerSale(){
   const esEfectivo=pago==='Efectivo'?total:0;
   const esTarjeta=pago==='Tarjeta'?total:0;
   const esTransferencia=pago==='Transferencia'?total:0;
-  // Orden de FIXED_PRODUCTS: 0 Constance · 1 Jane Doe · 2 Ocean · 3 Mischa · 4 Noel · 5 Ricky · 6 Tote Bag · 7 Karnak · 8 Oráculo · 9 Gorra · 10 Stickers
+  // FIXED_PRODUCTS ahora es solo Oráculo (índice 0). Las demás columnas del
+  // Sheet se mandan en cero: siguen existiendo para conservar el histórico.
   const params=new URLSearchParams({
     fecha,
-    totebag:fixedQty[6],
-    stickers:fixedQty[10],
-    oraculos:fixedQty[8],
-    gorras:fixedQty[9],
-    janedoe:fixedQty[1],
-    ocean:fixedQty[2],
-    constance:fixedQty[0],
-    noel:fixedQty[4],
-    mischa:fixedQty[3],
-    ricky:fixedQty[5],
-    karnak:fixedQty[7],
+    totebag:0,
+    stickers:0,
+    oraculos:fixedQty[0],
+    gorras:0,
+    janedoe:0,
+    ocean:0,
+    constance:0,
+    noel:0,
+    mischa:0,
+    ricky:0,
+    karnak:0,
     // Todos los artículos extra suman en Art 1. El NOMBRE de cada uno viaja
     // en "items" (col. Productos), que es de donde el dashboard los separa.
     art1:artQty.reduce((a,q,i)=>a+(artConfigs[i].configured?q:0),0),
