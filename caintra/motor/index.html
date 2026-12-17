@@ -18,7 +18,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--purple2)
 textarea{resize:vertical;min-height:80px}
 label{display:block;font-weight:600;font-size:13.5px;margin:.8rem 0 .3rem;color:var(--ink)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:.25rem}
-.btn{border:none;border-radius:12px;background:var(--purple);color:#fff;font-weight:700;font-size:14.5px;padding:.7rem 1.15rem;display:inline-flex;align-items:center;gap:.45rem;transition:.15s}
+.btn{text-decoration:none;border:none;border-radius:12px;background:var(--purple);color:#fff;font-weight:700;font-size:14.5px;padding:.7rem 1.15rem;display:inline-flex;align-items:center;gap:.45rem;transition:.15s}
 .btn:hover{background:#3f30c4}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
@@ -121,6 +121,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem 1.2rem 3rem}
 .pub .img{background:#26285c;border-radius:16px;min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pub .img img{width:100%;display:block}
 .post{background:#fff;color:var(--ink);border-radius:16px;padding:1rem;font-size:14px;white-space:pre-wrap}
+.post .btn.sec{color:var(--navy);border-color:var(--line)}
 .post h4{font-family:'Montserrat',sans-serif;margin-bottom:.4rem;color:var(--navy)}
 .est{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:1rem}
 .est .c{background:#fff;color:var(--ink);border-radius:14px;padding:.9rem 1rem}
@@ -390,7 +391,7 @@ function coloresDeImagen(url){
     const d=x.getImageData(0,0,s,s).data,cnt={};
     for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const r=d[i],g=d[i+1],b=d[i+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mn>225)continue;if(mx-mn<18&&mx>170)continue;
       const k=[r,g,b].map(v=>Math.round(v/32)*32).map(v=>Math.min(255,v));const key=k.join(',');cnt[key]=cnt[key]||{n:0,r:0,g:0,b:0};cnt[key].n++;cnt[key].r+=r;cnt[key].g+=g;cnt[key].b+=b}
-    const top=Object.values(cnt).sort((a,b)=>b.n-a.n).slice(0,3).map(o=>'#'+[o.r/o.n,o.g/o.n,o.b/o.n].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''));
+    const ord=Object.values(cnt).sort((a,b)=>b.n-a.n).map(o=>[o.r/o.n,o.g/o.n,o.b/o.n]),sel=[];for(const c of ord){if(sel.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1],s[2]-c[2])>70))sel.push(c);if(sel.length===3)break}const top=sel.map(c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''));
     res(top)}catch(e){res([])}};im.onerror=()=>res([]);im.src=url})
 }
 async function adjuntarInicio(inp){
