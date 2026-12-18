@@ -196,6 +196,9 @@ input.campo-mal{border-color:#f59e0b !important;box-shadow:0 0 0 3px rgba(245,15
 .ci-badge{display:inline-block;font-size:.6rem;font-weight:700;padding:0 .3rem;border-radius:3px;background:#eef1f6;color:#4a5068;margin-left:.3rem;vertical-align:1px}
 .ci-err{color:#dc2626;font-weight:700}
 .ci-medido{color:#059669;font-weight:700}
+.ci-prov{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:.25rem;vertical-align:0}
+.ci-st .inc{font-size:.66rem;font-weight:700;color:#059669;background:#ecfdf5;border-radius:3px;padding:0 .3rem}
+.ci-pv{color:#4a5068}
 .ci-aviso{background:#fff7ed;border:1px solid #fed7aa;border-left:3px solid #f59e0b;border-radius:5px;padding:.5rem .7rem;font-size:.72rem;color:#92400e;margin-top:.6rem;line-height:1.5}
 .ci-nota{background:#f0f6ff;border:1px solid #c8d9f0;border-left:3px solid #4a9fd4;border-radius:5px;padding:.5rem .7rem;font-size:.72rem;color:#4a5068;margin-top:.6rem;line-height:1.5}
 .btn{padding:.38rem .75rem;border-radius:6px;font-size:.8rem}
@@ -351,16 +354,29 @@ function hoyISO(offsetDias){
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
+// Costo de un proveedor (USD) dentro de porProveedor; null si el calculo es viejo y no lo trae
+function provUSD(obj, k){
+  if (!obj || !obj.porProveedor) return null;
+  const v = obj.porProveedor[k];
+  if (v == null) return 0;
+  return typeof v === 'object' ? (v.usd || 0) : v;
+}
+function celdaProv(usd, tc){
+  if (usd == null) return '<td class="ci-num ci-pv">—</td>';
+  return '<td class="ci-num ci-pv">' + (usd >= 0.005 ? ciMXN(usd * tc) : '—') + '</td>';
+}
+
 function filaAgente(w, tc){
   const badge = w.activo ? '' : '<span class="ci-badge">apagado</span>';
   const err = (w.errores > 0) ? ' · <span class="ci-err">' + w.errores + (w.errores === 1 ? ' error' : ' errores') + '</span>' : '';
   const porEjec = w.costoEjecUSD != null ? ciMXN(w.costoEjecUSD * tc) + ' c/u' : '';
   const fuente = w.fuenteTokens === 'medido' ? ' · <span class="ci-medido" title="' + esc(w.nota || '') + '">medido</span>' : '';
   return '<tr class="ci-a">'
-    + '<td class="nom"><span class="dot" style="background:' + modeloColor(w.modeloKey) + '"></span><span class="an">' + esc(w.nombre) + '</span>' + badge
+    + '<td class="nom"><span class="dot" style="background:' + (String(w.proveedor || '').indexOf('+') > -1 ? 'linear-gradient(90deg,#d97757 50%,#10a37f 50%)' : modeloColor(w.modeloKey)) + '"></span><span class="an">' + esc(w.nombre) + '</span>' + badge
     + '<div class="am">' + esc(w.modelo) + ' · ' + porEjec + fuente + err + '</div></td>'
     + '<td></td>'
     + '<td class="ci-num">' + w.ejecuciones + '</td>'
+    + celdaProv(provUSD(w, 'openai'), tc) + celdaProv(provUSD(w, 'anthropic'), tc)
     + '<td class="ci-num">' + ciMXN(w.costoUSD * tc) + '</td>'
     + '</tr>';
 }
@@ -390,6 +406,7 @@ function renderConsumo(){
     if (ciOrden.col === 'proyecto') return ciNorm(p.proyecto);
     if (ciOrden.col === 'agentes') return p.workflows || 0;
     if (ciOrden.col === 'ejec') return p.ejecuciones || 0;
+    if (ciOrden.col === 'openai' || ciOrden.col === 'anthropic') return provUSD(p, ciOrden.col) || 0;
     return p.costoUSD || 0;
   };
   proyectos.sort(function(a, b){
@@ -426,6 +443,9 @@ function renderConsumo(){
     + '</div>'
     + (sinDatos ? '' : '<div class="ci-franja">')
     +   (sinDatos ? '' : '<div class="ci-st"><span class="l">Costo estimado</span><span class="n">' + ciMXN(t.costoMXNEstimado) + '</span><span class="s">' + ciUSD(t.costoUSDEstimado) + '</span></div>'
+    +   (t.porProveedor ? '<div class="ci-st"><span class="l"><span class="ci-prov" style="background:#10a37f"></span>OpenAI</span><span class="n">' + ciMXN((provUSD(t, 'openai') || 0) * tc) + '</span><span class="s">' + ciUSD(provUSD(t, 'openai')) + '</span></div>'
+    +   '<div class="ci-st"><span class="l"><span class="ci-prov" style="background:#d97757"></span>Anthropic</span><span class="n">' + ciMXN((provUSD(t, 'anthropic') || 0) * tc) + '</span><span class="s">' + ciUSD(provUSD(t, 'anthropic')) + '</span><span class="inc" title="Desde el 18 dic 2026 el plan Max incluye $100 USD al mes en créditos de API">incluido en el plan Max</span></div>'
+    +   ((provUSD(t, 'gemini') || 0) >= 0.005 ? '<div class="ci-st"><span class="l"><span class="ci-prov" style="background:#4a9fd4"></span>Gemini</span><span class="n">' + ciMXN(provUSD(t, 'gemini') * tc) + '</span></div>' : '') : '')
     +   '<div class="ci-st"><span class="l">Ejecuciones</span><span class="n">' + (t.ejecuciones || 0) + '</span></div>'
     +   '<div class="ci-st"><span class="l">Errores</span><span class="n' + ((t.errores || 0) > 0 ? ' ci-err' : '') + '">' + (t.errores || 0) + '</span></div>'
     +   '<div class="ci-st"><span class="l">Agentes con IA</span><span class="n">' + (t.workflowsConIA || 0) + '</span></div>'
@@ -438,13 +458,13 @@ function renderConsumo(){
   }
 
   html += '<div class="ci-tabla-wrap"><table class="ci-tabla"><thead><tr>'
-    + th('proyecto', 'Proyecto') + th('agentes', 'Agentes') + th('ejec', 'Ejecuciones') + th('costo', 'Costo')
+    + th('proyecto', 'Proyecto') + th('agentes', 'Agentes') + th('ejec', 'Ejecuciones') + th('openai', 'OpenAI') + th('anthropic', 'Anthropic') + th('costo', 'Costo')
     + '</tr></thead><tbody>';
 
   if (!proyectos.length) {
-    html += '<tr><td colspan="4" style="padding:1rem .9rem;color:#8a90a0">' + (q ? 'Ningún proyecto coincide con la búsqueda.' : 'No se encontraron agentes con IA.') + '</td></tr>';
+    html += '<tr><td colspan="6" style="padding:1rem .9rem;color:#8a90a0">' + (q ? 'Ningún proyecto coincide con la búsqueda.' : 'No se encontraron agentes con IA.') + '</td></tr>';
   }
-  let sumA = 0, sumE = 0, sumUSD = 0;
+  let sumA = 0, sumE = 0, sumUSD = 0, sumO = 0, sumAn = 0, conProv = !!t.porProveedor;
   proyectos.forEach(function(p){
     const propios = wfs.filter(function(w){ return w.proyecto === p.proyecto; });
     let activos = propios.filter(function(w){ return w.ejecuciones > 0; }).sort(function(a, b){ return b.costoUSD - a.costoUSD; });
@@ -453,21 +473,24 @@ function renderConsumo(){
     const cero = !propios.some(function(w){ return w.ejecuciones > 0; });
     const abierto = !cero && (ciAbiertos.has(p.proyecto) || !!coincideAgente[p.proyecto]);
     sumA += p.workflows || 0; sumE += p.ejecuciones || 0; sumUSD += p.costoUSD || 0;
+    sumO += provUSD(p, 'openai') || 0; sumAn += provUSD(p, 'anthropic') || 0;
     html += '<tr class="ci-p' + (cero ? ' ci-cero' : '') + '"' + (cero ? '' : ' onclick="toggleProy(\'' + esc(p.proyecto) + '\')"') + '>'
       + '<td class="nom"><span class="ci-caret">' + (cero ? '' : (abierto ? '▾' : '▸')) + '</span>' + esc(p.proyecto) + '</td>'
       + '<td class="ci-num">' + (p.workflows || '—') + '</td>'
       + '<td class="ci-num">' + (p.ejecuciones || '—') + (p.errores ? ' <span class="ci-err" title="Ejecuciones con error">· ' + p.errores + '✗</span>' : '') + '</td>'
+      + (cero ? '<td class="ci-num">—</td><td class="ci-num">—</td>' : celdaProv(provUSD(p, 'openai'), tc) + celdaProv(provUSD(p, 'anthropic'), tc))
       + '<td class="ci-num ci-costo">' + (cero ? '—' : '<b>' + ciMXN(p.costoMXN) + '</b><small>' + ciUSD(p.costoUSD) + '</small>') + '</td>'
       + '</tr>';
     if (abierto) {
       html += activos.map(function(w){ return filaAgente(w, tc); }).join('');
       if (quietos.length && !coincideAgente[p.proyecto]) {
-        html += '<tr class="ci-sin"><td colspan="4" title="' + esc(quietos.map(function(w){ return w.nombre; }).join(' · ')) + '">+ ' + quietos.length + (quietos.length === 1 ? ' agente sin actividad' : ' agentes sin actividad') + ' en el periodo</td></tr>';
+        html += '<tr class="ci-sin"><td colspan="6" title="' + esc(quietos.map(function(w){ return w.nombre; }).join(' · ')) + '">+ ' + quietos.length + (quietos.length === 1 ? ' agente sin actividad' : ' agentes sin actividad') + ' en el periodo</td></tr>';
       }
     }
   });
   if (proyectos.length) {
     html += '<tr class="ci-tot"><td>Total' + (q ? ' (filtrado)' : '') + '</td><td class="ci-num">' + sumA + '</td><td class="ci-num">' + sumE + '</td>'
+      + celdaProv(conProv ? sumO : null, tc) + celdaProv(conProv ? sumAn : null, tc)
       + '<td class="ci-num ci-costo"><b>' + ciMXN(sumUSD * tc) + '</b><small>' + ciUSD(sumUSD) + '</small></td></tr>';
   }
   html += '</tbody></table></div>';
@@ -478,7 +501,8 @@ function renderConsumo(){
     const hd = new Date(d.historialDesde).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short' });
     html += '<div class="ci-aviso">⚠️ <strong>El registro de corridas empieza el ' + hd + '.</strong> Para este periodo, Eco IA y ENSO salen completos porque se cuentan de su propia base; los demás proyectos solo cuentan desde esa fecha y pueden salir por debajo de lo real. Desde el 30 de noviembre un contador guarda cada noche las corridas del día, así que esta fecha ya no avanza.</div>';
   }
-  html += '<div class="ci-nota">💡 <strong>Costo estimado ' + periodoTxt + '</strong>, no es la factura: ejecuciones × costo por ejecución. Eco IA cuenta sus estudios reales y ENSO sus llamadas reales al modelo, guardados en la base; los demás agentes cuentan sus corridas con el historial de n8n más el contador diario; el resumen de convocatoria usa un costo <span class="ci-medido">medido</span>; el resto, un promedio de tokens por agente. Tipo de cambio ' + ciMXN(tc) + ', el del CRM. Clic en un proyecto para ver sus agentes.</div>';
+  html += '<div class="ci-nota">💡 <strong>Costo estimado ' + periodoTxt + '</strong>, no es la factura: ejecuciones × costo por ejecución. Eco IA cuenta sus estudios reales y ENSO sus llamadas reales al modelo, guardados en la base; los demás agentes cuentan sus corridas con el historial de n8n más el contador diario; el resumen de convocatoria usa un costo <span class="ci-medido">medido</span>; el resto, un promedio de tokens por agente. Los agentes que usan los dos proveedores se parten con lo medido en las consolas (Eco IA) o, si no hay medición, según cuántos pasos de IA usa cada uno. Anthropic sale de los $100 USD al mes incluidos en el plan Max (desde el 18 dic 2026), así que no se paga aparte mientras no se rebase ese monto. Tipo de cambio ' + ciMXN(tc) + ', el del CRM. Clic en un proyecto para ver sus agentes.</div>'
+    + (conProv ? '' : '<div class="ci-aviso">Este cálculo es de antes de separar OpenAI y Anthropic; da clic en <strong>🔄 Actualizar</strong> para verlo por proveedor.</div>');
 
   panel.innerHTML = html;
 }
