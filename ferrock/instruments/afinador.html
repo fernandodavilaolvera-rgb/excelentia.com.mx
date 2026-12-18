@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afinador de guitarra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#111012);--panel:light-dark(#ffffff,#1b1a1d);--ink:light-dark(#18161a,#f1ede6);--soft:light-dark(#5d5862,#aaa3ad);--line:light-dark(#ddd6cc,#2d2b30);--felt:#d7342a;--felt2:light-dark(#fbe3e0,#3a1513);--ok:#1f9d5c;--ebony:#17151a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--felt);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+a{color:var(--felt)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:24px 0 8px;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Instrument Serif",serif;margin:0}
+header a{font-size:15px}
+</style>
+<header class="wrap"><h1>Afinador de guitarra</h1><a href="piano.html">Piano en rango de guitarra →</a></header>
+
+<style>
+.dial{background:var(--ebony);color:#f1ede6;border-radius:18px;padding:18px 16px 16px;margin:8px 0 12px;text-align:center}
+.felt{height:6px;background:var(--felt);border-radius:3px;margin-bottom:12px}
+svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+#note{font:400 clamp(64px,16vw,96px)/1 "Instrument Serif",serif;margin-top:-6px}
+#info{color:#aaa3ad;font-size:15px;min-height:1.6em}
+#state{font-weight:700;font-size:18px;min-height:1.6em;margin-top:4px}
+.start{background:var(--felt);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:48px;font-weight:700;font-size:17px;margin-top:10px}
+#err{color:#ffb4ac;font-size:14px;margin-top:8px}
+</style>
+<section class="wrap">
+ <div class="dial">
+  <div class="felt"></div>
+  <svg viewBox="0 0 300 170" aria-hidden="true">
+   <g id="ticks"></g>
+   <path d="M150 160 L150 40" id="needle" stroke="#d7342a" stroke-width="4" stroke-linecap="round" style="transform-origin:150px 160px;transition:transform .12s"/>
+   <circle cx="150" cy="160" r="8" fill="#d7342a"/>
+   <text x="34" y="165" fill="#aaa3ad" font-size="12" text-anchor="middle">−50</text>
+   <text x="266" y="165" fill="#aaa3ad" font-size="12" text-anchor="middle">+50</text>
+  </svg>
+  <div id="note">–</div>
+  <div id="info">Toca "Activar micrófono" y pulsa una cuerda</div>
+  <div id="state"></div>
+  <button class="start" id="go">Activar micrófono</button>
+  <div id="err"></div>
+ </div>
+</section>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--soft);margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{background:none;border:0;padding:9px 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.strings{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.strings button{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:64px;padding:6px 2px;line-height:1.2}
+.strings button b{display:block;font-size:18px}
+.strings button small{color:var(--soft);font-size:12px}
+.strings button[aria-pressed=true]{border-color:var(--felt);background:var(--felt2)}
+.strings button.done b{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{accent-color:var(--felt);flex:1;min-width:140px;height:44px}
+.small{color:var(--soft);font-size:14px;margin:8px 0 0}
+</style>
+<section class="wrap">
+ <div class="card">
+  <div class="lbl">Modo</div>
+  <div class="seg" id="mode"><button data-v="auto" aria-pressed="true">Guitarra automático</button><button data-v="cuerda" aria-pressed="false">Elegir cuerda</button><button data-v="crom" aria-pressed="false">Cromático</button></div>
+ </div>
+ <div class="card">
+  <div class="lbl">Cuerdas (afinación estándar) · toca dos veces una cuerda para oír su tono de referencia</div>
+  <div class="strings" id="strs"></div>
+ </div>
+ <div class="card">
+  <div class="lbl">Calibración</div>
+  <div class="row"><span>La 4 =</span><input type="range" id="a4" min="430" max="450" step="1" value="440" aria-label="Frecuencia de La 4"><b id="a4v">440 Hz</b></div>
+  <p class="small">Usa 440 Hz salvo que toques con un piano o grabación afinados distinto.</p>
+ </div>
+</section>
+
+<style>
+footer{color:var(--soft);font-size:14px;padding:6px 0 32px}
+footer p{margin:4px 0}
+</style>
+<footer class="wrap">
+ <p>Para mejor lectura: toca una cuerda a la vez, deja que suene y acerca el teléfono o la computadora a la guitarra. Ningún sonido se graba ni sale del dispositivo.</p>
+</footer>
+
+<script>
+{
+const LAT=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const STR=[{n:6,m:40},{n:5,m:45},{n:4,m:50},{n:3,m:55},{n:2,m:59},{n:1,m:64}];
+const $=i=>document.getElementById(i);
+let st={mode:'auto',sel:6,a4:440};
+try{Object.assign(st,JSON.parse(localStorage.getItem('afinadorGtr')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('afinadorGtr',JSON.stringify(st))}catch(e){}};
+const hz=m=>st.a4*2**((m-69)/12);
+const nm=m=>LAT[((m%12)+12)%12]+(Math.floor(m/12)-1);
+
+// escala
+let t='';
+for(let c=-50;c<=50;c+=5){
+ const a=(c/50)*60*Math.PI/180,r1=c%25===0?112:118,r2=126;
+ const x1=150+r1*Math.sin(a),y1=160-r1*Math.cos(a),x2=150+r2*Math.sin(a),y2=160-r2*Math.cos(a);
+ t+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c===0?'#1f9d5c':'#5d5862'}" stroke-width="${c===0?4:2}"/>`;
+}
+$('ticks').innerHTML=t;
+
+// cuerdas
+$('strs').innerHTML=STR.map(s=>`<button data-n="${s.n}" aria-pressed="false"><b>${LAT[s.m%12]}</b><small>${s.n}ª · ${nm(s.m)}</small></button>`).join('');
+const sBtn=n=>$('strs').querySelector(`[data-n="${n}"]`);
+function marks(){STR.forEach(s=>sBtn(s.n).setAttribute('aria-pressed',st.mode==='cuerda'&&st.sel===s.n))}
+let lastTap=0,lastN=0;
+$('strs').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n,now=Date.now();
+ if(n===lastN&&now-lastTap<400)ref(STR.find(s=>s.n===n).m);
+ lastTap=now;lastN=n;
+ st.sel=n;if(st.mode!=='cuerda'){st.mode='cuerda';setMode()}marks();save();
+});
+
+// modo
+function setMode(){$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.mode));marks()}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.v;setMode();save()});
+setMode();
+
+// calibración
+$('a4').value=st.a4;$('a4v').textContent=st.a4+' Hz';
+$('a4').addEventListener('input',e=>{st.a4=+e.target.value;$('a4v').textContent=st.a4+' Hz';save()});
+
+// audio
+let ac,an,buf,run=false;
+function ctx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function ref(m){
+ const a=ctx(),sr=a.sampleRate,len=Math.floor(sr*2.5),d=a.createBuffer(1,len,sr),x=d.getChannelData(0),N=Math.round(sr/hz(m));
+ for(let i=0;i<N;i++)x[i]=Math.random()*2-1;
+ for(let i=N;i<len;i++)x[i]=.996*.5*(x[i-N]+x[i-N+1]);
+ const s=a.createBufferSource(),g=a.createGain();g.gain.value=.5;s.buffer=d;s.connect(g);g.connect(a.destination);s.start();
+}
+$('go').addEventListener('click',async()=>{
+ $('err').textContent='';
+ if(run)return;
+ try{
+  const a=ctx();
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const src=a.createMediaStreamSource(stream);
+  an=a.createAnalyser();an.fftSize=2048;src.connect(an);
+  buf=new Float32Array(an.fftSize);run=true;
+  $('go').style.display='none';$('info').textContent='Escuchando… pulsa una cuerda';
+  loop();
+ }catch(e){
+  $('err').textContent='No se pudo usar el micrófono. Revisa que el navegador tenga permiso de micrófono para esta página.';
+ }
+});
+
+// detección de tono (autocorrelación normalizada)
+function pitch(b,sr){
+ let rms=0;for(const v of b)rms+=v*v;rms=Math.sqrt(rms/b.length);
+ if(rms<0.008)return -1;
+ const N=b.length,minL=Math.floor(sr/1400),maxL=Math.floor(sr/65);
+ let best=-1,bestV=0,prev=1,c=new Float32Array(maxL+2);
+ for(let l=minL;l<=maxL+1;l++){
+  let s=0,e1=0,e2=0;
+  for(let i=0;i<N-l;i++){s+=b[i]*b[i+l];e1+=b[i]*b[i];e2+=b[i+l]*b[i+l]}
+  c[l]=s/Math.sqrt(e1*e2+1e-12);
+ }
+ // primer pico fuerte
+ let thr=0;for(let l=minL;l<=maxL;l++)thr=Math.max(thr,c[l]);
+ thr*=0.9;
+ for(let l=minL+1;l<=maxL;l++){
+  if(c[l]>thr&&c[l]>=c[l-1]&&c[l]>=c[l+1]){best=l;bestV=c[l];break}
+ }
+ if(best<0||bestV<0.8)return -1;
+ const x0=c[best-1],x1=c[best],x2=c[best+1],d=(x0-x2)/(2*(x0-2*x1+x2)||1);
+ return sr/(best+(isFinite(d)?d:0));
+}
+const hist=[];let quiet=0;
+let fr=0;
+function loop(){
+ if(!run)return;
+ if(++fr%2){requestAnimationFrame(loop);return}
+ an.getFloatTimeDomainData(buf);
+ const f=pitch(buf,ac.sampleRate);
+ if(f>0){
+  hist.push(f);if(hist.length>5)hist.shift();quiet=0;
+  const sorted=[...hist].sort((a,b)=>a-b),fm=sorted[Math.floor(sorted.length/2)];
+  show(fm);
+ }else if(++quiet>40){hist.length=0;idle()}
+ requestAnimationFrame(loop);
+}
+function target(f){
+ const midi=69+12*Math.log2(f/st.a4);
+ if(st.mode==='crom')return Math.round(midi);
+ if(st.mode==='cuerda')return STR.find(s=>s.n===st.sel).m;
+ return STR.reduce((a,s)=>Math.abs(s.m-midi)<Math.abs(a.m-midi)?s:a).m;
+}
+let held=0;
+function show(f){
+ const m=target(f),cents=1200*Math.log2(f/hz(m)),cl=Math.max(-50,Math.min(50,cents));
+ $('needle').style.transform=`rotate(${(cl/50)*60}deg)`;
+ const s=STR.find(x=>x.m===m);
+ $('note').textContent=LAT[m%12];
+ $('info').textContent=nm(m)+(s&&st.mode!=='crom'?' · '+s.n+'ª cuerda':'')+' · '+f.toFixed(1)+' Hz · '+(cents>0?'+':'')+cents.toFixed(0)+' cents';
+ const ok=Math.abs(cents)<=4;
+ const stl=$('state');
+ if(Math.abs(cents)>50){stl.textContent=cents>0?'Muy alta: baja la cuerda':'Muy baja: sube la cuerda';stl.style.color='#ffb4ac'}
+ else if(ok){stl.textContent='✓ Afinada';stl.style.color='#4cd68a'}
+ else{stl.textContent=cents>0?'Un poco alta: afloja':'Un poco baja: aprieta';stl.style.color='#f1ede6'}
+ $('needle').setAttribute('stroke',ok?'#1f9d5c':'#d7342a');
+ if(ok&&s){if(++held>12)sBtn(s.n).classList.add('done')}else held=0;
+}
+function idle(){$('needle').style.transform='rotate(0deg)';$('needle').setAttribute('stroke','#d7342a');$('state').textContent='';$('info').textContent='Escuchando… pulsa una cuerda'}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano en rango de guitarra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#111012);--panel:light-dark(#ffffff,#1b1a1d);--ink:light-dark(#18161a,#f1ede6);--soft:light-dark(#5d5862,#aaa3ad);--line:light-dark(#ddd6cc,#2d2b30);--felt:#d7342a;--felt2:light-dark(#fbe3e0,#3a1513);--ivory:#fbf8f1;--ebony:#17151a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--felt);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 12px}
+h1{font:400 clamp(32px,5vw,48px)/1.05 "Instrument Serif",serif;margin:0}
+header p{margin:6px 0 0;color:var(--soft);max-width:62ch}
+</style>
+<header class="wrap">
+ <h1>Piano en rango de guitarra</h1>
+ <p style="margin-top:4px"><a href="afinador.html" style="color:var(--felt)">Afinador de guitarra →</a></p>
+ <p>De Mi 2 a Mi 6: todas las notas de una guitarra en afinación estándar, de la 6ª cuerda al aire al traste 24 de la 1ª. Las teclas con punto rojo son las cuerdas al aire.</p>
+</header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin:12px auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+#name{font:400 clamp(40px,7vw,64px)/1 "Instrument Serif",serif}
+#alt{color:var(--soft);font-size:15px;margin-top:4px;min-height:1.5em}
+#pos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:34px}
+.chip{background:var(--felt2);border-radius:20px;padding:5px 11px;font-size:14px}
+.chip b{color:var(--felt)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.row:last-child{margin-bottom:0}
+.lbl{font-size:13px;color:var(--soft);width:100%;margin-bottom:-2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:none;border:0;padding:9px 14px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.act{background:var(--felt);color:#fff;border:0;border-radius:10px;padding:9px 16px;min-height:44px;font-weight:700}
+input[type=range]{accent-color:var(--felt);width:140px;height:44px}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap top">
+ <div class="card" aria-live="polite">
+  <div id="name">Toca una tecla</div>
+  <div id="alt"></div>
+  <div id="pos"></div>
+ </div>
+ <div class="card">
+  <div class="row"><span class="lbl">Sonido</span>
+   <div class="seg" id="snd"><button data-v="piano" aria-pressed="true">Piano</button><button data-v="cuerda" aria-pressed="false">Cuerda pulsada</button></div>
+  </div>
+  <div class="row"><span class="lbl">Nombres</span>
+   <div class="seg" id="nom"><button data-v="latino" aria-pressed="true">Do Re Mi</button><button data-v="letras" aria-pressed="false">C D E</button></div>
+   <div class="seg" id="lab"><button data-v="todas" aria-pressed="true">Todas</button><button data-v="do" aria-pressed="false">Solo Do</button></div>
+  </div>
+  <div class="row">
+   <button class="act" id="tune">Tocar las 6 cuerdas</button>
+   <label style="display:flex;align-items:center;gap:8px;font-size:14px">Volumen <input type="range" id="vol" min="0" max="100" value="70"></label>
+  </div>
+ </div>
+</section>
+
+<style>
+.kbd{background:var(--ebony);border-radius:16px;padding:14px 10px 12px;box-shadow:0 10px 30px rgb(0 0 0/.25)}
+.felt{height:6px;background:var(--felt);border-radius:3px;margin:0 2px 8px}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.nav button{background:#2a272d;border:0;color:#eee;border-radius:8px;min-width:44px;min-height:40px;font-size:18px}
+.nav input{flex:1;width:auto}
+#vp{overflow:hidden;border-radius:6px}
+#keys{position:relative;height:clamp(170px,28vw,230px);touch-action:none;user-select:none;-webkit-user-select:none}
+.k{position:absolute;top:0;border:0;padding:0 0 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;line-height:1.15;transition:background .06s}
+.w{height:100%;background:var(--ivory);color:#4b4650;border-right:1px solid #cfc8bc;border-radius:0 0 6px 6px;z-index:1}
+.b{height:62%;background:linear-gradient(#2b282f,#0c0b0d);color:#cfc8d2;border-radius:0 0 4px 4px;z-index:2;font-size:9.5px}
+.w.on{background:#f3d2cd}.b.on{background:#7a1d17}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--felt);color:#fff;font:700 10px/16px Figtree,sans-serif;margin-bottom:4px}
+.hint{color:#9b939f;font-size:13px;margin:8px 2px 0}
+</style>
+<section class="wrap">
+ <div class="kbd">
+  <div class="felt"></div>
+  <div class="nav" id="nav"><button id="lft" aria-label="Mover a la izquierda">◀</button><input type="range" id="scr" min="0" max="100" value="0" aria-label="Desplazar teclado"><button id="rgt" aria-label="Mover a la derecha">▶</button></div>
+  <div id="vp"><div id="keys"></div></div>
+  <p class="hint" id="hint">En computadora también puedes tocar con el teclado: A W S E D F T G Y H U J K O L P (Z y X cambian de octava).</p>
+ </div>
+</section>
+
+<style>
+footer{color:var(--soft);font-size:14px;padding:18px 0 32px}
+footer p{margin:4px 0}
+</style>
+<footer class="wrap">
+ <p>Cuerdas al aire: 6ª Mi 2 · 5ª La 2 · 4ª Re 3 · 3ª Sol 3 · 2ª Si 3 · 1ª Mi 4. La guitarra suena una octava más grave de lo que se escribe en la partitura.</p>
+ <p>Las posiciones se muestran hasta el traste 24.</p>
+</footer>
+
+<script>
+{
+const LAT=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const LET=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const STR=[{n:6,m:40},{n:5,m:45},{n:4,m:50},{n:3,m:55},{n:2,m:59},{n:1,m:64}];
+const LO=40,HI=88,FRETS=24;
+const black=m=>[1,3,6,8,10].includes(m%12);
+const oct=m=>Math.floor(m/12)-1;
+const hz=m=>440*2**((m-69)/12);
+let st={snd:'piano',nom:'latino',lab:'todas',vol:70};
+try{Object.assign(st,JSON.parse(localStorage.getItem('pianoGtr')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('pianoGtr',JSON.stringify(st))}catch(e){}};
+const nm=m=>(st.nom==='latino'?LAT:LET)[m%12]+oct(m);
+const $=i=>document.getElementById(i);
+const keys=$('keys'),vp=$('vp');
+const el={};
+for(let m=LO;m<=HI;m++){
+ const b=document.createElement('button');
+ b.className='k '+(black(m)?'b':'w');b.dataset.m=m;b.tabIndex=-1;
+ b.setAttribute('aria-label',LAT[m%12]+' '+oct(m));
+ keys.appendChild(b);el[m]=b;
+}
+function labels(){
+ for(let m=LO;m<=HI;m++){
+  const s=STR.find(x=>x.m===m),show=st.lab==='todas'||m%12===0;
+  el[m].innerHTML=(s?'<span class="dot">'+s.n+'</span>':'')+(show?'<span>'+nm(m)+'</span>':'');
+ }
+}
+const whites=[];for(let m=LO;m<=HI;m++)if(!black(m))whites.push(m);
+let W=40;
+function layout(){
+ W=Math.max(innerWidth<720?46:34,vp.clientWidth/whites.length);
+ keys.style.width=W*whites.length+'px';
+ let i=0;
+ for(let m=LO;m<=HI;m++){
+  const e=el[m];
+  if(black(m)){e.style.left=(i*W-W*.31)+'px';e.style.width=W*.62+'px'}
+  else{e.style.left=i*W+'px';e.style.width=W+'px';i++}
+ }
+ const over=keys.scrollWidth>vp.clientWidth+2;
+ $('nav').style.display=over?'flex':'none';
+ syncScr();
+}
+function syncScr(){const mx=keys.offsetWidth-vp.clientWidth;$('scr').value=mx>0?vp.scrollLeft/mx*100:0}
+$('scr').addEventListener('input',e=>{vp.scrollLeft=(keys.offsetWidth-vp.clientWidth)*e.target.value/100});
+$('lft').addEventListener('click',()=>{vp.scrollBy({left:-W*5,behavior:'smooth'});setTimeout(syncScr,350)});
+$('rgt').addEventListener('click',()=>{vp.scrollBy({left:W*5,behavior:'smooth'});setTimeout(syncScr,350)});
+const ro=new ResizeObserver(layout);ro.observe(vp);
+
+let ac,master,wave;const cache={};
+function audio(){
+ if(ac)return;
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ master=ac.createGain();master.gain.value=st.vol/100;
+ const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination);
+ const amps=[0,1,.55,.32,.18,.12,.07,.05,.03];
+ wave=ac.createPeriodicWave(new Float32Array(amps.length),new Float32Array(amps));
+}
+function ksBuf(m){
+ if(cache[m])return cache[m];
+ const sr=ac.sampleRate,len=Math.floor(sr*3),d=ac.createBuffer(1,len,sr),x=d.getChannelData(0);
+ const N=Math.round(sr/hz(m)),dec=0.996+Math.min(.0035,(88-m)*.00006);
+ for(let i=0;i<N;i++)x[i]=Math.random()*2-1;
+ for(let i=N;i<len;i++)x[i]=dec*.5*(x[i-N]+x[i-N+1]);
+ return cache[m]=d;
+}
+const live={};let last=null;
+function play(m){
+ audio();if(ac.state==='suspended')ac.resume();
+ stop(m,true);
+ const t=ac.currentTime,g=ac.createGain();g.connect(master);
+ let src;
+ if(st.snd==='piano'){
+  src=ac.createOscillator();src.setPeriodicWave(wave);src.frequency.value=hz(m);
+  const len=2.8-(m-LO)/(HI-LO)*1.8;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.006);
+  g.gain.exponentialRampToValueAtTime(.12,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  src._end=t+len+.05;
+ }else{
+  src=ac.createBufferSource();src.buffer=ksBuf(m);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4500;
+  src.disconnect();src.connect(lp);lp.connect(g);
+  g.gain.value=.55;src._end=t+3;
+  src._skip=true;
+ }
+ if(!src._skip)src.connect(g);
+ src.start(t);src.stop(src._end);
+ live[m]={g,src};
+ el[m].classList.add('on');show(m);
+}
+function stop(m,now){
+ const v=live[m];if(!v)return;
+ const t=ac.currentTime;
+ v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);
+ v.g.gain.linearRampToValueAtTime(0,t+(now?.02:st.snd==='piano'?.35:.6));
+ try{v.src.stop(t+(now?.03:.7))}catch(e){}
+ delete live[m];el[m].classList.remove('on');
+}
+function show(m){
+ last=m;
+ $('name').textContent=nm(m);
+ $('alt').textContent=(st.nom==='latino'?LET[m%12]+oct(m):LAT[m%12]+' '+oct(m))+' · '+hz(m).toFixed(2)+' Hz';
+ const ps=STR.filter(s=>m-s.m>=0&&m-s.m<=FRETS).map(s=>{const f=m-s.m;return '<span class="chip"><b>'+s.n+'ª cuerda</b> · '+(f?'traste '+f:'al aire')+'</span>'});
+ $('pos').innerHTML=ps.join('');
+}
+const down=new Map();
+keys.addEventListener('pointerdown',e=>{
+ const k=e.target.closest('.k');if(!k)return;
+ e.preventDefault();keys.releasePointerCapture?.(e.pointerId);
+ const m=+k.dataset.m;down.set(e.pointerId,m);play(m);
+});
+keys.addEventListener('pointermove',e=>{
+ if(!down.has(e.pointerId))return;
+ const k=document.elementFromPoint(e.clientX,e.clientY)?.closest('.k');
+ if(!k)return;const m=+k.dataset.m,p=down.get(e.pointerId);
+ if(m!==p){stop(p);down.set(e.pointerId,m);play(m)}
+});
+const up=e=>{if(!down.has(e.pointerId))return;stop(down.get(e.pointerId));down.delete(e.pointerId)};
+['pointerup','pointercancel','pointerleave'].forEach(x=>keys.addEventListener(x,up));
+
+const MAP='awsedftgyhujkolp';let base=48;
+const kd={};
+addEventListener('keydown',e=>{
+ if(e.repeat||e.metaKey||e.ctrlKey||e.target.tagName==='INPUT')return;
+ const c=e.key.toLowerCase();
+ if(c==='z'){base=Math.max(36,base-12);return}
+ if(c==='x'){base=Math.min(72,base+12);return}
+ const i=MAP.indexOf(c);if(i<0)return;
+ const m=base+i;if(m<LO||m>HI)return;
+ kd[c]=m;play(m);
+ const k=el[m],r=k.offsetLeft;if(r<vp.scrollLeft||r>vp.scrollLeft+vp.clientWidth-W){vp.scrollLeft=r-vp.clientWidth/2;syncScr()}
+});
+addEventListener('keyup',e=>{const c=e.key.toLowerCase();if(kd[c]!=null){stop(kd[c]);delete kd[c]}});
+if(matchMedia('(pointer:coarse)').matches)$('hint').style.display='none';
+
+$('tune').addEventListener('click',()=>{
+ audio();STR.forEach((s,i)=>setTimeout(()=>{play(s.m);setTimeout(()=>stop(s.m),650)},i*700));
+});
+$('vol').value=st.vol;
+$('vol').addEventListener('input',e=>{st.vol=+e.target.value;if(master)master.gain.value=st.vol/100;save()});
+function seg(id,key,after){
+ const g=$(id);
+ const set=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[key]));
+ set();
+ g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;set();save();after&&after()});
+}
+seg('snd','snd');
+seg('nom','nom',()=>{labels();if(last!=null)show(last)});
+seg('lab','lab',labels);
+labels();layout();
+}
+</script>
+</body>
+</html>
