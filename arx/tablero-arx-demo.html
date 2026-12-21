@@ -280,6 +280,10 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:var(--hover)}
 .mat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--ink);white-space:pre-line}
 .conv td.n{font-variant-numeric:tabular-nums}
 @media (max-width:600px){.carta{grid-template-columns:1fr}.carta .qr{flex-direction:row}}
+
+.clave-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clave-row input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:13px;width:150px}
+.frame-bar a.btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -355,6 +359,11 @@ tr.clk{cursor:pointer}tr.clk:hover td{background:var(--hover)}
       <div class="cp"><b>Las fuentes</b>Datos públicos de predios, alertas de portales que llegan al correo de ARX, aliados con consentimiento y dueños que escriben.</div>
       <div class="cp"><b>El agente</b>Une las señales de cada inmueble, descarta lo que ya está publicado, calcula el puntaje y prepara el guion, el WhatsApp o la carta.</div>
       <div class="cp ag"><b>Tu asesor</b>Recibe máximo 15 oportunidades por semana; solo llama, visita y negocia la exclusiva.</div>
+    </div>
+    <div class="frame-bar no-print" id="opBar">
+      <label class="switch"><input type="checkbox" id="swOpReal"> Datos reales</label>
+      <span class="mode-txt" id="opModeTxt">Datos de ejemplo para la demostración.</span>
+      <a class="btn sec" href="aliados.html" target="_blank" rel="noopener">Formulario para aliados</a>
     </div>
     <div class="kpis" id="opKpis"></div>
     <div class="toolbar">
@@ -470,7 +479,7 @@ function canales(pr){let rv=pr.vis,rc=pr.con;return CANALES.map((c,i)=>{const la
 const SEN={inbound:'Dueño escribió',vencida:'Exclusiva vencida',predio:'Predicción por predio',aliado:'Aliado',web:'Web abierta',desa:'Desarrolladora'};
 const CAN={inbound:'El dueño escribió',carta:'Carta a la dirección',tel:'Teléfono publicado por el dueño',aliado:'Aliado con consentimiento',desa:'Propuesta a desarrolladora'};
 const CRIT=[['nopub','No publicada en portales ni con otra agencia',25],['dem','Coincide con clientes activos de ARX',20],['int','Señal fuerte de intención',20],['prop','Propensión por datos del predio',15],['zona','Zona prioritaria de ARX',10],['can','Canal de contacto legítimo',10]];
-const OPO=[
+let OPO=[
  {id:'OI-201',sen:'inbound',tipo:'Casa',op:'Venta',dir:'Calle Fresnos 18',col:'Ciudad Satélite',as:'Jorge Medina',comp:4,can:'inbound',det:'15 dic',et:'Cita',f:{nopub:1,dem:1,int:1,zona:1,can:1},pred:{t:320,c:240,n:2,z:'H3',v:5100000},mot:'El dueño escribió por el QR de una carta: quiere vender en el primer trimestre; hay 4 clientes de ARX buscando casa de 3 recámaras en Satélite.',hist:[['2 dic','Carta entregada en la ruta de Satélite'],['15 dic','El dueño escribió por WhatsApp desde el QR'],['16 dic','La IA lo calificó A y agendó cita el viernes']]},
  {id:'OI-202',sen:'vencida',tipo:'Casa',op:'Venta',dir:'Calle Encinos 7',col:'Lomas Verdes',as:'Ernesto Vega',comp:3,can:'carta',det:'14 dic',et:'Asignada',f:{nopub:1,dem:1,int:1,zona:1,can:1},pred:{t:280,c:310,n:2,z:'H3',v:6400000},precio:7400000,mot:'Estuvo 168 días en portales, bajó de precio dos veces y desapareció sin señal de venta; probable dueño frustrado con su agencia anterior.',hist:[['4 jun','Aparece en alerta de portal a $7,400,000'],['18 ago','Baja a $6,950,000'],['30 oct','Baja a $6,600,000'],['19 nov','Sale de los portales sin señal de venta']]},
  {id:'OI-203',sen:'aliado',tipo:'Departamento',op:'Renta',dir:'Torre Pinos, depto. 402',col:'Bosques de Echegaray',as:'Ernesto Vega',comp:2,can:'aliado',det:'13 dic',et:'Contactada',f:{nopub:1,dem:1,int:1,can:1},pred:{t:null,c:95,n:1,z:'H5',v:null},mot:'La administradora del condominio reporta que la unidad se desocupó y el dueño busca inquilino; dio su consentimiento para que ARX lo contacte.',hist:[['10 dic','La administradora reporta la mudanza'],['13 dic','El dueño firma el consentimiento en el formulario del aliado'],['15 dic','Ernesto le escribió por WhatsApp']]},
@@ -485,6 +494,7 @@ const OPO=[
  {id:'OI-212',sen:'predio',tipo:'Casa',op:'Por definir',dir:'Calle Abetos 6',col:'Arboledas',as:'Paola Ruiz',comp:0,can:'carta',det:'14 dic',et:'Detectada',f:{nopub:1,prop:1,can:1},pred:{t:240,c:150,n:1,z:'H3',v:3300000},mot:'Datos del predio con propensión media; sin demanda activa en la zona.',hist:[['14 dic','Detectada con los datos públicos del predio']]},
  {id:'OI-213',sen:'web',tipo:'Casa',op:'Venta',dir:'Calle Magnolias 12',col:'Lomas de Tecamachalco',as:'Mariana López',comp:1,can:'tel',det:'9 dic',et:'Descartada',f:{dem:1,can:1},pred:{t:500,c:380,n:2,z:'H2',v:12600000},mot:'Al verificar, ya la tiene otra agencia en exclusiva; queda fuera.',hist:[['9 dic','Detectada en web abierta'],['10 dic','Se confirma que la tiene otra agencia']]}
 ];
+const OPO_DEMO=OPO;
 OPO.forEach(o=>{o.sc=CRIT.reduce((a,c)=>a+(o.f[c[0]]?c[2]:0),0);o.pri=o.sc>=80?'A':o.sc>=60?'B':o.sc>=40?'C':'O'});
 const OPCONV=[['Dueños que escriben',14,11,6,3],['Aliados con consentimiento',9,8,4,2],['Exclusivas vencidas',12,5,2,1],['Predicción por predio (cartas)',60,7,3,1],['Web abierta y desarrolladoras',8,5,1,0]];
 const OPCOL=[['Ciudad Satélite',11,6,2],['Lomas Verdes',7,9,1],['Lomas de Tecamachalco',6,12,1],['Bosques de Echegaray',5,8,1],['Jardines de Satélite',4,5,1],['La Florida',5,3,1],['Arboledas',1,7,1]];
@@ -639,9 +649,9 @@ function renderOport(){
   $('#cntOpo').textContent=nuevas||'';
   $('#opKpis').innerHTML=[['Detectadas esta semana',V.length,'fuera de portales'],['Prioridad A',V.filter(o=>o.pri==='A').length,'80 puntos o más'],['Prioridad B',V.filter(o=>o.pri==='B').length,'de 60 a 79 puntos'],['En contacto o cita',V.filter(o=>o.et==='Contactada'||o.et==='Cita').length,'esta semana']].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('');
   const L=V.filter(o=>(!fp||o.pri===fp)&&(!fs||o.sen===fs)&&(!q||(o.dir+o.col+o.as+o.tipo).toLowerCase().includes(q))).sort((a,b)=>b.sc-a.sc);
-  $('#opRows').innerHTML=L.map(o=>`<tr class="clk" data-id="${o.id}"><td>${priBadge(o)}</td><td><b>${o.tipo} · ${o.op}</b><span class="sub">${o.dir}, ${o.col}</span></td><td>${SEN[o.sen]}</td><td>${CAN[o.can]}</td><td class="n">${o.comp}</td><td>${o.as}</td><td>${etPill(o.et)}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">Sin oportunidades</td></tr>';
+  $('#opRows').innerHTML=L.map(o=>`<tr class="clk" data-id="${o.id}"><td>${priBadge(o)}</td><td><b>${o.tipo} · ${o.op}</b><span class="sub">${o.dir}, ${o.col}</span></td><td>${SEN[o.sen]}</td><td>${CAN[o.can]}</td><td class="n">${o.comp}</td><td>${o.as}</td><td>${etPill(o.et)}</td></tr>`).join('')||`<tr><td colspan="7" class="muted">${OP_REAL?'Todavía no hay oportunidades reales; llegan desde el formulario de aliados y, cuando se conecte el correo, desde las alertas de portales.':'Sin oportunidades'}</td></tr>`;
   document.querySelectorAll('#opRows tr.clk').forEach(r=>r.onclick=()=>openOport(r.dataset.id));
-  $('#opDir').style.display=ROL==='dir'?'':'none';
+  $('#opDir').style.display=(ROL==='dir'&&!OP_REAL)?'':'none';
   $('#opConv').innerHTML=OPCONV.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n"><b>${r[4]}</b></td></tr>`).join('')+`<tr><td><b>Total</b></td>${[1,2,3,4].map(i=>`<td class="n"><b>${OPCONV.reduce((a,r)=>a+r[i],0)}</b></td>`).join('')}</tr>`;
   $('#opCol').innerHTML=OPCOL.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
 }
@@ -653,6 +663,7 @@ function material(o){
   if(o.can==='tel')return `<div class="sec-t">Guion de llamada</div><div class="mat">Buenas tardes, ¿hablo con el propietario de la ${quien} que anuncia en ${o.col}?
 Le habla ${o.as}, de ARX Inmobiliaria. ${dem}
 ¿Le parece si paso a conocerla esta semana? La valuación no tiene costo ni compromiso.</div>`;
+  if(o.can==='aliado'&&o.material)return `<div class="sec-t">Mensaje de WhatsApp · redactado por la IA</div><div class="mat">${o.material}</div>`;
   if(o.can==='aliado')return `<div class="sec-t">Mensaje de WhatsApp</div><div class="mat">Hola, buenas tardes; soy ${o.as}, de ARX Inmobiliaria. La administración nos compartió sus datos con su autorización para ayudarle con su ${quien} en ${o.col}. ${dem} ¿Le acomoda que platiquemos esta semana?</div>`;
   if(o.can==='desa')return `<div class="sec-t">Propuesta a la desarrolladora</div><div class="mat">Comercialización exclusiva o compartida de las unidades, con publicación en EasyBroker y portales, atención por WhatsApp a toda hora y reporte semanal de interesados. ${dem}</div>`;
   return `<div class="sec-t">Conversación</div><div class="mat">El dueño ya escribió por WhatsApp y la IA lo calificó; el asesor continúa desde la conversación en Captación.</div>`;
@@ -664,21 +675,24 @@ function openOport(id){const o=OPO.find(x=>x.id===id);const pr=o.pred;
     <div><span>Operación probable</span>${o.op}</div>
     <div><span>En portales hoy</span>${o.et==='Descartada'?'<span class="pill p-gray">Con otra agencia</span>':'<span class="pill p-ok">No</span>'}</div>
     <div><span>Clientes de ARX que la buscan</span><b>${o.comp}</b></div>
-    <div><span>Terreno · construcción</span>${pr.t?pr.t+' m²':'—'} · ${pr.c?pr.c+' m²':'—'}</div>
-    <div><span>Niveles · uso de suelo</span>${pr.n||'—'} · ${pr.z}</div>
+    ${pr.z?`<div><span>Terreno · construcción</span>${pr.t?pr.t+' m²':'—'} · ${pr.c?pr.c+' m²':'—'}</div>
+    <div><span>Niveles · uso de suelo</span>${pr.n||'—'} · ${pr.z}</div>`:''}
+    ${o.aliado?`<div><span>Reportada por</span>${o.aliado}</div>`:''}
+    ${o.dueno?`<div><span>Dueño (con consentimiento)</span>${o.dueno}</div>`:''}
     ${pr.v?`<div><span>Valor catastral</span>${money(pr.v)}</div>`:''}
     ${o.precio?`<div><span>Último precio publicado</span>${money(o.precio)}</div>`:''}
     <div><span>Canal de contacto</span>${CAN[o.can]}</div>
     <div><span>Asesor</span>${o.as}</div>
     <div><span>Etapa</span>${etPill(o.et)}</div>
   </div></div>
-  <div class="box"><h4>Puntaje ${priBadge(o)}</h4><div class="pts">${CRIT.map(c=>`<div class="${o.f[c[0]]?'':'no'}"><span>${o.f[c[0]]?'✓':'—'}</span><span>${c[1]}</span><b>${o.f[c[0]]?c[2]:0}</b></div>`).join('')}<div class="tot"><span></span><span><b>Total</b></span><b>${o.sc}</b></div></div></div>
+  <div class="box"><h4>Puntaje ${priBadge(o)}</h4><div class="pts">${CRIT.map(c=>{const v=typeof o.f[c[0]]==='number'?o.f[c[0]]:(o.f[c[0]]?c[2]:0);return `<div class="${v?'':'no'}"><span>${v?'✓':'—'}</span><span>${c[1]}</span><b>${v}</b></div>`}).join('')}<div class="tot"><span></span><span><b>Total</b></span><b>${o.sc}</b></div></div></div>
   <div class="ia-note"><b>Por qué está en tu lista:</b> ${o.mot}</div>
   <div><div class="sec-t">Historial del inmueble</div><ul class="hist">${o.hist.map(h=>`<li><span>${h[0]}</span>${h[1]}</li>`).join('')}</ul></div>
   ${material(o)}
   ${o.et==='Descartada'?'':`<div class="btns" style="border-radius:10px;border:1px solid var(--line)">${['Contactada','Cita','Exclusiva firmada','No por ahora','No contactar'].map(e=>`<button class="btn ${e==='Contactada'||e==='Cita'?'':'sec'}" onclick="setEtOp('${o.id}','${e}')">${e==='Cita'?'Agendar cita':e==='Contactada'?'Marcar contactada':e}</button>`).join('')}</div>`}`);
 }
-function setEtOp(id,e){const o=OPO.find(x=>x.id===id);o.et=e;o.hist.push(['hoy',e==='No contactar'?'Pidió no ser contactado; queda excluido para siempre':'Etapa: '+e]);renderOport();openOport(id)}
+async function setEtOp(id,e){if(OP_REAL){try{const r=await opApi({accion:'etapa',folio:id,etapa:e});if(!r.ok)throw 0;await cargarReales();openOport(id)}catch(_){toast('No se pudo guardar la etapa; revisa la conexión',()=>{})}return}
+  const o=OPO.find(x=>x.id===id);o.et=e;o.hist.push(['hoy',e==='No contactar'?'Pidió no ser contactado; queda excluido para siempre':'Etapa: '+e]);renderOport();openOport(id)}
 
 function renderOps(){
   const L=OPS.filter(o=>vis(o.as));
@@ -729,6 +743,22 @@ $('#fOri').innerHTML+=Object.keys(ORI_COL).map(o=>`<option>${o}</option>`).join(
 ['#qOp','#fOpPri','#fOpSen'].forEach(s=>$(s).addEventListener('input',renderOport));
 $('#fOpSen').innerHTML+=Object.entries(SEN).map(e=>`<option value="${e[0]}">${e[1]}</option>`).join('');
 $('#rol').onchange=e=>{ROL=e.target.value;renderAll()};
+
+
+/* ===== Oportunidades con datos reales ===== */
+const OP_URL='https://n8n.excelentia.com.mx/webhook/arx-oportunidades';
+let OP_REAL=false,OP_CLAVE='';
+try{OP_CLAVE=localStorage.getItem('arx_op_clave')||''}catch(e){}
+async function opApi(body){const r=await fetch(OP_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({clave:OP_CLAVE},body))});return r.json()}
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function mapReal(r){const d=new Date(r.created_at);return {id:r.folio,sen:r.fuente,tipo:r.tipo||'Inmueble',op:r.operacion||'Por definir',dir:r.direccion||'',col:r.colonia||'',as:r.asesor||'Sin asignar',comp:r.clientes_compat||0,can:r.canal||'aliado',det:d.getDate()+' '+MES[d.getMonth()],et:r.etapa,f:r.criterios||{},sc:r.puntaje||0,pri:r.prioridad||'O',pred:{},mot:r.motivo||'En proceso de análisis.',hist:(r.historial||[]).map(h=>[h.f,h.t]),material:r.material||'',aliado:r.aliado_nombre?`${r.aliado_nombre} · ${r.aliado_tipo||''}${r.aliado_contacto?' · '+r.aliado_contacto:''}`:'',dueno:[r.dueno_nombre,r.dueno_contacto].filter(Boolean).join(' · ')}}
+async function cargarReales(){const t=$('#opModeTxt');t.className='mode-txt';t.textContent='Cargando…';
+  try{const r=await opApi({accion:'listar'});if(!r.ok)throw new Error(r.error||'');OPO=(r.datos||[]).map(mapReal);t.className='mode-txt real';t.textContent=`Datos reales: ${OPO.length} ${OPO.length===1?'oportunidad':'oportunidades'} en el sistema.`;renderOport();renderInicio();return true}
+  catch(e){if((e.message||'').includes('Clave')){OP_CLAVE='';try{localStorage.removeItem('arx_op_clave')}catch(_){}}OP_REAL=false;$('#swOpReal').checked=false;OPO=OPO_DEMO;t.className='mode-txt real';t.textContent='No se pudo abrir: '+(e.message||'revisa la clave o la conexión');renderOport();return false}}
+function pedirClave(){const t=$('#opModeTxt');t.className='mode-txt';t.innerHTML='<span class="clave-row">Clave de acceso: <input id="opClave" type="password" autocomplete="off"><button class="btn" id="opClaveOk">Entrar</button><button class="btn sec" id="opClaveNo">Cancelar</button></span>';
+  $('#opClave').focus();const ok=()=>{OP_CLAVE=$('#opClave').value.trim();try{localStorage.setItem('arx_op_clave',OP_CLAVE)}catch(e){}OP_REAL=true;cargarReales()};
+  $('#opClaveOk').onclick=ok;$('#opClave').onkeydown=e=>{if(e.key==='Enter')ok()};$('#opClaveNo').onclick=()=>{$('#swOpReal').checked=false;t.textContent='Datos de ejemplo para la demostración.'}}
+$('#swOpReal').onchange=e=>{if(e.target.checked){if(OP_CLAVE){OP_REAL=true;cargarReales()}else pedirClave()}else{OP_REAL=false;OPO=OPO_DEMO;$('#opModeTxt').className='mode-txt';$('#opModeTxt').textContent='Datos de ejemplo para la demostración.';renderOport();renderInicio()}};
 
 /* ===== Formularios reales dentro del portal ===== */
 const HOOK_ALTA='webhook/registro-propiedad';
