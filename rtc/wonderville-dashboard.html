@@ -297,6 +297,14 @@ function especialesDe(s){
   return e;
 }
 function totalEspeciales(s){ return Object.values(especialesDe(s)).reduce((a,v) => a+v, 0); }
+// Cuenta un diseño por su nombre, sin que importen mayúsculas ni acentos.
+// "Book" y "Book Staff" son claves distintas, así que no se mezclan entre sí.
+function cuentaDisenio(s, nombre){
+  const buscado = normaliza(nombre);
+  return Object.entries(especialesDe(s))
+    .filter(([k]) => normaliza(k) === buscado)
+    .reduce((a,[,v]) => a+v, 0);
+}
 
 /* ============================================================
    RENDER DE UNA TEMPORADA (sirve para T1 y T2)
@@ -367,6 +375,8 @@ function renderTemporada(semanas, paneEl){
   semanas.forEach(s => {
     const pl = totalPlayeras(s);
     const esp = totalEspeciales(s);
+    const books = cuentaDisenio(s,'Book');
+    const staff = cuentaDisenio(s,'Book Staff');
     const rango = s.rango ? `<div class="semana-rango">${esc(s.rango)}</div>` : '';
     html += `<div class="semana-card">
       <div class="semana-num">Función ${s.num}</div>
@@ -383,6 +393,9 @@ function renderTemporada(semanas, paneEl){
         <div class="semana-row"><span class="semana-key">Gorras</span><span class="semana-val">${s.gorras||0}</span></div>
         <div class="semana-row"><span class="semana-key">Playeras</span><span class="semana-val">${pl}</span></div>
         ${(esp>0)?`<div class="semana-row"><span class="semana-key" style="color:var(--orange)">Especiales</span><span class="semana-val" style="color:var(--orange)">${esp}</span></div>`:''}
+        ${(books>0||staff>0)?`<div class="semana-divider"></div>`:''}
+        ${(books>0)?`<div class="semana-row"><span class="semana-key" style="color:var(--cyan)">Books</span><span class="semana-val" style="color:var(--cyan)">${books}</span></div>`:''}
+        ${(staff>0)?`<div class="semana-row"><span class="semana-key" style="color:var(--cyan);opacity:.75">Book Staff</span><span class="semana-val" style="color:var(--cyan);opacity:.75">${staff}</span></div>`:''}
       </div>
     </div>`;
   });
