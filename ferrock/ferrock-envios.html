@@ -70,14 +70,27 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--verde);flex-shrin
 .lote{position:sticky;top:0;z-index:20;background:#FFF3E6;border:1px solid #ffd9b8;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .lote label{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14.5px;cursor:pointer}
 .lote .acc{margin-top:9px}
-.con{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}
+.con{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 62px;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}
 .con.marc{border-color:var(--verde);background:#F3FBF6}
-.con .nm{font-weight:800;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3}
 .con input[type=text],.con select{padding:8px 10px;font-size:15px}
 .con select{padding-right:26px}
 .con input.sug{border-style:dashed;border-color:#e0a565}
 .con input.falta{border-color:#E5484D;background:#FFF1F1}
-.colh{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.colh{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 62px;gap:10px;padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.con .nm,.gru .nm{font-weight:800;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3}
+.con select.falta{border-color:#E5484D;background-color:#FFF1F1}
+.env{border:1.5px solid var(--line);background:#fff;color:var(--mut);border-radius:999px;height:36px;width:100%;font-weight:800;font-size:14.5px;cursor:pointer}
+.env.si{background:var(--verde3);border-color:transparent;color:#fff}
+.env.no{background:#F1EDE7;color:#5f5a52}
+.env:disabled{opacity:.6;cursor:default}
+.gcol,.gru{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.35fr);gap:10px}
+.gcol{padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.gru{align-items:start;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 12px;margin-bottom:7px}
+.gru.marc{border-color:var(--verde);background:#F3FBF6}
+.gru textarea{min-height:76px;padding:8px 10px;font-size:15px}
+.gru select{margin-top:6px;padding:7px 26px 7px 10px;font-size:14px}
+.gru .btn{margin-top:8px}
+.gru .nota{margin-top:5px}
 .tag{display:inline-block;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:800;background:#F1EDE7;color:#5f5a52}
 .tag.ok{background:#DDF4E6;color:#0a6b37}.tag.no{background:#FDE5E5;color:#96262a}.tag.warn{background:#FFEBCF;color:#7e4d00}
 
@@ -104,10 +117,16 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
 .check{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:700;margin:12px 0;cursor:pointer}
 
 @media (max-width:600px){
-  .tabs button{font-size:13px;padding:10px 2px}
+  .tabs{overflow-x:auto}
+  .tabs button{font-size:12.5px;padding:10px 5px;flex:1 0 auto}
   .colh{display:none}
   .con{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
-  .con .nmw{grid-column:2 / 4}
+  .con .nmw{grid-column:2 / 3}
+  .con .env{grid-column:3;grid-row:1;width:64px;justify-self:end}
+  .gcol{display:none}
+  .gru{grid-template-columns:24px minmax(0,1fr)}
+  .gru .gm{grid-column:1 / 3}
+  .gru textarea,.gru select{font-size:16px}
   .con .sal{grid-column:2}
   .con .sel{grid-column:3}
   .con input[type=text],.con select{font-size:16px}
@@ -120,7 +139,7 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
   .no-print,#toast,dialog{display:none !important}
   .wrap{max-width:none;padding:0}
   .card,section,main{break-inside:auto}
-  .prev,.bit,.con,.aviso{break-inside:avoid}
+  .prev,.bit,.con,.gru,.aviso{break-inside:avoid}
   h1,h2,h3,.cab{break-after:avoid}
   p,li{orphans:3;widows:3}
   thead{display:table-header-group}
@@ -162,6 +181,7 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
   <div id="app" hidden>
     <div class="tabs no-print" role="tablist">
       <button type="button" role="tab" data-t="contactos">Contactos</button>
+      <button type="button" role="tab" data-t="grupos">Grupos</button>
       <button type="button" role="tab" data-t="plantillas">Plantillas</button>
       <button type="button" role="tab" data-t="previa">Vista previa</button>
       <button type="button" role="tab" data-t="bitacora">Bitácora</button>
@@ -181,8 +201,16 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
           <button class="btn sec ch" type="button" id="loteNada">Desmarcar</button>
         </div>
       </div>
-      <div class="colh" id="colh"><span></span><span>Nombre en el teléfono</span><span>Nombre para saludar</span><span>Mensaje</span></div>
+      <div class="colh" id="colh"><span></span><span>Nombre de contacto</span><span>Nombre sugerido</span><span>Plantilla</span><span>¿Enviar?</span></div>
       <div id="lista"></div>
+    </section>
+
+    <section id="t-grupos" hidden>
+      <input type="search" class="no-print" id="gBuscar" placeholder="Buscar grupo" aria-label="Buscar grupo">
+      <div class="chips no-print" id="gChips"></div>
+      <p class="mut" id="gNota"></p>
+      <div class="gcol" id="gColh"><span>Enviar</span><span>Grupo</span><span>Mensaje para el grupo</span></div>
+      <div id="gLista"></div>
     </section>
 
     <section id="t-plantillas" hidden>
@@ -220,18 +248,22 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
    El cajón se llama "we" + PBKDF2(clave); la clave no se guarda.
      <cajón>       lo escribe esta página  (contactos, plantillas, selecciones)
      <cajón>-log   lo escribe Claude       (bitácora; aquí solo se lee)
+     <cajón>-grupos  lo escribe Claude     (grupos de WhatsApp; aquí solo se lee)
 
    S = { v, campanas:[{id,n}], tpls:[{id,c,n,t}],
          contactos:[{id,tel,sal,sug,num,rep}],   tel = nombre exacto del teléfono
-         sel:[{id:'campaña|contacto', p:'id de plantilla' | 'no' | ''}] }
+         sel:[{id:'campaña|contacto', p:'id de plantilla' | '', e:true|false}],
+         gsel:[{id:'campaña|grupo', m:'mensaje', e:true|false}] }
+   e: true = se envía, false = no se envía, ausente = sin decidir (no se envía).
    Cada elemento lleva mt (última edición) y del (borrado).
+   GRU = [{id, n:nombre exacto, u:'AAAA-MM'|null, adm, rep}], en orden de actividad.
    LOG = { regs: { 'campaña|contacto': {estado, motivo, hora} } }
          estado: enviando | enviado | saltado; sin registro = pendiente
    ============================================================ */
 const SB_URL = 'https://rcotlydvsubvdapubnkx.supabase.co';
 const SB_KEY = 'sb_publishable_cikBH4AxmpYZbk_gGNZelg_y-NBVX9T';
 const K_ESP = 'ferrock_envios_espacio', K_DAT = 'ferrock_envios_v1_', K_CAMP = 'ferrock_envios_campana';
-const COLS = ['campanas','tpls','contactos','sel'];
+const COLS = ['campanas','tpls','contactos','sel','gsel'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
@@ -239,9 +271,9 @@ const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').
 const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const az = new Intl.Collator('es', {sensitivity:'base', numeric:true});
 
-let S = null, LOG = {regs:{}}, ESP = '', ST = localStorage;
-let REV = 0, REVLOG = 0, GEN = 0, dirty = false, syncing = false, pushT = 0;
-let CAMP = '', TAB = 'contactos', FILTRO = 'todos', BFILTRO = 'todos';
+let S = null, GRU = [], LOG = {regs:{}}, ESP = '', ST = localStorage;
+let REV = 0, REVLOG = 0, REVGRU = 0, GEN = 0, dirty = false, syncing = false, pushT = 0;
+let CAMP = '', TAB = 'contactos', FILTRO = 'todos', BFILTRO = 'todos', GFILTRO = 'lista';
 let renderPend = false;
 const MARC = new Set();
 const TRAMO = 100, VER = {};          // cuántos renglones se dibujan en cada lista
@@ -255,30 +287,53 @@ document.addEventListener('click', e => { const c = e.target.dataset && e.target
 window.addEventListener('beforeprint', () => { if(S){ for(const c in VER) VER[c].n = 1e9; render(); } });
 window.addEventListener('afterprint', () => { if(S){ for(const c in VER) VER[c].n = TRAMO; render(); } });
 
-const vacio = () => ({v:1, campanas:[{id:nid('c'), n:'Navidad 2026', mt:1}], tpls:[], contactos:[], sel:[]});
+const vacio = () => ({v:1, campanas:[{id:nid('c'), n:'Navidad 2026', mt:1}], tpls:[], contactos:[], sel:[], gsel:[]});
 const vivos = k => S[k].filter(x => !x.del);
 const contactos = () => vivos('contactos').sort((a,b) => az.compare(a.tel, b.tel));
 const plantillas = () => vivos('tpls').filter(t => t.c === CAMP);
 const reg = id => LOG.regs[CAMP+'|'+id] || null;
 
 /* ---------- selecciones ---------- */
-let IDX = new Map();
-function indexar(){ IDX = new Map(S.sel.map(x => [x.id, x])); }
+let IDX = new Map(), GIDX = new Map();
+function indexar(){
+  for(const k of COLS) if(!Array.isArray(S[k])) S[k] = [];
+  IDX = new Map(S.sel.map(x => [x.id, x])); GIDX = new Map(S.gsel.map(x => [x.id, x]));
+}
+/* plantilla elegida; una plantilla borrada cuenta como ninguna */
 function eleccion(id){
   const x = IDX.get(CAMP+'|'+id);
-  if(!x || !x.p) return '';
-  if(x.p === 'no') return 'no';
-  return plantillas().some(t => t.id === x.p) ? x.p : '';   // plantilla borrada = sin decidir
+  return x && x.p && plantillas().some(t => t.id === x.p) ? x.p : '';
 }
-function elegir(id, p){
+/* true, false o undefined (sin decidir). Sin "e" son datos de la primera versión. */
+function envia(id){
+  const x = IDX.get(CAMP+'|'+id);
+  if(!x) return undefined;
+  if(typeof x.e === 'boolean') return x.e;
+  if(x.e === null) return undefined;
+  return x.p === 'no' ? false : x.p ? true : undefined;
+}
+function elegir(id, {p, e}){
   const k = CAMP+'|'+id; let x = IDX.get(k);
-  if(!x){ x = {id:k}; S.sel.push(x); IDX.set(k, x); }
-  x.p = p; x.mt = Date.now();
+  const antes = envia(id);
+  if(!x){ x = {id:k, p:''}; S.sel.push(x); IDX.set(k, x); }
+  if(p !== undefined) x.p = p; else if(x.p === 'no') x.p = '';
+  x.e = e !== undefined ? e : antes === undefined && p ? true : antes;   // elegir plantilla marca "sí"
+  if(typeof x.e !== 'boolean') x.e = null;
+  x.mt = Date.now();
+}
+const listo = id => envia(id) === true && !!eleccion(id);
+/* grupos */
+const gsel = id => GIDX.get(CAMP+'|'+id) || {};
+const genvia = id => typeof gsel(id).e === 'boolean' ? gsel(id).e : undefined;
+function gponer(id, c){
+  const k = CAMP+'|'+id; let x = GIDX.get(k);
+  if(!x){ x = {id:k, m:''}; S.gsel.push(x); GIDX.set(k, x); }
+  Object.assign(x, c); x.mt = Date.now();
 }
 const mensaje = (t, c) => t.t.split('{nombre}').join(c.sal);
 
 /* ---------- guardado y nube ---------- */
-function local(){ try{ ST.setItem(K_DAT+ESP, JSON.stringify({S, dirty})); }catch(e){} }
+function local(){ try{ ST.setItem(K_DAT+ESP, JSON.stringify({S, dirty, GRU})); }catch(e){} }
 function guardar(){
   GEN++; dirty = true; local(); setNube('save');
   clearTimeout(pushT); pushT = setTimeout(sync, 900);
@@ -300,7 +355,7 @@ async function pull(cod, rev){ const r = await rpc('ferrock_pull', {p_codigo:cod
 function mezclar(rem){
   let cambio = false;
   for(const k of COLS){
-    const m = new Map(S[k].map(x => [x.id, x])), r = new Map((rem[k]||[]).map(x => [x.id, x]));
+    const m = new Map((S[k]||[]).map(x => [x.id, x])), r = new Map((rem[k]||[]).map(x => [x.id, x]));
     for(const [id,x] of r){ const y = m.get(id); if(!y || (x.mt||0) > (y.mt||0)){ m.set(id, x); cambio = true; } }
     for(const [id,y] of m){ const x = r.get(id); if(!x || (y.mt||0) > (x.mt||0)) dirty = true; }
     const corte = Date.now() - 60*864e5;
@@ -331,6 +386,9 @@ async function sync(){
     const lg = await pull(esp+'-log', REVLOG);
     if(esp !== ESP) return;
     if(lg){ REVLOG = lg.rev; if(lg.payload){ LOG = {regs: lg.payload.regs || {}}; cambio = true; } }
+    const gr = await pull(esp+'-grupos', REVGRU);
+    if(esp !== ESP) return;
+    if(gr){ REVGRU = gr.rev; if(gr.payload){ GRU = gr.payload.grupos || []; cambio = true; } }
     local();
     if(cambio){ indexar(); refrescar(); }
     setNube(dirty ? 'save' : 'ok');
@@ -380,11 +438,11 @@ $('entrar').onsubmit = async e => {
   }finally{ b.disabled = false; b.textContent = 'Abrir'; }
 };
 function abrir(cod, datos, nuevo){
-  ESP = cod; REV = REVLOG = 0; dirty = false; LOG = {regs:{}}; MARC.clear();
+  ESP = cod; REV = REVLOG = REVGRU = 0; dirty = false; LOG = {regs:{}}; GRU = []; MARC.clear();
   let loc = null;
   try{ loc = JSON.parse(ST.getItem(K_DAT+cod)); }catch(e){}
-  if(loc && loc.S){ S = loc.S; dirty = !!loc.dirty; if(datos) mezclar(datos); }
-  else S = datos || (nuevo ? vacio() : {v:1, campanas:[], tpls:[], contactos:[], sel:[]});
+  if(loc && loc.S){ S = loc.S; dirty = !!loc.dirty; GRU = loc.GRU || []; if(datos) mezclar(datos); }
+  else S = datos || (nuevo ? vacio() : {v:1, campanas:[], tpls:[], contactos:[], sel:[], gsel:[]});
   indexar();
   if(nuevo) dirty = true;
   $('entrar').hidden = true;
@@ -429,7 +487,7 @@ $('btnMenu').onclick = e => { e.stopPropagation(); const m = $('menu'); m.hidden
 document.addEventListener('click', () => { $('menu').hidden = true; });
 document.addEventListener('keydown', e => { if(e.key === 'Escape') $('menu').hidden = true; });
 $('nube').onclick = () => sync();
-$('campSel').onchange = e => { CAMP = e.target.value; ST.setItem(K_CAMP, CAMP); MARC.clear(); FILTRO = BFILTRO = 'todos'; e.target.blur(); render(); };
+$('campSel').onchange = e => { CAMP = e.target.value; ST.setItem(K_CAMP, CAMP); MARC.clear(); FILTRO = BFILTRO = 'todos'; GFILTRO = 'lista'; e.target.blur(); render(); };
 $('menu').onclick = async e => {
   const a = e.target.dataset.a, c = S.campanas.find(x => x.id === CAMP);
   if(a === 'salir') return salir();
@@ -456,7 +514,7 @@ $('menu').onclick = async e => {
     if(!await dialogo({t:'Eliminar "'+c.n+'"', ok:'Eliminar', rojo:true, html:'<p>Se borran sus plantillas y selecciones. Tus contactos se conservan.</p>'})) return;
     const mt = Date.now(); c.del = true; c.mt = mt;
     for(const t of S.tpls) if(t.c === c.id){ t.del = true; t.mt = mt; }
-    for(const x of S.sel) if(x.id.startsWith(c.id+'|')){ x.del = true; x.p = ''; x.mt = mt; }
+    for(const x of [...S.sel, ...S.gsel]) if(x.id.startsWith(c.id+'|')){ x.del = true; x.mt = mt; }
     MARC.clear(); guardar(); render();
   }
 };
@@ -471,18 +529,19 @@ function render(){
   $('campSel').innerHTML = cs.map(c => '<option value="'+esc(c.id)+'">'+esc(c.n)+'</option>').join('');
   $('campSel').value = CAMP;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === TAB));
-  for(const t of ['contactos','plantillas','previa','bitacora']) $('t-'+t).hidden = t !== TAB;
-  ({contactos:pintarContactos, plantillas:pintarPlantillas, previa:pintarPrevia, bitacora:pintarBitacora})[TAB]();
+  for(const t of ['contactos','grupos','plantillas','previa','bitacora']) $('t-'+t).hidden = t !== TAB;
+  ({contactos:pintarContactos, grupos:pintarGrupos, plantillas:pintarPlantillas, previa:pintarPrevia, bitacora:pintarBitacora})[TAB]();
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; render(); });
 
 /* ---------- contactos ---------- */
 const FILTROS = {
   todos:['Todos', () => true],
-  sin:['Sin decidir', c => !eleccion(c.id)],
-  con:['Con mensaje', c => { const e = eleccion(c.id); return e && e !== 'no'; }],
-  no:['No enviar', c => eleccion(c.id) === 'no'],
-  sug:['Saludo por revisar', c => c.sug || !c.sal],
+  sin:['Sin decidir', c => envia(c.id) === undefined],
+  con:['Se envía', c => envia(c.id) === true],
+  falta:['Falta plantilla', c => envia(c.id) === true && !eleccion(c.id)],
+  no:['No enviar', c => envia(c.id) === false],
+  sug:['Nombre por revisar', c => c.sug || !c.sal],
   rep:['Repetidos', c => c.rep > 1]
 };
 function visibles(){
@@ -491,9 +550,8 @@ function visibles(){
   return contactos().filter(c => f(c) && (!q || norm(c.tel+' '+c.sal).includes(q)));
 }
 function opciones(val){
-  return '<option value="">Sin decidir</option>' +
-    plantillas().map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('') +
-    '<option value="no">No enviar</option>';
+  return '<option value="">Sin plantilla</option>' +
+    plantillas().map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('');
 }
 function pintarChips(){
   const cs = contactos();
@@ -511,6 +569,15 @@ function pintarLote(){
     : FILTRO === 'todos' && !$('buscar').value.trim() ? 'Marcar a los '+vis.length : 'Marcar los '+vis.length+' de esta búsqueda';
   $('loteAcc').hidden = !MARC.size;
 }
+function interruptor(e, n, fijo){
+  return '<button type="button" class="env'+(e===true?' si':e===false?' no':'')+'" data-env aria-label="Enviar a '+esc(n)+'" aria-pressed="'+(e===true)+'"'+(fijo?' disabled':'')+'>'+(e===true?'Sí':e===false?'No':'—')+'</button>';
+}
+function repintarFila(f){
+  const id = f.dataset.id, x = f.querySelector('select'), e = envia(id);
+  x.classList.toggle('falta', e === true && !eleccion(id));
+  f.querySelector('[data-env]').outerHTML = interruptor(e, S.contactos.find(c => c.id === id).tel, false);
+  pintarChips();
+}
 function pintarContactos(){
   const todos = contactos(), ids = new Set(todos.map(c => c.id));
   for(const m of MARC) if(!ids.has(m)) MARC.delete(m);
@@ -520,8 +587,8 @@ function pintarContactos(){
   const va = $('loteSel').value;
   $('loteSel').innerHTML = '<option value="">Elige qué hacer…</option>' +
     plantillas().map(t => '<option value="p:'+esc(t.id)+'">Enviar: '+esc(t.n)+'</option>').join('') +
-    '<option value="p:no">No enviar</option><option value="p:">Dejar sin decidir</option>' +
-    '<option value="ok">Dar por revisado el saludo</option><option value="del">Quitar de la lista</option>';
+    '<option value="e:si">Sí enviar</option><option value="e:no">No enviar</option><option value="e:">Dejar sin decidir</option>' +
+    '<option value="ok">Dar por revisado el nombre</option><option value="del">Quitar de la lista</option>';
   $('loteSel').value = va; if($('loteSel').selectedIndex < 0) $('loteSel').value = '';
   pintarLote();
   if(!vis.length){
@@ -536,9 +603,9 @@ function pintarContactos(){
       '<div class="nmw"><div class="nm">'+esc(c.tel)+'</div>'+
         (c.rep>1?'<span class="tag warn">Aparece '+c.rep+' veces</span> ':'')+(r?etiqueta(r):'')+'</div>'+
       '<input type="text" class="sal'+(!c.sal?' falta':c.sug?' sug':'')+'" value="'+esc(c.sal)+'" aria-label="Nombre para saludar a '+esc(c.tel)+'" placeholder="¿Cómo le dices?">'+
-      '<select class="sel" aria-label="Mensaje para '+esc(c.tel)+'"'+(fijo?' disabled':'')+'>'+ops+'</select></div>';
+      '<select class="sel" aria-label="Mensaje para '+esc(c.tel)+'"'+(fijo?' disabled':'')+'>'+ops+'</select>'+interruptor(envia(c.id), c.tel, fijo)+'</div>';
   });
-  $('lista').querySelectorAll('.con').forEach(d => { d.querySelector('select').value = eleccion(d.dataset.id); });
+  $('lista').querySelectorAll('.con').forEach(d => { const x = d.querySelector('select'); x.value = eleccion(d.dataset.id); x.classList.toggle('falta', envia(d.dataset.id) === true && !x.value); });
 }
 $('buscar').oninput = pintarContactos;
 $('chips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ FILTRO = b.dataset.f; pintarContactos(); } };
@@ -555,7 +622,12 @@ $('lista').addEventListener('change', e => {
   if(e.target.type === 'checkbox'){
     e.target.checked ? MARC.add(id) : MARC.delete(id);
     f.classList.toggle('marc', e.target.checked); pintarLote();
-  }else if(e.target.tagName === 'SELECT'){ elegir(id, e.target.value); guardar(); pintarChips(); }
+  }else if(e.target.tagName === 'SELECT'){ elegir(id, {p:e.target.value}); guardar(); repintarFila(f); }
+});
+$('lista').addEventListener('click', e => {
+  if(!e.target.hasAttribute('data-env')) return;
+  const f = e.target.closest('.con'), id = f.dataset.id;
+  elegir(id, {e: envia(id) !== true}); guardar(); repintarFila(f); f.querySelector('[data-env]').focus();
 });
 $('todos').onchange = e => { for(const c of visibles()) e.target.checked ? MARC.add(c.id) : MARC.delete(c.id); pintarContactos(); };
 $('loteNada').onclick = () => { MARC.clear(); pintarContactos(); };
@@ -565,10 +637,10 @@ $('loteOk').onclick = async () => {
   if(v === 'del' && !await dialogo({t:'Quitar '+n+(n===1?' contacto':' contactos'), ok:'Quitar', rojo:true, html:'<p>Salen de tu lista en todas las campañas. En tu teléfono no cambia nada.</p>'})) return;
   const mt = Date.now(); let hechos = 0;
   for(const c of S.contactos) if(MARC.has(c.id)){
-    if(v.startsWith('p:')){
+    if(/^[pe]:/.test(v)){
       const r = reg(c.id);
       if(r && (r.estado === 'enviado' || r.estado === 'enviando')) continue;
-      elegir(c.id, v.slice(2));
+      elegir(c.id, v[0] === 'p' ? {p:v.slice(2), e:true} : {e: v === 'e:si' ? true : v === 'e:no' ? false : null});
     }
     else if(v === 'ok'){ if(!c.sal) continue; c.sug = false; c.mt = mt; }
     else { c.del = true; c.mt = mt; }
@@ -577,6 +649,73 @@ $('loteOk').onclick = async () => {
   MARC.clear(); $('loteSel').value = ''; guardar(); pintarContactos();
   toast('Listo: '+hechos+(hechos===1?' contacto':' contactos')+(hechos<n?'; '+(n-hechos)+' no se podían cambiar':''));
 };
+
+/* ---------- grupos ---------- */
+const GFILTROS = {
+  lista:['En la lista', g => genvia(g.id) !== false],
+  si:['Se envía', g => genvia(g.id) === true],
+  falta:['Falta mensaje', g => genvia(g.id) === true && !(gsel(g.id).m||'').trim()],
+  no:['No enviar', g => genvia(g.id) === false]
+};
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const activo = u => { const m = /^(\d{4})-(\d\d)/.exec(u||''); return m ? 'Activo en '+MESES[m[2]-1]+' '+m[1] : ''; };
+function pintarGChips(){
+  const ch = Object.entries(GFILTROS).map(([k,[n,f]]) => [k, n, GRU.filter(f).length]).filter(x => x[2] || x[0] === 'lista' || x[0] === GFILTRO);
+  $('gChips').innerHTML = GRU.length ? ch.map(([k,n,c]) => '<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(k===GFILTRO)+'">'+n+' '+c+'</button>').join('') : '';
+}
+function pintarGrupos(){
+  pintarGChips();
+  const q = norm($('gBuscar').value.trim()), no = GFILTRO === 'no';
+  const l = GRU.filter(g => GFILTROS[GFILTRO][1](g) && (!q || norm(g.n+' '+(gsel(g.id).m||'')).includes(q)));
+  $('gBuscar').hidden = !GRU.length; $('gColh').hidden = !l.length;
+  $('gNota').textContent = !GRU.length ? '' : no ? 'Aquí quedan guardados los que quitaste. Puedes regresarlos cuando quieras.' : 'Palomea los grupos a los que sí les escribes. Con “No enviar” salen de la lista y quedan en su apartado.';
+  const tp = plantillas().filter(t => t.t.trim());
+  $('gLista').innerHTML = tramo('gLista', l, [CAMP,GFILTRO,q].join('|'), g => {
+    const x = gsel(g.id), e = genvia(g.id), r = reg(g.id), fijo = r && (r.estado === 'enviado' || r.estado === 'enviando'), dis = fijo ? ' disabled' : '';
+    return '<div class="gru'+(e===true?' marc':'')+'" data-id="'+esc(g.id)+'">'+
+      '<input type="checkbox" aria-label="Enviar a '+esc(g.n)+'"'+(e===true?' checked':'')+dis+'>'+
+      '<div><div class="nm">'+esc(g.n)+'</div><div class="mut">'+esc(activo(g.u))+'</div>'+
+        (g.rep>1?'<span class="tag warn">Tienes '+g.rep+' con este nombre</span> ':'')+(g.adm?'<span class="tag warn">Quizá solo escriben admins</span> ':'')+(r?etiqueta(r):'')+
+        (fijo?'':'<div class="no-print"><button type="button" class="btn sec ch" data-a="'+(e===false?'volver':'no')+'">'+(e===false?'Regresar a la lista':'No enviar')+'</button></div>')+'</div>'+
+      '<div class="gm"><textarea aria-label="Mensaje para '+esc(g.n)+'" placeholder="Escribe el mensaje"'+dis+'>'+esc(x.m||'')+'</textarea>'+
+        (tp.length && !fijo ? '<select class="no-print" aria-label="Copiar el texto de una plantilla para '+esc(g.n)+'"><option value="">Copiar de una plantilla…</option>'+tp.map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('')+'</select>' : '')+
+        '<div class="nota">'+notaGru(g)+'</div></div></div>';
+  }) || (GRU.length ? '<div class="vacio">'+(no?'No has quitado ningún grupo.':'Ningún grupo coincide.')+'</div>'
+    : '<div class="card vacio"><h2>Tus grupos todavía no están aquí</h2><p>Dile a Claude que ya creaste tu clave y él carga la lista de tus grupos.</p></div>');
+}
+function notaGru(g){
+  const m = gsel(g.id).m||'';
+  return (genvia(g.id) === true && !m.trim() ? '<span class="tag no">Falta el mensaje</span> ' : '')+
+    (/\{[^}]*\}/.test(m) ? '<span class="tag no">Cambia '+esc(m.match(/\{[^}]*\}/)[0])+' por cómo saludas al grupo</span>' : '');
+}
+$('gBuscar').oninput = pintarGrupos;
+$('gChips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ GFILTRO = b.dataset.f; pintarGrupos(); } };
+const gruDe = e => { const d = e.target.closest('.gru'); return d && {d, g:GRU.find(x => x.id === d.dataset.id)}; };
+function vivoGru(x){
+  guardar(); pintarGChips();
+  x.d.classList.toggle('marc', genvia(x.g.id) === true); x.d.querySelector('.nota').innerHTML = notaGru(x.g);
+}
+$('gLista').addEventListener('input', e => {
+  const x = gruDe(e); if(!x || e.target.tagName !== 'TEXTAREA') return;
+  gponer(x.g.id, {m:e.target.value}); vivoGru(x);
+});
+$('gLista').addEventListener('change', e => {
+  const x = gruDe(e); if(!x) return;
+  if(e.target.type === 'checkbox'){
+    const estaba = genvia(x.g.id) === false;
+    gponer(x.g.id, {e: e.target.checked ? true : null}); vivoGru(x);
+    if(estaba) pintarGrupos();
+  }
+  if(e.target.tagName === 'SELECT' && e.target.value){
+    const t = S.tpls.find(t => t.id === e.target.value), ta = x.d.querySelector('textarea');
+    ta.value = t.t; e.target.value = ''; gponer(x.g.id, {m:t.t}); vivoGru(x);
+  }
+});
+$('gLista').addEventListener('click', e => {
+  const a = e.target.dataset.a, x = gruDe(e); if(!a || !x) return;
+  gponer(x.g.id, {e: a === 'no' ? false : null}); guardar(); pintarGrupos();
+  toast(a === 'no' ? 'Quedó en el apartado “No enviar”' : 'Regresó a la lista');
+});
 
 /* ---------- importar ---------- */
 const TITULOS = /^(dr|dra|lic|ing|arq|prof|profa|mtro|mtra|sr|sra|srta|don|do[nñ]a|t[ií]o|t[ií]a|padre|primo|prima|maestro|maestra|doctor|doctora)\.?$/i;
@@ -792,7 +931,7 @@ function importar(dat){
 /* ---------- plantillas ---------- */
 const canon = t => t.replace(/\{\s*nombre\s*\}/gi, '{nombre}');
 function notaTpl(t){
-  const u = contactos().filter(c => eleccion(c.id) === t.id).length;
+  const u = contactos().filter(c => envia(c.id) === true && eleccion(c.id) === t.id).length;
   const raras = (t.t.match(/\{[^}]*\}/g)||[]).filter(x => x !== '{nombre}');
   return (!t.t.trim() ? '<span class="tag no">Sin texto</span> ' : !t.t.includes('{nombre}') ? '<span class="tag warn">No lleva {nombre}</span> ' : '')+
     (raras.length ? '<span class="tag no">'+esc(raras[0])+' no se va a sustituir</span> ' : '')+
@@ -832,7 +971,7 @@ $('tpls').onclick = async e => {
   if(a === 'dup'){ S.tpls.push({id:nid('p'), c:CAMP, n:x.t.n+' (copia)', t:x.t.t, mt:Date.now()}); guardar(); render(); }
   if(a === 'del'){
     const u = contactos().filter(c => eleccion(c.id) === x.t.id).length;
-    if(await dialogo({t:'Eliminar "'+x.t.n+'"', ok:'Eliminar', rojo:true, html:'<p>'+(u?'La tienen asignada '+u+' contactos; quedarán sin decidir.':'Nadie la tiene asignada.')+'</p>'})){
+    if(await dialogo({t:'Eliminar "'+x.t.n+'"', ok:'Eliminar', rojo:true, html:'<p>'+(u?'La tienen asignada '+u+' contactos; quedarán sin plantilla.':'Nadie la tiene asignada.')+'</p>'})){
       x.t.del = true; x.t.mt = Date.now(); guardar(); render();
     }
   }
@@ -845,24 +984,26 @@ $('btnTpl').onclick = () => {
 
 /* ---------- vista previa ---------- */
 function pintarPrevia(){
-  const cs = contactos(), ts = new Map(plantillas().map(t => [t.id,t]));
-  const con = cs.filter(c => ts.has(eleccion(c.id)));
-  const no = cs.filter(c => eleccion(c.id) === 'no').length, sin = cs.length-con.length-no;
-  const mal = c => !c.sal && ts.get(eleccion(c.id)).t.includes('{nombre}') ? 'Falta el nombre para saludar' : !ts.get(eleccion(c.id)).t.trim() ? 'La plantilla no tiene texto' : '';
-  const nm = con.filter(mal).length, sg = con.filter(c => c.sug).length, rp = con.filter(c => c.rep>1).length;
-  const av = [sin && sin+' sin decidir, no se les envía', nm && nm+' con algo que falta', sg && sg+' con saludo sugerido que no has revisado', rp && rp+' con nombre repetido en tu lista'].filter(Boolean);
-  $('prevRes').innerHTML = '<div class="card"><h2>'+con.length+(con.length===1?' mensaje listo para revisar':' mensajes para revisar')+'</h2><p class="mut" style="margin:0">'+
-    no+' marcados como “No enviar”. Desde esta página no se envía nada; el envío empieza únicamente cuando le digas que sí a Claude.</p></div>'+
+  const cs = contactos(), ts = new Map(plantillas().map(t => [t.id,t])), pl = (n,a,b) => n+' '+(n===1?a:b);
+  const con = cs.filter(c => listo(c.id)).map(c => { const t = ts.get(eleccion(c.id)); return {id:c.id, n:c.tel, tpl:t.id, et:t.n, m:mensaje(t,c), sug:c.sug && !!c.sal, rep:c.rep>1,
+    mal: !c.sal && t.t.includes('{nombre}') ? 'Falta el nombre para saludar' : !t.t.trim() ? 'La plantilla no tiene texto' : ''}; });
+  const gs = GRU.filter(g => genvia(g.id) === true).map(g => { const m = gsel(g.id).m||''; return {id:g.id, n:g.n, tpl:'grupos', et:'Grupo', m, rep:g.rep>1,
+    mal: !m.trim() ? 'Falta el mensaje' : /\{[^}]*\}/.test(m) ? 'Quedó un campo sin llenar' : ''}; });
+  const todo = con.concat(gs), nm = todo.filter(x => x.mal).length, sg = con.filter(x => x.sug).length, rp = todo.filter(x => x.rep).length;
+  const sinT = cs.filter(c => envia(c.id) === true && !eleccion(c.id)).length, sin = cs.filter(c => envia(c.id) === undefined).length;
+  const av = [sinT && pl(sinT,'contacto marcado','contactos marcados')+' para enviar, pero sin plantilla', nm && nm+' con algo que falta', sg && sg+' con nombre sugerido que no has revisado', rp && rp+' con nombre repetido', sin && pl(sin,'contacto','contactos')+' sin decidir; no se les envía'].filter(Boolean);
+  $('prevRes').innerHTML = '<div class="card"><h2>'+pl(con.length,'contacto','contactos')+' y '+pl(gs.length,'grupo','grupos')+'</h2><p class="mut" style="margin:0">'+
+    'Desde esta página no se envía nada; el envío empieza únicamente cuando le digas que sí a Claude.</p></div>'+
     (av.length?'<div class="aviso">'+av.map(esc).join('<br>')+'</div>':'');
   const va = $('prevTpl').value;
-  $('prevTpl').innerHTML = '<option value="">Todas las plantillas</option>'+[...ts.values()].map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('');
-  $('prevTpl').value = ts.has(va) ? va : '';
+  $('prevTpl').innerHTML = '<option value="">Todos los mensajes</option>'+(gs.length?'<option value="grupos">Solo grupos</option>':'')+[...ts.values()].map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('');
+  $('prevTpl').value = va; if($('prevTpl').selectedIndex < 0) $('prevTpl').value = '';
   const q = norm($('prevBuscar').value.trim()), f = $('prevTpl').value;
-  const l = con.map(c => ({c, t:ts.get(eleccion(c.id))})).filter(x => (!f || x.t.id === f) && (!q || norm(x.c.tel+' '+mensaje(x.t,x.c)).includes(q)));
-  $('prevLista').innerHTML = tramo('prevLista', l, [CAMP,f,q].join('|'), ({c,t}) => { const m = mal(c), r = reg(c.id);
-    return '<div class="prev"><div class="cab"><b>'+esc(c.tel)+'</b><span>'+(m?'<span class="tag no">'+m+'</span> ':'')+(c.sug&&c.sal?'<span class="tag warn">Saludo por revisar</span> ':'')+(c.rep>1?'<span class="tag warn">Repetido</span> ':'')+(r?etiqueta(r)+' ':'')+'<span class="tag">'+esc(t.n)+'</span></span></div>'+
-      '<div class="globo">'+esc(mensaje(t,c))+'</div></div>'; }) ||
-    '<div class="vacio">'+(con.length?'Ningún mensaje coincide.':'Asigna una plantilla a tus contactos y aquí verás cada mensaje.')+'</div>';
+  const l = todo.filter(x => (!f || x.tpl === f) && (!q || norm(x.n+' '+x.m).includes(q)));
+  $('prevLista').innerHTML = tramo('prevLista', l, [CAMP,f,q].join('|'), x => { const r = reg(x.id);
+    return '<div class="prev"><div class="cab"><b>'+esc(x.n)+'</b><span>'+(x.mal?'<span class="tag no">'+x.mal+'</span> ':'')+(x.sug?'<span class="tag warn">Nombre por revisar</span> ':'')+(x.rep?'<span class="tag warn">Repetido</span> ':'')+(r?etiqueta(r)+' ':'')+'<span class="tag">'+esc(x.et)+'</span></span></div>'+
+      (x.m.trim()?'<div class="globo">'+esc(x.m)+'</div>':'')+'</div>'; }) ||
+    '<div class="vacio">'+(todo.length?'Ningún mensaje coincide.':'Marca a quién sí se le envía y aquí verás cada mensaje.')+'</div>';
 }
 $('prevBuscar').oninput = pintarPrevia; $('prevTpl').onchange = pintarPrevia;
 
@@ -871,10 +1012,9 @@ const EST = {enviado:['Enviado','ok'], saltado:['Saltado','no'], enviando:['En c
 function etiqueta(r){ const e = EST[r.estado] || EST.pendiente; return '<span class="tag '+e[1]+'">'+e[0]+'</span>'; }
 function hora(h){ const d = new Date(h); return h && !isNaN(d) ? d.toLocaleString('es-MX', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : ''; }
 function pintarBitacora(){
-  const l = contactos().map(c => {
-    const e = eleccion(c.id), r = reg(c.id);
-    return r ? {c, ...r, estado:EST[r.estado]?r.estado:'pendiente'} : e && e !== 'no' ? {c, estado:'pendiente'} : null;
-  }).filter(Boolean);
+  const una = (id, tel, va) => { const r = reg(id), c = {tel};
+    return r ? {c, ...r, estado:EST[r.estado]?r.estado:'pendiente'} : va ? {c, estado:'pendiente'} : null; };
+  const l = contactos().map(c => una(c.id, c.tel, listo(c.id))).concat(GRU.map(g => una(g.id, g.n, genvia(g.id) === true))).filter(Boolean);
   const n = k => l.filter(x => x.estado === k).length;
   $('bitChips').innerHTML = [['todos','Todos',l.length], ...Object.keys(EST).map(k => [k, EST[k][0], n(k)])].filter(x => x[2] || x[0]==='todos' || x[0]===BFILTRO)
     .map(([k,t,c]) => '<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(k===BFILTRO)+'">'+t+' '+c+'</button>').join('');
