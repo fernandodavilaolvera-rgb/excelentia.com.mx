@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12A150">
+<title>Ferrock Envíos</title>
+<link rel="icon" type="image/png" href="ferrock-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF6EC; --card:#fff; --ink:#22242a; --mut:#6b6f7a; --line:#eadfd2;
+  --naranja:#FF7A1A; --verde:#12A150; --verde3:#0B8A45; --rojo:#C93238;
+  --maxw:720px; --r:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,sans-serif;font-size:16px;-webkit-text-size-adjust:100%;padding-bottom:60px}
+h1,h2,h3{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;margin:0}
+p{margin:0 0 10px;line-height:1.5}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 14px}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(255,122,26,.45);outline-offset:1px}
+
+header{background:linear-gradient(135deg,#7ED957 0%,#12A150 55%,#0B8A45 100%);border-radius:0 0 16px 16px;padding:calc(10px + env(safe-area-inset-top)) 0 11px;box-shadow:0 3px 11px rgba(11,138,69,.18)}
+.hrow{display:flex;align-items:center;gap:8px}
+.htitle{color:#fff;font-size:19px;white-space:nowrap;flex:1}
+.nube,.btn-menu{background:rgba(255,255,255,.94);border:none;cursor:pointer;color:var(--verde3);height:36px}
+.nube{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:0 12px;font-size:12.5px;font-weight:800}
+.nube .dot{width:8px;height:8px;border-radius:50%;background:var(--verde)}
+.nube.warn{color:#8a5a00}.nube.warn .dot{background:#F5A524}
+.nube.err{color:#a3282c}.nube.err .dot{background:#E5484D}
+.btn-menu{border-radius:12px;width:40px;font-size:18px}
+.camp{margin-top:9px;display:flex;align-items:center;gap:8px}
+.camp label{color:#fff;font-weight:800;font-size:13px}
+.camp select{flex:1;min-width:0;background-color:#fff;border-color:transparent;padding:8px 30px 8px 11px}
+.menu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px rgba(60,40,10,.2);z-index:40;padding:6px;min-width:230px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:11px 12px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+.menu button:hover{background:#FFF3E6}
+
+.tabs{display:flex;gap:4px;margin:14px 0 12px;background:#F6E9D9;border-radius:14px;padding:4px}
+.tabs button{flex:1;border:none;background:none;border-radius:11px;padding:10px 4px;font-family:'Fredoka',sans-serif;font-size:14.5px;font-weight:600;color:#6d5a44;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--verde3);box-shadow:0 1px 5px rgba(120,80,30,.16)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 2px 10px rgba(180,140,90,.08);padding:14px;margin-bottom:12px}
+.card h2{font-size:18px;margin-bottom:8px}
+.mut{color:var(--mut);font-size:14px}
+label.lb{display:block;font-size:13px;font-weight:800;color:var(--mut);margin:0 0 4px 2px}
+input[type=text],input[type=search],input[type=password],select,textarea{width:100%;font-family:'Nunito',sans-serif;font-size:16px;font-weight:600;border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;background-color:#FFFBF5;color:var(--ink)}
+textarea{line-height:1.45;resize:vertical;min-height:120px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%236b6f7a' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;text-overflow:ellipsis}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--verde);flex-shrink:0;margin:0;cursor:pointer}
+.btn{border:none;border-radius:13px;padding:11px 16px;cursor:pointer;font-family:'Fredoka',sans-serif;font-size:15.5px;font-weight:600;color:#fff;background:#D85A00}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sec{background:#fff;color:#7a4a14;border:1.5px solid #ffd9b8}
+.btn.rojo{background:var(--rojo)}
+.btn.txt{background:none;color:var(--rojo);padding:8px 6px;font-size:14px}
+.btn.ch{padding:8px 13px;font-size:14px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fila>.crece{flex:1;min-width:0}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:800;color:var(--mut);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--verde3);color:#fff;border-color:transparent}
+
+.lote{position:sticky;top:0;z-index:20;background:#FFF3E6;border:1px solid #ffd9b8;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.lote label{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14.5px;cursor:pointer}
+.lote .acc{margin-top:9px}
+.con{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}
+.con.marc{border-color:var(--verde);background:#F3FBF6}
+.con .nm{font-weight:800;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3}
+.con input[type=text],.con select{padding:8px 10px;font-size:15px}
+.con select{padding-right:26px}
+.con input.sug{border-style:dashed;border-color:#e0a565}
+.con input.falta{border-color:#E5484D;background:#FFF1F1}
+.colh{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.15fr);gap:10px;padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.tag{display:inline-block;border-radius:7px;padding:1px 7px;font-size:12px;font-weight:800;background:#F1EDE7;color:#5f5a52}
+.tag.ok{background:#DDF4E6;color:#0a6b37}.tag.no{background:#FDE5E5;color:#96262a}.tag.warn{background:#FFEBCF;color:#7e4d00}
+
+.tpl textarea{margin-top:8px}
+.globo{background:#E3F8D9;border-radius:4px 14px 14px 14px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:15.5px;margin-top:8px}
+.aviso{background:#FFF7E8;border:1px solid #f4d9a8;border-radius:12px;padding:11px 13px;font-size:14.5px;margin-bottom:12px;line-height:1.5}
+.aviso.err{background:#FFF1F1;border-color:#f3c4c4;color:#7f2327}
+.prev,.bit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.cab{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cab b{overflow-wrap:anywhere;white-space:pre-wrap}
+.vacio{text-align:center;padding:26px 14px;color:var(--mut)}
+
+dialog{border:none;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 30px);color:var(--ink);box-shadow:0 18px 60px rgba(50,30,5,.35)}
+dialog::backdrop{background:rgba(45,35,20,.45)}
+dialog h2{font-size:20px;margin-bottom:12px}
+dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.campo{margin-bottom:12px}
+.tabla{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:190px}
+.tabla table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+.tabla td,.tabla th{padding:6px 9px;border-bottom:1px solid #f2e8dc;text-align:left;white-space:pre}
+.tabla th{background:#FFF3E6;position:sticky;top:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#22342a;color:#fff;border-radius:12px;padding:11px 17px;font-weight:700;font-size:14.5px;z-index:99;max-width:calc(100vw - 30px)}
+#entrar{max-width:440px;margin:36px auto}
+.check{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:700;margin:12px 0;cursor:pointer}
+
+@media (max-width:600px){
+  .tabs button{font-size:13px;padding:10px 2px}
+  .colh{display:none}
+  .con{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+  .con .nmw{grid-column:2 / 4}
+  .con .sal{grid-column:2}
+  .con .sel{grid-column:3}
+  .con input[type=text],.con select{font-size:16px}
+  .btn{padding:11px 14px}
+}
+@page{size:Letter;margin:13mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;padding:0}
+  .no-print,#toast,dialog{display:none !important}
+  .wrap{max-width:none;padding:0}
+  .card,section,main{break-inside:auto}
+  .prev,.bit,.con,.aviso{break-inside:avoid}
+  h1,h2,h3,.cab{break-after:avoid}
+  p,li{orphans:3;widows:3}
+  thead{display:table-header-group}
+  a[href]:after{content:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="position:relative">
+    <div class="hrow">
+      <h1 class="htitle">💌 Ferrock Envíos</h1>
+      <button class="nube no-print" id="nube" type="button" hidden><span class="dot"></span><span id="nubeTxt">Cloud</span></button>
+      <button class="btn-menu no-print" id="btnMenu" type="button" aria-label="Menú" aria-expanded="false" hidden>☰</button>
+    </div>
+    <div class="camp" id="campBox" hidden><label for="campSel">Campaña</label><select id="campSel"></select></div>
+    <div class="menu no-print" id="menu" hidden>
+      <button type="button" data-a="nueva">＋ Nueva campaña</button>
+      <button type="button" data-a="renombrar">Cambiar nombre de la campaña</button>
+      <button type="button" data-a="borrar">Eliminar esta campaña</button>
+      <button type="button" data-a="imprimir">Imprimir lo que estoy viendo</button>
+      <button type="button" data-a="salir">Cerrar en este aparato</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="card" id="entrar" hidden>
+    <h2>Abre tus envíos</h2>
+    <p class="mut">Tus contactos y mensajes están detrás de esta clave. La primera vez, inventa una; después usa la misma en cualquier aparato.</p>
+    <label class="lb" for="clave">Clave (mínimo 10 caracteres)</label>
+    <input type="password" id="clave" autocomplete="current-password" minlength="10" required>
+    <label class="check"><input type="checkbox" id="verClave">Mostrar la clave</label>
+    <label class="check"><input type="checkbox" id="recordar" checked>Recordarme en este aparato</label>
+    <div class="aviso err" id="entErr" hidden role="alert"></div>
+    <button class="btn" id="btnEntrar" style="width:100%">Abrir</button>
+  </form>
+
+  <div id="app" hidden>
+    <div class="tabs no-print" role="tablist">
+      <button type="button" role="tab" data-t="contactos">Contactos</button>
+      <button type="button" role="tab" data-t="plantillas">Plantillas</button>
+      <button type="button" role="tab" data-t="previa">Vista previa</button>
+      <button type="button" role="tab" data-t="bitacora">Bitácora</button>
+    </div>
+
+    <section id="t-contactos">
+      <div class="fila no-print">
+        <div class="crece"><input type="search" id="buscar" placeholder="Buscar contacto" aria-label="Buscar contacto"></div>
+        <button class="btn" type="button" id="btnImportar">＋ Agregar contactos</button>
+      </div>
+      <div class="chips no-print" id="chips"></div>
+      <div class="lote no-print" id="lote">
+        <label><input type="checkbox" id="todos"><span id="loteTxt"></span></label>
+        <div class="fila acc" id="loteAcc">
+          <div class="crece"><select id="loteSel" aria-label="Qué hacer con los marcados"></select></div>
+          <button class="btn ch" type="button" id="loteOk">Aplicar</button>
+          <button class="btn sec ch" type="button" id="loteNada">Desmarcar</button>
+        </div>
+      </div>
+      <div class="colh" id="colh"><span></span><span>Nombre en el teléfono</span><span>Nombre para saludar</span><span>Mensaje</span></div>
+      <div id="lista"></div>
+    </section>
+
+    <section id="t-plantillas" hidden>
+      <p class="mut">Escribe <b>{nombre}</b> donde va el nombre para saludar. Todo se guarda solo.</p>
+      <div id="tpls"></div>
+      <button class="btn no-print" type="button" id="btnTpl">＋ Nueva plantilla</button>
+    </section>
+
+    <section id="t-previa" hidden>
+      <div id="prevRes"></div>
+      <div class="fila no-print" style="margin-bottom:12px">
+        <div class="crece"><input type="search" id="prevBuscar" placeholder="Buscar en los mensajes" aria-label="Buscar en los mensajes"></div>
+        <div class="crece"><select id="prevTpl" aria-label="Filtrar por plantilla"></select></div>
+      </div>
+      <div id="prevLista"></div>
+    </section>
+
+    <section id="t-bitacora" hidden>
+      <div class="chips no-print" id="bitChips"></div>
+      <div id="bitLista"></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ============================================================
+   FERROCK ENVÍOS: prepara campañas personalizadas de WhatsApp.
+   Esta página NO envía nada; solo guarda lo que se decide.
+
+   Nube: Supabase excelentia-core, ferrock_pull / ferrock_push.
+   El cajón se llama "we" + PBKDF2(clave); la clave no se guarda.
+     <cajón>       lo escribe esta página  (contactos, plantillas, selecciones)
+     <cajón>-log   lo escribe Claude       (bitácora; aquí solo se lee)
+
+   S = { v, campanas:[{id,n}], tpls:[{id,c,n,t}],
+         contactos:[{id,tel,sal,sug,num,rep}],   tel = nombre exacto del teléfono
+         sel:[{id:'campaña|contacto', p:'id de plantilla' | 'no' | ''}] }
+   Cada elemento lleva mt (última edición) y del (borrado).
+   LOG = { regs: { 'campaña|contacto': {estado, motivo, hora} } }
+         estado: enviando | enviado | saltado; sin registro = pendiente
+   ============================================================ */
+const SB_URL = 'https://rcotlydvsubvdapubnkx.supabase.co';
+const SB_KEY = 'sb_publishable_cikBH4AxmpYZbk_gGNZelg_y-NBVX9T';
+const K_ESP = 'ferrock_envios_espacio', K_DAT = 'ferrock_envios_v1_', K_CAMP = 'ferrock_envios_campana';
+const COLS = ['campanas','tpls','contactos','sel'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const az = new Intl.Collator('es', {sensitivity:'base', numeric:true});
+
+let S = null, LOG = {regs:{}}, ESP = '', ST = localStorage;
+let REV = 0, REVLOG = 0, GEN = 0, dirty = false, syncing = false, pushT = 0;
+let CAMP = '', TAB = 'contactos', FILTRO = 'todos', BFILTRO = 'todos';
+let renderPend = false;
+const MARC = new Set();
+const TRAMO = 100, VER = {};          // cuántos renglones se dibujan en cada lista
+function tramo(caja, filas, clave, html){
+  const v = VER[caja] && VER[caja].k === clave ? VER[caja] : (VER[caja] = {k:clave, n:TRAMO});
+  const falta = filas.length - v.n;
+  return filas.slice(0, v.n).map(html).join('') + (falta > 0 ?
+    '<button type="button" class="btn sec no-print" style="width:100%" data-mas="'+caja+'">Mostrar '+Math.min(TRAMO,falta)+' más (faltan '+falta+')</button>' : '');
+}
+document.addEventListener('click', e => { const c = e.target.dataset && e.target.dataset.mas; if(c){ VER[c].n += TRAMO; render(); } });
+window.addEventListener('beforeprint', () => { if(S){ for(const c in VER) VER[c].n = 1e9; render(); } });
+window.addEventListener('afterprint', () => { if(S){ for(const c in VER) VER[c].n = TRAMO; render(); } });
+
+const vacio = () => ({v:1, campanas:[{id:nid('c'), n:'Navidad 2026', mt:1}], tpls:[], contactos:[], sel:[]});
+const vivos = k => S[k].filter(x => !x.del);
+const contactos = () => vivos('contactos').sort((a,b) => az.compare(a.tel, b.tel));
+const plantillas = () => vivos('tpls').filter(t => t.c === CAMP);
+const reg = id => LOG.regs[CAMP+'|'+id] || null;
+
+/* ---------- selecciones ---------- */
+let IDX = new Map();
+function indexar(){ IDX = new Map(S.sel.map(x => [x.id, x])); }
+function eleccion(id){
+  const x = IDX.get(CAMP+'|'+id);
+  if(!x || !x.p) return '';
+  if(x.p === 'no') return 'no';
+  return plantillas().some(t => t.id === x.p) ? x.p : '';   // plantilla borrada = sin decidir
+}
+function elegir(id, p){
+  const k = CAMP+'|'+id; let x = IDX.get(k);
+  if(!x){ x = {id:k}; S.sel.push(x); IDX.set(k, x); }
+  x.p = p; x.mt = Date.now();
+}
+const mensaje = (t, c) => t.t.split('{nombre}').join(c.sal);
+
+/* ---------- guardado y nube ---------- */
+function local(){ try{ ST.setItem(K_DAT+ESP, JSON.stringify({S, dirty})); }catch(e){} }
+function guardar(){
+  GEN++; dirty = true; local(); setNube('save');
+  clearTimeout(pushT); pushT = setTimeout(sync, 900);
+}
+function setNube(e){
+  $('nube').className = 'nube no-print' + (e==='save'?' warn':e==='off'?' err':'');
+  $('nubeTxt').textContent = e==='save'?'Guardando…':e==='off'?'Sin conexión':e==='full'?'No cabe':'Cloud';
+}
+async function rpc(fn, body){
+  const r = await fetch(SB_URL+'/rest/v1/rpc/'+fn, {method:'POST',
+    headers:{'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer '+SB_KEY},
+    body:JSON.stringify(body)});
+  if(!r.ok) throw new Error('rpc '+r.status);
+  return r.json();
+}
+async function pull(cod, rev){ const r = await rpc('ferrock_pull', {p_codigo:cod, p_rev:rev}); return (Array.isArray(r)?r[0]:r) || null; }
+
+/* Gana lo más reciente de cada elemento. Si aquí hay algo más nuevo, se vuelve a subir. */
+function mezclar(rem){
+  let cambio = false;
+  for(const k of COLS){
+    const m = new Map(S[k].map(x => [x.id, x])), r = new Map((rem[k]||[]).map(x => [x.id, x]));
+    for(const [id,x] of r){ const y = m.get(id); if(!y || (x.mt||0) > (y.mt||0)){ m.set(id, x); cambio = true; } }
+    for(const [id,y] of m){ const x = r.get(id); if(!x || (y.mt||0) > (x.mt||0)) dirty = true; }
+    const corte = Date.now() - 60*864e5;
+    S[k] = [...m.values()].filter(x => !(x.del && x.mt < corte));
+  }
+  return cambio;
+}
+async function sync(){
+  if(!S || syncing) return;
+  syncing = true;
+  const esp = ESP;
+  try{
+    const row = await pull(esp, REV);
+    if(esp !== ESP) return;
+    let cambio = false;
+    if(row){
+      if(row.payload && mezclar(row.payload)) cambio = true;
+      REV = row.rev;
+    }
+    if(dirty){
+      setNube('save');
+      const g = GEN, antes = REV;
+      const r = await rpc('ferrock_push', {p_codigo:esp, p_payload:S});
+      if(esp !== ESP) return;
+      REV = r === antes + 1 || !antes ? r : 0;      // otro aparato escribió en medio: releer todo
+      if(g === GEN) dirty = false;
+    }
+    const lg = await pull(esp+'-log', REVLOG);
+    if(esp !== ESP) return;
+    if(lg){ REVLOG = lg.rev; if(lg.payload){ LOG = {regs: lg.payload.regs || {}}; cambio = true; } }
+    local();
+    if(cambio){ indexar(); refrescar(); }
+    setNube(dirty ? 'save' : 'ok');
+  }catch(e){ if(esp === ESP) setNube('off'); }
+  finally{
+    syncing = false;
+    if(S && dirty){ clearTimeout(pushT); pushT = setTimeout(sync, 3000); }
+  }
+}
+setInterval(() => { if(S && document.visibilityState === 'visible') sync(); }, 7000);
+document.addEventListener('visibilitychange', () => { if(S && (dirty || document.visibilityState === 'visible')) sync(); });
+
+/* No redibujar mientras se está escribiendo: se perdería el cursor. */
+function refrescar(){
+  const a = document.activeElement;
+  if(a && $('app').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox'){ renderPend = true; return; }
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if(renderPend && S) { renderPend = false; refrescar(); } }, 50));
+
+/* ---------- entrar y salir ---------- */
+async function codigoDe(clave){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(clave.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', iterations:600000, salt:new TextEncoder().encode('ferrock-envios-v1')}, k, 160);
+  return 'we' + [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+$('verClave').onchange = e => { $('clave').type = e.target.checked ? 'text' : 'password'; };
+$('entrar').onsubmit = async e => {
+  e.preventDefault();
+  const clave = $('clave').value.trim(), err = $('entErr'), b = $('btnEntrar');
+  err.hidden = true;
+  if(clave.length < 10){ err.textContent = 'La clave necesita al menos 10 caracteres.'; err.hidden = false; return; }
+  b.disabled = true; b.textContent = 'Abriendo…';
+  try{
+    const cod = await codigoDe(clave), row = await pull(cod, 0);
+    if(!row){
+      const ok = await dialogo({t:'No hay nada guardado con esa clave', ok:'Crear espacio nuevo', no:'Corregir la clave',
+        html:'<p>Si es tu primera vez, crea el espacio y guarda bien esta clave. Si ya habías entrado antes, la clave tiene algún error.</p>'});
+      if(!ok) return;
+    }
+    ST = $('recordar').checked ? localStorage : sessionStorage;
+    ST.setItem(K_ESP, cod);
+    $('clave').value = '';
+    abrir(cod, row ? row.payload : null, !row);
+  }catch(x){
+    err.textContent = 'No se pudo abrir. Revisa tu conexión a internet e intenta de nuevo.'; err.hidden = false;
+  }finally{ b.disabled = false; b.textContent = 'Abrir'; }
+};
+function abrir(cod, datos, nuevo){
+  ESP = cod; REV = REVLOG = 0; dirty = false; LOG = {regs:{}}; MARC.clear();
+  let loc = null;
+  try{ loc = JSON.parse(ST.getItem(K_DAT+cod)); }catch(e){}
+  if(loc && loc.S){ S = loc.S; dirty = !!loc.dirty; if(datos) mezclar(datos); }
+  else S = datos || (nuevo ? vacio() : {v:1, campanas:[], tpls:[], contactos:[], sel:[]});
+  indexar();
+  if(nuevo) dirty = true;
+  $('entrar').hidden = true;
+  for(const i of ['app','nube','btnMenu','campBox']) $(i).hidden = false;
+  render(); sync();
+}
+async function salir(){
+  if(dirty) await sync();
+  const ok = await dialogo({t:'Cerrar en este aparato', ok:'Cerrar', rojo:dirty,
+    html: dirty ? '<p>Hay cambios que <b>todavía no suben</b> a la nube. Si cierras ahora se pierden.</p>'
+                : '<p>Todo está guardado en la nube. Para volver a entrar necesitas tu clave.</p>'});
+  if(!ok) return;
+  const c = ESP; ESP = ''; S = null; clearTimeout(pushT);
+  for(const s of [localStorage, sessionStorage]){ s.removeItem(K_ESP); s.removeItem(K_DAT+c); s.removeItem(K_CAMP); }
+  location.reload();
+}
+
+/* ---------- ventanas ---------- */
+function dialogo({t, html, ok='Aceptar', no='Cancelar', rojo=false, listo, validar}){
+  return new Promise(res => {
+    const d = $('dlg');
+    d.innerHTML = '<form method="dialog"><h2>'+esc(t)+'</h2>'+html+'<div class="pie">'+
+      '<button class="btn sec" type="button" data-no>'+esc(no)+'</button>'+
+      '<button class="btn'+(rojo?' rojo':'')+'" data-ok>'+esc(ok)+'</button></div></form>';
+    let r = null;
+    d.querySelector('[data-no]').onclick = () => d.close();
+    d.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      r = validar ? validar(d) : true;
+      if(r) d.close();
+    };
+    d.onclose = () => { d.innerHTML = ''; res(r); };
+    d.showModal();
+    if(listo) listo(d);
+  });
+}
+let toastT = 0;
+function toast(m){ const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
+
+/* ---------- menú y campañas ---------- */
+$('btnMenu').onclick = e => { e.stopPropagation(); const m = $('menu'); m.hidden = !m.hidden; $('btnMenu').setAttribute('aria-expanded', !m.hidden); };
+document.addEventListener('click', () => { $('menu').hidden = true; });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') $('menu').hidden = true; });
+$('nube').onclick = () => sync();
+$('campSel').onchange = e => { CAMP = e.target.value; ST.setItem(K_CAMP, CAMP); MARC.clear(); FILTRO = BFILTRO = 'todos'; e.target.blur(); render(); };
+$('menu').onclick = async e => {
+  const a = e.target.dataset.a, c = S.campanas.find(x => x.id === CAMP);
+  if(a === 'salir') return salir();
+  if(a === 'imprimir') return setTimeout(() => print(), 50);
+  if(a === 'nueva'){
+    const r = await dialogo({t:'Nueva campaña', ok:'Crear',
+      html:'<div class="campo"><label class="lb" for="dN">Nombre</label><input type="text" id="dN" placeholder="Año Nuevo 2027" required></div>'+
+        '<label class="check"><input type="checkbox" id="dC">Copiar las plantillas de la campaña actual</label>'+
+        '<p class="mut">Tus contactos y sus nombres para saludar se conservan; solo eliges de nuevo qué mensaje va a cada quien.</p>',
+      validar:d => { const n = d.querySelector('#dN').value.trim(); return n && {n, cop:d.querySelector('#dC').checked}; }});
+    if(!r) return;
+    const id = nid('c'), mt = Date.now();
+    if(r.cop) for(const t of plantillas()) S.tpls.push({id:nid('p'), c:id, n:t.n, t:t.t, mt});
+    S.campanas.push({id, n:r.n, mt}); CAMP = id; ST.setItem(K_CAMP, id); MARC.clear();
+    guardar(); render();
+  }
+  if(a === 'renombrar' && c){
+    const n = await dialogo({t:'Nombre de la campaña', ok:'Guardar',
+      html:'<input type="text" id="dN" aria-label="Nombre" value="'+esc(c.n)+'" required>', validar:d => d.querySelector('#dN').value.trim()});
+    if(n){ c.n = n; c.mt = Date.now(); guardar(); render(); }
+  }
+  if(a === 'borrar' && c){
+    if(vivos('campanas').length < 2) return toast('Es tu única campaña; crea otra antes de eliminarla.');
+    if(!await dialogo({t:'Eliminar "'+c.n+'"', ok:'Eliminar', rojo:true, html:'<p>Se borran sus plantillas y selecciones. Tus contactos se conservan.</p>'})) return;
+    const mt = Date.now(); c.del = true; c.mt = mt;
+    for(const t of S.tpls) if(t.c === c.id){ t.del = true; t.mt = mt; }
+    for(const x of S.sel) if(x.id.startsWith(c.id+'|')){ x.del = true; x.p = ''; x.mt = mt; }
+    MARC.clear(); guardar(); render();
+  }
+};
+
+/* ---------- dibujar ---------- */
+function render(){
+  const cs = vivos('campanas');
+  if(!cs.some(c => c.id === CAMP)){
+    const g = ST.getItem(K_CAMP);
+    CAMP = cs.some(c => c.id === g) ? g : (cs.length ? cs[cs.length-1].id : '');
+  }
+  $('campSel').innerHTML = cs.map(c => '<option value="'+esc(c.id)+'">'+esc(c.n)+'</option>').join('');
+  $('campSel').value = CAMP;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === TAB));
+  for(const t of ['contactos','plantillas','previa','bitacora']) $('t-'+t).hidden = t !== TAB;
+  ({contactos:pintarContactos, plantillas:pintarPlantillas, previa:pintarPrevia, bitacora:pintarBitacora})[TAB]();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; render(); });
+
+/* ---------- contactos ---------- */
+const FILTROS = {
+  todos:['Todos', () => true],
+  sin:['Sin decidir', c => !eleccion(c.id)],
+  con:['Con mensaje', c => { const e = eleccion(c.id); return e && e !== 'no'; }],
+  no:['No enviar', c => eleccion(c.id) === 'no'],
+  sug:['Saludo por revisar', c => c.sug || !c.sal],
+  rep:['Repetidos', c => c.rep > 1]
+};
+function visibles(){
+  const q = norm($('buscar').value.trim());
+  let f = FILTROS[FILTRO] ? FILTROS[FILTRO][1] : (c => eleccion(c.id) === FILTRO);
+  return contactos().filter(c => f(c) && (!q || norm(c.tel+' '+c.sal).includes(q)));
+}
+function opciones(val){
+  return '<option value="">Sin decidir</option>' +
+    plantillas().map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('') +
+    '<option value="no">No enviar</option>';
+}
+function pintarChips(){
+  const cs = contactos();
+  const ch = Object.entries(FILTROS).map(([k,[n,f]]) => [k, n, cs.filter(f).length]).filter(x => x[2] || x[0]==='todos' || x[0]===FILTRO);
+  if(plantillas().length > 1) for(const t of plantillas()) ch.push([t.id, t.n, cs.filter(c => eleccion(c.id) === t.id).length]);
+  if(!ch.some(x => x[0] === FILTRO)) FILTRO = 'todos';
+  $('chips').innerHTML = ch.map(([k,n,c]) => '<button type="button" class="chip" data-f="'+esc(k)+'" aria-pressed="'+(k===FILTRO)+'">'+esc(n)+' '+c+'</button>').join('');
+}
+function pintarLote(){
+  const vis = visibles(), nv = vis.filter(c => MARC.has(c.id)).length, fuera = MARC.size - nv;
+  $('todos').checked = !!vis.length && nv === vis.length;
+  $('todos').indeterminate = nv > 0 && nv < vis.length;
+  $('loteTxt').textContent = MARC.size
+    ? MARC.size+(MARC.size===1?' marcado':' marcados')+(fuera ? ' ('+fuera+' fuera de esta vista)' : '')
+    : FILTRO === 'todos' && !$('buscar').value.trim() ? 'Marcar a los '+vis.length : 'Marcar los '+vis.length+' de esta búsqueda';
+  $('loteAcc').hidden = !MARC.size;
+}
+function pintarContactos(){
+  const todos = contactos(), ids = new Set(todos.map(c => c.id));
+  for(const m of MARC) if(!ids.has(m)) MARC.delete(m);
+  pintarChips();
+  const vis = visibles(), ops = opciones();
+  $('lote').hidden = $('colh').hidden = !vis.length;
+  const va = $('loteSel').value;
+  $('loteSel').innerHTML = '<option value="">Elige qué hacer…</option>' +
+    plantillas().map(t => '<option value="p:'+esc(t.id)+'">Enviar: '+esc(t.n)+'</option>').join('') +
+    '<option value="p:no">No enviar</option><option value="p:">Dejar sin decidir</option>' +
+    '<option value="ok">Dar por revisado el saludo</option><option value="del">Quitar de la lista</option>';
+  $('loteSel').value = va; if($('loteSel').selectedIndex < 0) $('loteSel').value = '';
+  pintarLote();
+  if(!vis.length){
+    $('lista').innerHTML = todos.length ? '<div class="vacio">Ningún contacto coincide con esta búsqueda.</div>'
+      : '<div class="card vacio"><h2>Empieza con tu lista</h2><p>Toca “Agregar contactos” para subir los contactos de tu teléfono (.vcf), un Excel, un CSV o pegar los nombres.</p></div>';
+    return;
+  }
+  $('lista').innerHTML = tramo('lista', vis, [CAMP,FILTRO,$('buscar').value].join('|'), c => {
+    const r = reg(c.id), fijo = r && (r.estado === 'enviado' || r.estado === 'enviando');
+    return '<div class="con'+(MARC.has(c.id)?' marc':'')+'" data-id="'+esc(c.id)+'">'+
+      '<input type="checkbox" aria-label="Marcar a '+esc(c.tel)+'"'+(MARC.has(c.id)?' checked':'')+'>'+
+      '<div class="nmw"><div class="nm">'+esc(c.tel)+'</div>'+
+        (c.rep>1?'<span class="tag warn">Aparece '+c.rep+' veces</span> ':'')+(r?etiqueta(r):'')+'</div>'+
+      '<input type="text" class="sal'+(!c.sal?' falta':c.sug?' sug':'')+'" value="'+esc(c.sal)+'" aria-label="Nombre para saludar a '+esc(c.tel)+'" placeholder="¿Cómo le dices?">'+
+      '<select class="sel" aria-label="Mensaje para '+esc(c.tel)+'"'+(fijo?' disabled':'')+'>'+ops+'</select></div>';
+  });
+  $('lista').querySelectorAll('.con').forEach(d => { d.querySelector('select').value = eleccion(d.dataset.id); });
+}
+$('buscar').oninput = pintarContactos;
+$('chips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ FILTRO = b.dataset.f; pintarContactos(); } };
+$('lista').addEventListener('input', e => {
+  if(!e.target.classList.contains('sal')) return;
+  const c = S.contactos.find(x => x.id === e.target.closest('.con').dataset.id);
+  c.sal = e.target.value.trim(); c.sug = false; c.mt = Date.now();
+  e.target.className = 'sal'+(c.sal?'':' falta');
+  guardar(); pintarChips();
+});
+$('lista').addEventListener('change', e => {
+  const f = e.target.closest('.con'); if(!f) return;
+  const id = f.dataset.id;
+  if(e.target.type === 'checkbox'){
+    e.target.checked ? MARC.add(id) : MARC.delete(id);
+    f.classList.toggle('marc', e.target.checked); pintarLote();
+  }else if(e.target.tagName === 'SELECT'){ elegir(id, e.target.value); guardar(); pintarChips(); }
+});
+$('todos').onchange = e => { for(const c of visibles()) e.target.checked ? MARC.add(c.id) : MARC.delete(c.id); pintarContactos(); };
+$('loteNada').onclick = () => { MARC.clear(); pintarContactos(); };
+$('loteOk').onclick = async () => {
+  const v = $('loteSel').value, n = MARC.size;
+  if(!v) return toast('Elige primero qué hacer con los marcados.');
+  if(v === 'del' && !await dialogo({t:'Quitar '+n+(n===1?' contacto':' contactos'), ok:'Quitar', rojo:true, html:'<p>Salen de tu lista en todas las campañas. En tu teléfono no cambia nada.</p>'})) return;
+  const mt = Date.now(); let hechos = 0;
+  for(const c of S.contactos) if(MARC.has(c.id)){
+    if(v.startsWith('p:')){
+      const r = reg(c.id);
+      if(r && (r.estado === 'enviado' || r.estado === 'enviando')) continue;
+      elegir(c.id, v.slice(2));
+    }
+    else if(v === 'ok'){ if(!c.sal) continue; c.sug = false; c.mt = mt; }
+    else { c.del = true; c.mt = mt; }
+    hechos++;
+  }
+  MARC.clear(); $('loteSel').value = ''; guardar(); pintarContactos();
+  toast('Listo: '+hechos+(hechos===1?' contacto':' contactos')+(hechos<n?'; '+(n-hechos)+' no se podían cambiar':''));
+};
+
+/* ---------- importar ---------- */
+const TITULOS = /^(dr|dra|lic|ing|arq|prof|profa|mtro|mtra|sr|sra|srta|don|do[nñ]a|t[ií]o|t[ií]a|padre|primo|prima|maestro|maestra|doctor|doctora)\.?$/i;
+function sugerir(tel){
+  const p = tel.replace(/[^\p{L}\p{M}\p{N}.'’\- ]/gu,' ').trim().split(/\s+/).filter(x => /\p{L}/u.test(x));
+  if(!p.length) return '';
+  const n = TITULOS.test(p[0]) && p[1] ? p[0]+' '+p[1] : p[0];
+  return n === n.toUpperCase() || n === n.toLowerCase() ? n.toLowerCase().replace(/(^|[\s\-])\p{L}/gu, x => x.toUpperCase()) : n;
+}
+/* El id sale del nombre exacto: si se quita y se vuelve a importar, conserva su bitácora. */
+function idDe(s){
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for(let i=0;i<s.length;i++){ const c = s.charCodeAt(i); a = Math.imul(a^c, 2654435761); b = Math.imul(b^c, 1597334677); }
+  a = Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);
+  b = Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return 'k'+(4294967296*(2097151&b)+(a>>>0)).toString(36);
+}
+function leerCSV(txt, sep){
+  const out = []; let f = [], c = '', q = false;
+  for(let i=0;i<txt.length;i++){
+    const x = txt[i];
+    if(q){ if(x === '"'){ if(txt[i+1] === '"'){ c += '"'; i++; } else q = false; } else c += x; }
+    else if(x === '"' && c === '') q = true;
+    else if(x === sep){ f.push(c); c = ''; }
+    else if(x === '\n'){ f.push(c); out.push(f); f = []; c = ''; }
+    else if(x !== '\r') c += x;
+  }
+  if(c || f.length){ f.push(c); out.push(f); }
+  return out;
+}
+const leerTexto = t => t.split(/\r\n|\r|\n/).map(l => l.split('\t'));
+function decodificar(buf){
+  const u = new Uint8Array(buf);
+  if(u[0]===0xFF && u[1]===0xFE) return new TextDecoder('utf-16le').decode(buf);
+  try{ return new TextDecoder('utf-8', {fatal:true}).decode(buf); }catch(e){ return new TextDecoder('windows-1252').decode(buf); }
+}
+async function leerXLSX(buf){
+  const u = new Uint8Array(buf), v = new DataView(buf), dec = new TextDecoder();
+  let e = u.length-22; while(e >= 0 && v.getUint32(e,true) !== 0x06054b50) e--;
+  if(e < 0) throw new Error('zip');
+  const ent = {}; let p = v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true); i>0; i--){
+    const n = v.getUint16(p+28,true);
+    ent[dec.decode(u.subarray(p+46,p+46+n))] = {m:v.getUint16(p+10,true), t:v.getUint32(p+20,true), o:v.getUint32(p+42,true)};
+    p += 46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  const xml = async n => {
+    const x = ent[n]; if(!x) return null;
+    const ini = x.o+30+v.getUint16(x.o+26,true)+v.getUint16(x.o+28,true), d = u.subarray(ini, ini+x.t);
+    const t = x.m === 0 ? dec.decode(d) : await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    return new DOMParser().parseFromString(t, 'application/xml');
+  };
+  const tags = (d,t) => d ? [...d.getElementsByTagNameNS('*',t)] : [];
+  const texto = n => tags(n,'t').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const ss = tags(await xml('xl/sharedStrings.xml'),'si').map(texto);
+  const rel = {}; for(const r of tags(await xml('xl/_rels/workbook.xml.rels'),'Relationship')) rel[r.getAttribute('Id')] = r.getAttribute('Target');
+  const hojas = [];
+  for(const h of tags(await xml('xl/workbook.xml'),'sheet')){
+    const rid = h.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id') || h.getAttribute('r:id');
+    const tg = rel[rid] || ''; const d = await xml(tg.startsWith('/') ? tg.slice(1) : 'xl/'+tg);
+    const filas = tags(d,'row').map(r => {
+      const f = []; let sig = 0;
+      for(const c of tags(r,'c')){
+        const ref = (c.getAttribute('r')||'').replace(/\d/g,'');
+        const k = ref ? [...ref].reduce((a,x) => a*26+x.charCodeAt(0)-64, 0)-1 : sig;
+        const t = c.getAttribute('t'), val = tags(c,'v')[0];
+        let s = t === 'inlineStr' ? texto(c) : val ? val.textContent : '';
+        if(t === 's') s = ss[+s] || '';
+        else if((!t || t === 'n') && /e/i.test(s) && isFinite(s)) s = String(Number(s));
+        f[k] = s; sig = k+1;
+      }
+      return Array.from(f, x => x || '');
+    });
+    if(filas.some(f => f.some(x => x.trim()))) hojas.push({n:h.getAttribute('name'), filas});
+  }
+  return hojas;
+}
+/* Contactos exportados del teléfono. Queda el nombre exacto (FN) y todos sus números. */
+function leerVCF(t){
+  t = t.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'');
+  const des = s => s.replace(/\\([nN,;\\:])/g, (_,x) => x==='n'||x==='N' ? ' ' : x);
+  const partes = s => (s.match(/(?:\\.|[^;\\])*(?:;|$)/g)||[]).map(x => des(x.replace(/;$/,'')).trim()).filter(Boolean);
+  const filas = [['Nombre','Celular']]; let sinTel = 0, sinNom = 0;
+  for(const v of t.split(/^BEGIN:VCARD[ \t]*$/mi).slice(1)){
+    let fn = '', n = [], org = []; const tel = [];
+    const ls = v.split('\n');
+    for(let i=0;i<ls.length;i++){
+      const m = ls[i].match(/^(?:[^.:;]+\.)?(FN|N|ORG|TEL)((?:;[^:]*)?):(.*)$/i); if(!m) continue;
+      let x = m[3];
+      if(/quoted-printable/i.test(m[2])){
+        while(x.endsWith('=') && i+1 < ls.length) x = x.slice(0,-1)+ls[++i];
+        const cs = (m[2].match(/charset=([^;]+)/i)||[])[1] || 'utf-8';
+        const by = []; for(let k=0;k<x.length;k++){ if(x[k]==='=' && /^[0-9a-f]{2}$/i.test(x.substr(k+1,2))){ by.push(parseInt(x.substr(k+1,2),16)); k += 2; } else by.push(...new TextEncoder().encode(x[k])); }
+        x = new TextDecoder(cs).decode(new Uint8Array(by));
+      }
+      const k = m[1].toUpperCase();
+      if(k === 'FN') fn = fn || des(x);
+      else if(k === 'N') n = partes(x.split(';').slice(1,3).concat(x.split(';')[0]).join(';'));
+      else if(k === 'ORG') org = partes(x);
+      else { const num = des(x).replace(/^tel:/i,'').trim(); if(num && !tel.includes(num)) tel.push(num); }
+    }
+    const nom = fn.trim() ? fn : n.join(' ') || org[0] || '';
+    if(!nom) sinNom++; else if(!tel.length) sinTel++; else filas.push([nom, tel.join(' / ')]);
+  }
+  return filas.length > 1 ? [{n:'', filas, vcf:{sinTel, sinNom}}] : [];
+}
+async function leerArchivo(file){
+  const buf = await file.arrayBuffer(), u = new Uint8Array(buf);
+  if(u[0]===0x50 && u[1]===0x4B) return leerXLSX(buf);
+  if(u[0]===0xD0 && u[1]===0xCF) throw new Error('viejo');
+  const t = decodificar(buf).replace(/^\uFEFF/,'');
+  if(/^\s*BEGIN:VCARD/i.test(t)) return leerVCF(t);
+  if(/\.txt$/i.test(file.name)) return [{n:'', filas:leerTexto(t)}];
+  const l = t.split('\n').slice(0,5).join('\n');
+  const sep = [',',';','\t'].map(s => [l.split(s).length, s]).sort((a,b) => b[0]-a[0])[0];
+  return [{n:'', filas:leerCSV(t, sep[0] > 1 ? sep[1] : ',')}];
+}
+$('btnImportar').onclick = () => {
+  let hojas = [];
+  dialogo({t:'Agregar contactos', ok:'Agregar',
+    html:'<div class="campo"><label class="lb" for="iF">Contactos de tu teléfono (.vcf), Excel (.xlsx), CSV o texto</label><input type="file" id="iF" accept=".vcf,.xlsx,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/plain"></div>'+
+      '<div class="campo"><label class="lb" for="iT">O pega los nombres, uno por renglón</label><textarea id="iT" style="min-height:90px"></textarea></div>'+
+      '<div class="aviso err" id="iE" role="alert" hidden></div><div id="iM" hidden>'+
+      '<div class="campo" id="iHb"><label class="lb" for="iH">Hoja</label><select id="iH"></select></div>'+
+      '<div id="iX"><label class="check"><input type="checkbox" id="iC">El primer renglón son títulos</label>'+
+      '<div class="campo"><label class="lb" for="iN">Nombre exacto en el teléfono</label><select id="iN"></select></div>'+
+      '<div class="campo"><label class="lb" for="iS">Nombre para saludar</label><select id="iS"></select></div>'+
+      '<div class="campo"><label class="lb" for="iP">Número de teléfono (opcional)</label><select id="iP"></select></div></div>'+
+      '<div class="tabla" id="iV"></div><p class="mut" id="iR" style="margin-top:8px"></p></div>',
+    listo:d => {
+      const q = s => d.querySelector(s), ok = q('[data-ok]');
+      const filas = () => { const h = hojas[+q('#iH').value||0]; return h ? h.filas.filter(f => f.some(x => x.trim())) : []; };
+      const err = m => { q('#iE').textContent = m; q('#iE').hidden = !m; };
+      const cols = () => {
+        const f = filas(), tit = q('#iC').checked ? f[0] : null, n = Math.max(...f.map(x => x.length));
+        const nom = i => tit && tit[i] && tit[i].trim() ? tit[i].trim() : 'Columna '+(i+1);
+        const op = (a, vacia) => (vacia ? '<option value="-1">'+vacia+'</option>' : '')+Array.from({length:n},(_,i) => '<option value="'+i+'">'+esc(nom(i))+'</option>').join('');
+        q('#iN').innerHTML = op(0); q('#iS').innerHTML = op(0,'Sugerirlo a partir del nombre'); q('#iP').innerHTML = op(0,'No incluir');
+        if(tit){
+          const b = re => tit.findIndex(x => re.test(norm(x)));
+          const s = b(/salud|apodo|nickname/), p = b(/telefono|celular|numero|movil|phone|whatsapp/);
+          let k = tit.findIndex((x,i) => i!==s && i!==p && /nombre|contacto|name/.test(norm(x)));
+          q('#iN').value = Math.max(k,0); q('#iS').value = s; q('#iP').value = p;
+        }
+        ver();
+      };
+      const ver = () => {
+        const f = filas(), dat = datosImp(d, f);
+        q('#iV').innerHTML = '<table><thead><tr><th>En el teléfono</th><th>Para saludar</th></tr></thead><tbody>'+
+          dat.slice(0,6).map(x => '<tr><td>'+esc(x.tel)+'</td><td>'+esc(x.sal||sugerir(x.tel))+'</td></tr>').join('')+'</tbody></table>';
+        const vc = hojas[0].vcf, fuera = vc ? [vc.sinTel && vc.sinTel+' sin teléfono', vc.sinNom && vc.sinNom+' sin nombre'].filter(Boolean).join(' y ') : '';
+        q('#iR').textContent = dat.length+(dat.length===1?' contacto encontrado':' contactos encontrados')+(dat.length>6?'; aquí ves los primeros 6.':'.')+(fuera ? ' No se agregan '+fuera+'.' : '');
+        ok.disabled = !dat.length;
+      };
+      const carga = h => {
+        hojas = h; q('#iM').hidden = !h.length; ok.disabled = !h.length;
+        if(!h.length) return;
+        q('#iH').innerHTML = h.map((x,i) => '<option value="'+i+'">'+esc(x.n||'Lista')+'</option>').join('');
+        q('#iHb').hidden = h.length < 2; q('#iX').hidden = !!h[0].vcf; hoja();
+      };
+      const hoja = () => { const f = filas(); q('#iC').checked = !!f[0] && f[0].some(x => /^\s*(nombres?|contactos?|name|first name|telefono|celular|numero|nombre .{0,25})\s*$/.test(norm(x))); cols(); };
+      d.datos = () => datosImp(d, filas());
+      ok.disabled = true;
+      q('#iF').onchange = async e => {
+        const f = e.target.files[0]; if(!f) return;
+        err(''); q('#iT').value = '';
+        try{ const h = await leerArchivo(f); carga(h); if(!h.length) err('El archivo no trae ningún nombre.'); }
+        catch(x){ carga([]); err(x.message === 'viejo' ? 'Este Excel es de formato antiguo o tiene contraseña. Guárdalo como .xlsx sin contraseña y vuelve a subirlo.' : 'No se pudo leer este archivo. Prueba guardándolo como .vcf, .xlsx o CSV.'); }
+      };
+      q('#iT').oninput = e => { err(''); q('#iF').value = ''; carga(e.target.value.trim() ? [{n:'', filas:leerTexto(e.target.value)}] : []); };
+      q('#iH').onchange = hoja; q('#iC').onchange = cols;
+      for(const s of ['#iN','#iS','#iP']) q(s).onchange = ver;
+    },
+    validar:d => d.datos()
+  }).then(dat => {
+    if(!dat || !dat.length) return;
+    const r = importar(dat);
+    guardar(); FILTRO = 'todos'; $('buscar').value = ''; render();
+    toast(r.n+(r.n===1?' contacto nuevo':' contactos nuevos')+(r.ya?'; '+r.ya+' ya estaban':'')+(r.rep?'; '+r.rep+' con nombre repetido':''));
+  });
+};
+function datosImp(d, filas){
+  const v = s => +d.querySelector(s).value, n = v('#iN'), s = v('#iS'), p = v('#iP');
+  return filas.slice(d.querySelector('#iC').checked ? 1 : 0)
+    .map(f => ({tel:f[n]||'', sal:s>=0?(f[s]||'').trim():'', num:p>=0?(f[p]||'').trim():''})).filter(x => x.tel.trim());
+}
+function importar(dat){
+  const m = new Map(S.contactos.map(c => [c.id,c])), veces = new Map(), mt = Date.now(), r = {n:0, ya:0, rep:0};
+  for(const x of dat) veces.set(x.tel, (veces.get(x.tel)||0)+1);
+  const nums = new Map();
+  for(const x of dat){ const s = nums.get(x.tel) || nums.set(x.tel, new Set()).get(x.tel); for(const y of x.num.split(' / ')) if(y) s.add(y); }
+  const hechos = new Set();
+  for(const x of dat){
+    if(hechos.has(x.tel)) continue; hechos.add(x.tel);
+    x.num = [...nums.get(x.tel)].join(' / ');
+    const id = idDe(x.tel), rep = veces.get(x.tel); let c = m.get(id);
+    if(rep > 1) r.rep++;
+    if(c && !c.del){
+      r.ya++; let t = false;
+      if(x.sal && x.sal !== c.sal){ c.sal = x.sal; c.sug = false; t = true; }
+      if(x.num && x.num !== c.num){ c.num = x.num; t = true; }
+      if(rep > (c.rep||1)){ c.rep = rep; t = true; }
+      if(t) c.mt = mt;
+      continue;
+    }
+    if(!c){ c = {id}; S.contactos.push(c); }
+    Object.assign(c, {tel:x.tel, sal:x.sal || c.sal || sugerir(x.tel), sug:!x.sal && !(c.sal && !c.sug), num:x.num, rep, mt, del:false});
+    r.n++;
+  }
+  return r;
+}
+
+/* ---------- plantillas ---------- */
+const canon = t => t.replace(/\{\s*nombre\s*\}/gi, '{nombre}');
+function notaTpl(t){
+  const u = contactos().filter(c => eleccion(c.id) === t.id).length;
+  const raras = (t.t.match(/\{[^}]*\}/g)||[]).filter(x => x !== '{nombre}');
+  return (!t.t.trim() ? '<span class="tag no">Sin texto</span> ' : !t.t.includes('{nombre}') ? '<span class="tag warn">No lleva {nombre}</span> ' : '')+
+    (raras.length ? '<span class="tag no">'+esc(raras[0])+' no se va a sustituir</span> ' : '')+
+    '<span class="mut">'+(u ? 'La reciben '+u+(u===1?' contacto':' contactos') : 'Nadie la tiene asignada')+'</span>';
+}
+const muestra = t => mensaje(t, {sal:'Beto'});
+function pintarPlantillas(){
+  const ts = plantillas();
+  $('tpls').innerHTML = ts.map(t => '<div class="card tpl" data-id="'+esc(t.id)+'">'+
+    '<input type="text" class="tn" value="'+esc(t.n)+'" aria-label="Nombre de la plantilla">'+
+    '<textarea class="tt" aria-label="Texto de '+esc(t.n)+'" placeholder="Hola {nombre}…">'+esc(t.t)+'</textarea>'+
+    '<div class="fila" style="margin-top:8px"><button type="button" class="btn sec ch no-print" data-a="ins">Insertar {nombre}</button>'+
+    '<button type="button" class="btn sec ch no-print" data-a="dup">Duplicar</button><span class="crece"></span>'+
+    '<button type="button" class="btn txt no-print" data-a="del">Eliminar</button></div>'+
+    '<div class="nota" style="margin-top:8px">'+notaTpl(t)+'</div><div class="globo"'+(t.t.trim()?'':' hidden')+'>'+esc(muestra(t))+'</div></div>').join('') ||
+    '<div class="card vacio"><h2>Crea tu primer mensaje</h2><p>Puedes tener varios: uno para familia, otro para amigos, otro para clientes.</p></div>';
+}
+function tplDe(e){ const d = e.target.closest('.tpl'); return d && {d, t:S.tpls.find(x => x.id === d.dataset.id)}; }
+function vivaTpl(d, t){
+  t.mt = Date.now(); guardar();
+  d.querySelector('.nota').innerHTML = notaTpl(t);
+  const g = d.querySelector('.globo'); g.textContent = muestra(t); g.hidden = !t.t.trim();
+}
+$('tpls').addEventListener('input', e => {
+  const x = tplDe(e); if(!x) return;
+  if(e.target.classList.contains('tn')) x.t.n = e.target.value.trim() || 'Sin nombre';
+  else x.t.t = canon(e.target.value);
+  vivaTpl(x.d, x.t);
+});
+$('tpls').onclick = async e => {
+  const a = e.target.dataset.a, x = tplDe(e); if(!a || !x) return;
+  if(a === 'ins'){
+    const ta = x.d.querySelector('.tt');
+    ta.setRangeText('{nombre}', ta.selectionStart, ta.selectionEnd, 'end'); ta.focus();
+    x.t.t = canon(ta.value); vivaTpl(x.d, x.t);
+  }
+  if(a === 'dup'){ S.tpls.push({id:nid('p'), c:CAMP, n:x.t.n+' (copia)', t:x.t.t, mt:Date.now()}); guardar(); render(); }
+  if(a === 'del'){
+    const u = contactos().filter(c => eleccion(c.id) === x.t.id).length;
+    if(await dialogo({t:'Eliminar "'+x.t.n+'"', ok:'Eliminar', rojo:true, html:'<p>'+(u?'La tienen asignada '+u+' contactos; quedarán sin decidir.':'Nadie la tiene asignada.')+'</p>'})){
+      x.t.del = true; x.t.mt = Date.now(); guardar(); render();
+    }
+  }
+};
+$('btnTpl').onclick = () => {
+  S.tpls.push({id:nid('p'), c:CAMP, n:'Plantilla '+(plantillas().length+1), t:'', mt:Date.now()});
+  guardar(); render();
+  const l = $('tpls').querySelectorAll('.tt'); l[l.length-1].focus();
+};
+
+/* ---------- vista previa ---------- */
+function pintarPrevia(){
+  const cs = contactos(), ts = new Map(plantillas().map(t => [t.id,t]));
+  const con = cs.filter(c => ts.has(eleccion(c.id)));
+  const no = cs.filter(c => eleccion(c.id) === 'no').length, sin = cs.length-con.length-no;
+  const mal = c => !c.sal && ts.get(eleccion(c.id)).t.includes('{nombre}') ? 'Falta el nombre para saludar' : !ts.get(eleccion(c.id)).t.trim() ? 'La plantilla no tiene texto' : '';
+  const nm = con.filter(mal).length, sg = con.filter(c => c.sug).length, rp = con.filter(c => c.rep>1).length;
+  const av = [sin && sin+' sin decidir, no se les envía', nm && nm+' con algo que falta', sg && sg+' con saludo sugerido que no has revisado', rp && rp+' con nombre repetido en tu lista'].filter(Boolean);
+  $('prevRes').innerHTML = '<div class="card"><h2>'+con.length+(con.length===1?' mensaje listo para revisar':' mensajes para revisar')+'</h2><p class="mut" style="margin:0">'+
+    no+' marcados como “No enviar”. Desde esta página no se envía nada; el envío empieza únicamente cuando le digas que sí a Claude.</p></div>'+
+    (av.length?'<div class="aviso">'+av.map(esc).join('<br>')+'</div>':'');
+  const va = $('prevTpl').value;
+  $('prevTpl').innerHTML = '<option value="">Todas las plantillas</option>'+[...ts.values()].map(t => '<option value="'+esc(t.id)+'">'+esc(t.n)+'</option>').join('');
+  $('prevTpl').value = ts.has(va) ? va : '';
+  const q = norm($('prevBuscar').value.trim()), f = $('prevTpl').value;
+  const l = con.map(c => ({c, t:ts.get(eleccion(c.id))})).filter(x => (!f || x.t.id === f) && (!q || norm(x.c.tel+' '+mensaje(x.t,x.c)).includes(q)));
+  $('prevLista').innerHTML = tramo('prevLista', l, [CAMP,f,q].join('|'), ({c,t}) => { const m = mal(c), r = reg(c.id);
+    return '<div class="prev"><div class="cab"><b>'+esc(c.tel)+'</b><span>'+(m?'<span class="tag no">'+m+'</span> ':'')+(c.sug&&c.sal?'<span class="tag warn">Saludo por revisar</span> ':'')+(c.rep>1?'<span class="tag warn">Repetido</span> ':'')+(r?etiqueta(r)+' ':'')+'<span class="tag">'+esc(t.n)+'</span></span></div>'+
+      '<div class="globo">'+esc(mensaje(t,c))+'</div></div>'; }) ||
+    '<div class="vacio">'+(con.length?'Ningún mensaje coincide.':'Asigna una plantilla a tus contactos y aquí verás cada mensaje.')+'</div>';
+}
+$('prevBuscar').oninput = pintarPrevia; $('prevTpl').onchange = pintarPrevia;
+
+/* ---------- bitácora ---------- */
+const EST = {enviado:['Enviado','ok'], saltado:['Saltado','no'], enviando:['En curso','warn'], pendiente:['Pendiente','']};
+function etiqueta(r){ const e = EST[r.estado] || EST.pendiente; return '<span class="tag '+e[1]+'">'+e[0]+'</span>'; }
+function hora(h){ const d = new Date(h); return h && !isNaN(d) ? d.toLocaleString('es-MX', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : ''; }
+function pintarBitacora(){
+  const l = contactos().map(c => {
+    const e = eleccion(c.id), r = reg(c.id);
+    return r ? {c, ...r, estado:EST[r.estado]?r.estado:'pendiente'} : e && e !== 'no' ? {c, estado:'pendiente'} : null;
+  }).filter(Boolean);
+  const n = k => l.filter(x => x.estado === k).length;
+  $('bitChips').innerHTML = [['todos','Todos',l.length], ...Object.keys(EST).map(k => [k, EST[k][0], n(k)])].filter(x => x[2] || x[0]==='todos' || x[0]===BFILTRO)
+    .map(([k,t,c]) => '<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(k===BFILTRO)+'">'+t+' '+c+'</button>').join('');
+  const v = l.filter(x => BFILTRO === 'todos' || x.estado === BFILTRO).sort((a,b) => String(b.hora||'').localeCompare(String(a.hora||'')));
+  $('bitLista').innerHTML = tramo('bitLista', v, [CAMP,BFILTRO].join('|'), x => '<div class="bit"><div class="cab"><b>'+esc(x.c.tel)+'</b><span>'+etiqueta(x)+' <span class="mut">'+esc(hora(x.hora))+'</span></span></div>'+
+    (x.motivo?'<div class="mut" style="margin-top:4px">'+esc(x.motivo)+'</div>':'')+'</div>') ||
+    '<div class="card vacio"><h2>Todavía no hay envíos</h2><p>Aquí se anota a quién ya le llegó, a quién no y por qué.</p></div>';
+}
+$('bitChips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ BFILTRO = b.dataset.f; pintarBitacora(); } };
+
+/* ---------- arranque ---------- */
+(function(){
+  for(const s of [localStorage, sessionStorage]){
+    const c = s.getItem(K_ESP);
+    if(c){ ST = s; return abrir(c, null, false); }
+  }
+  $('entrar').hidden = false;
+})();
+</script>
+</body>
+</html>
