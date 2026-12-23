@@ -262,11 +262,13 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
      <cajón>       lo escribe esta página  (contactos, plantillas, selecciones)
      <cajón>-log   lo escribe Claude       (bitácora; aquí solo se lee)
      <cajón>-grupos  lo escribe Claude     (grupos de WhatsApp; aquí solo se lee)
+     <cajón>-wa    lo escribe Claude       ({no:[ids]}: contactos que no aparecen en WhatsApp)
 
    S = { v, campanas:[{id,n}], tpls:[{id,c,n,t}],
          contactos:[{id,tel,sal,sug,num,rep}],   tel = nombre exacto del teléfono
          sel:[{id:'campaña|contacto', p:'id de plantilla' | '', e:true|false}],
          gsel:[{id:'campaña|grupo', m:'mensaje', e:true|false}] }
+   w: true = él ya lo tocó o lo regresó; se queda en la lista aunque no aparezca en WhatsApp.
    e: true = se envía, false = no se envía, ausente = sin decidir (no se envía).
    Cada elemento lleva mt (última edición) y del (borrado).
    GRU = [{id, n:nombre exacto, u:'AAAA-MM'|null, adm, rep}], en orden de actividad.
@@ -284,8 +286,8 @@ const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').
 const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 const az = new Intl.Collator('es', {sensitivity:'base', numeric:true});
 
-let S = null, GRU = [], LOG = {regs:{}}, ESP = '', ST = localStorage;
-let REV = 0, REVLOG = 0, REVGRU = 0, GEN = 0, dirty = false, syncing = false, pushT = 0;
+let S = null, GRU = [], NOWA = new Set(), LOG = {regs:{}}, ESP = '', ST = localStorage;
+let REV = 0, REVLOG = 0, REVGRU = 0, REVWA = 0, GEN = 0, dirty = false, syncing = false, pushT = 0;
 let CAMP = '', TAB = 'contactos', FILTRO = 'todos', BFILTRO = 'todos', GFILTRO = 'lista';
 let renderPend = false;
 const MARC = new Set();
@@ -332,8 +334,11 @@ function elegir(id, {p, e}){
   if(p !== undefined) x.p = p; else if(x.p === 'no') x.p = '';
   x.e = e !== undefined ? e : antes === undefined && p ? true : antes;   // elegir plantilla marca "sí"
   if(typeof x.e !== 'boolean') x.e = null;
+  if(x.e !== false) x.w = true;
   x.mt = Date.now();
 }
+/* No aparece en WhatsApp y él no ha decidido nada: va aparte. Lo que ya marcó no se mueve. */
+const sinWA = id => NOWA.has(id) && envia(id) === undefined && !(IDX.get(CAMP+'|'+id)||{}).w;
 const listo = id => envia(id) === true && !!eleccion(id);
 /* grupos */
 const gsel = id => GIDX.get(CAMP+'|'+id) || {};
@@ -346,7 +351,7 @@ function gponer(id, c){
 const mensaje = (t, c) => t.t.split('{nombre}').join(c.sal);
 
 /* ---------- guardado y nube ---------- */
-function local(){ try{ ST.setItem(K_DAT+ESP, JSON.stringify({S, dirty, GRU})); }catch(e){} }
+function local(){ try{ ST.setItem(K_DAT+ESP, JSON.stringify({S, dirty, GRU, NOWA:[...NOWA]})); }catch(e){} }
 function guardar(){
   pintarTotal();
   GEN++; dirty = true; local(); setNube('save');
@@ -403,6 +408,9 @@ async function sync(){
     const gr = await pull(esp+'-grupos', REVGRU);
     if(esp !== ESP) return;
     if(gr){ REVGRU = gr.rev; if(gr.payload){ GRU = gr.payload.grupos || []; cambio = true; } }
+    const wa = await pull(esp+'-wa', REVWA);
+    if(esp !== ESP) return;
+    if(wa){ REVWA = wa.rev; if(wa.payload){ NOWA = new Set(wa.payload.no || []); cambio = true; } }
     local();
     if(cambio){ indexar(); refrescar(); }
     setNube(dirty ? 'save' : 'ok');
@@ -452,10 +460,10 @@ $('entrar').onsubmit = async e => {
   }finally{ b.disabled = false; b.textContent = 'Abrir'; }
 };
 function abrir(cod, datos, nuevo){
-  ESP = cod; REV = REVLOG = REVGRU = 0; dirty = false; LOG = {regs:{}}; GRU = []; MARC.clear();
+  ESP = cod; REV = REVLOG = REVGRU = REVWA = 0; dirty = false; LOG = {regs:{}}; GRU = []; NOWA = new Set(); MARC.clear();
   let loc = null;
   try{ loc = JSON.parse(ST.getItem(K_DAT+cod)); }catch(e){}
-  if(loc && loc.S){ S = loc.S; dirty = !!loc.dirty; GRU = loc.GRU || []; if(datos) mezclar(datos); }
+  if(loc && loc.S){ S = loc.S; dirty = !!loc.dirty; GRU = loc.GRU || []; NOWA = new Set(loc.NOWA || []); if(datos) mezclar(datos); }
   else S = datos || (nuevo ? vacio() : {v:1, campanas:[], tpls:[], contactos:[], sel:[], gsel:[]});
   indexar();
   if(nuevo) dirty = true;
@@ -557,7 +565,7 @@ function render(){
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; render(); });
 
 /* ---------- contactos ---------- */
-const enLista = () => contactos().filter(c => envia(c.id) !== false);
+const enLista = () => contactos().filter(c => envia(c.id) !== false && !sinWA(c.id));
 const FILTROS = {
   todos:['En la lista', () => true],
   sin:['Sin decidir', c => envia(c.id) === undefined],
@@ -603,7 +611,7 @@ function repintarFila(f){
 }
 function vacioContactos(){
   const q = norm($('buscar').value.trim());
-  const n = q ? contactos().filter(c => envia(c.id) === false && norm(c.tel+' '+c.sal).includes(q)).length : 0;
+  const n = q ? contactos().filter(c => (envia(c.id) === false || sinWA(c.id)) && norm(c.tel+' '+c.sal).includes(q)).length : 0;
   return n ? 'Está en la pestaña “No se enviarán”.' : 'No hay contactos aquí.';
 }
 function pintarContactos(){
@@ -629,7 +637,7 @@ function pintarContactos(){
     return '<div class="con'+(MARC.has(c.id)?' marc':'')+'" data-id="'+esc(c.id)+'">'+
       '<input type="checkbox" aria-label="Marcar a '+esc(c.tel)+'"'+(MARC.has(c.id)?' checked':'')+'>'+
       '<div class="nmw"><div class="nm">'+esc(c.tel)+'</div>'+
-        (c.rep>1?'<span class="tag warn">Aparece '+c.rep+' veces</span> ':'')+(r?etiqueta(r):'')+'</div>'+
+        (c.rep>1?'<span class="tag warn">Aparece '+c.rep+' veces</span> ':'')+(NOWA.has(c.id)?'<span class="tag warn">No aparece en WhatsApp</span> ':'')+(r?etiqueta(r):'')+'</div>'+
       '<input type="text" class="sal'+(!c.sal?' falta':c.sug?' sug':'')+'" value="'+esc(c.sal)+'" aria-label="Nombre para saludar a '+esc(c.tel)+'" placeholder="¿Cómo le dices?">'+
       '<select class="sel" aria-label="Mensaje para '+esc(c.tel)+'"'+(fijo?' disabled':'')+'>'+ops+'</select>'+interruptor(envia(c.id), c.tel, fijo)+'</div>';
   });
@@ -767,14 +775,15 @@ $('gLista').addEventListener('click', e => {
 let NFILTRO = 'todos';
 function pintarNo(){
   const cs = contactos().filter(c => envia(c.id) === false).map(c => ({id:c.id, n:c.tel, k:'contactos'}));
+  const ws = contactos().filter(c => sinWA(c.id)).map(c => ({id:c.id, n:c.tel, k:'sinwa'}));
   const gs = GRU.filter(g => genvia(g.id) === false).map(g => ({id:g.id, n:g.n, k:'grupos'}));
-  const todo = cs.concat(gs), q = norm($('nBuscar').value.trim());
+  const todo = cs.concat(gs, ws), q = norm($('nBuscar').value.trim());
   $('nBuscar').hidden = !todo.length;
-  $('nChips').innerHTML = todo.length ? [['todos','Todos',todo.length],['contactos','Contactos',cs.length],['grupos','Grupos',gs.length]]
+  $('nChips').innerHTML = todo.length ? [['todos','Todos',todo.length],['contactos','Contactos',cs.length],['grupos','Grupos',gs.length],['sinwa','Sin WhatsApp',ws.length]]
     .map(([k,n,c]) => '<button type="button" class="chip" data-f="'+k+'" aria-pressed="'+(k===NFILTRO)+'">'+n+' '+c+'</button>').join('') : '';
   const l = todo.filter(x => (NFILTRO === 'todos' || x.k === NFILTRO) && (!q || norm(x.n).includes(q)));
   $('nLista').innerHTML = tramo('nLista', l, [CAMP,NFILTRO,q].join('|'), x =>
-    '<div class="fuera" data-id="'+esc(x.id)+'" data-k="'+x.k+'"><div class="nm">'+esc(x.n)+(x.k==='grupos'?' <span class="tag">Grupo</span>':'')+'</div>'+
+    '<div class="fuera" data-id="'+esc(x.id)+'" data-k="'+x.k+'"><div class="nm">'+esc(x.n)+(x.k==='grupos'?' <span class="tag">Grupo</span>':NOWA.has(x.id)?' <span class="tag warn">Sin WhatsApp</span>':'')+'</div>'+
     '<button type="button" class="btn sec ch no-print" data-volver aria-label="Regresar a '+esc(x.n)+'">Regresar</button></div>') ||
     '<div class="'+(todo.length?'':'card ')+'vacio">'+(todo.length?'Nadie coincide.':'<h2>Aquí no hay nadie todavía</h2><p>Cuando toques “No” en un contacto o en un grupo, se pasa para acá. De aquí lo puedes regresar.</p>')+'</div>';
 }
@@ -1060,7 +1069,7 @@ function pintarPrevia(){
   const gs = GRU.filter(g => genvia(g.id) === true).map(g => { const m = gsel(g.id).m||''; return {id:g.id, n:g.n, tpl:'grupos', et:'Grupo', m, rep:g.rep>1,
     mal: !m.trim() ? 'Falta el mensaje' : /\{[^}]*\}/.test(m) ? 'Quedó un campo sin llenar' : ''}; });
   const todo = con.concat(gs), nm = todo.filter(x => x.mal).length, sg = con.filter(x => x.sug).length, rp = todo.filter(x => x.rep).length;
-  const sinT = cs.filter(c => envia(c.id) === true && !eleccion(c.id)).length, sin = cs.filter(c => envia(c.id) === undefined).length;
+  const sinT = cs.filter(c => envia(c.id) === true && !eleccion(c.id)).length, sin = enLista().filter(c => envia(c.id) === undefined).length;
   const av = [sinT && pl(sinT,'contacto marcado','contactos marcados')+' para enviar, pero sin plantilla', nm && nm+' con algo que falta', sg && sg+' con nombre sugerido que no has revisado', rp && rp+' con nombre repetido', sin && pl(sin,'contacto','contactos')+' sin decidir; no se les envía'].filter(Boolean);
   $('prevRes').innerHTML = '<div class="card"><h2>'+pl(con.length,'contacto','contactos')+' y '+pl(gs.length,'grupo','grupos')+'</h2><p class="mut" style="margin:0">'+
     'Desde esta página no se envía nada; el envío empieza únicamente cuando le digas que sí a Claude.</p></div>'+
