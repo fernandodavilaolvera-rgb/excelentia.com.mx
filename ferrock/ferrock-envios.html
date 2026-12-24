@@ -72,19 +72,25 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--verde);flex-shrin
 .lote{position:sticky;top:0;z-index:20;background:#FFF3E6;border:1px solid #ffd9b8;border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .lote label{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14.5px;cursor:pointer}
 .lote .acc{margin-top:9px}
-.con{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 92px;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}
+.con{display:grid;grid-template-columns:24px minmax(0,1.2fr) minmax(0,1fr) 84px minmax(0,1.05fr) 84px;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}
 .con input[type=text],.con select{padding:8px 10px;font-size:15px}
 .con select{padding-right:26px}
 .con input.sug{border-style:dashed;border-color:#e0a565}
 .con input.falta{border-color:#E5484D;background:#FFF1F1}
-.colh{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 92px;gap:10px;padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.colh{display:grid;grid-template-columns:24px minmax(0,1.2fr) minmax(0,1fr) 84px minmax(0,1.05fr) 84px;gap:10px;padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
 .con.va{border-color:var(--verde);background:#F3FBF6}
 .con.marc{border-color:var(--naranja);background:#FFF3E6}
 #t-contactos:not(.varios) .con>input[type=checkbox],#t-contactos:not(.varios) .colh>span:first-child{display:none}
-#t-contactos:not(.varios) .con,#t-contactos:not(.varios) .colh{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 92px}
+#t-contactos:not(.varios) .con,#t-contactos:not(.varios) .colh{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px minmax(0,1.05fr) 84px}
 .con .nm,.gru .nm,.fuera .nm{font-weight:800;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3}
 .con select.falta{border-color:#E5484D;background-color:#FFF1F1}
 .env{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.gen{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.gen.falta{border-color:#E5484D;background:#FFF1F1}
+.gen button{flex:1;border:none;background:none;color:var(--mut);height:38px;font-weight:800;font-size:14px;cursor:pointer;padding:0}
+.gen button+button{border-left:1.5px solid var(--line)}
+.gen button.on{background:#5B6B8C;color:#fff}
+.gen button:disabled{opacity:.6;cursor:default}
 .env button{flex:1;border:none;background:none;color:var(--mut);height:38px;font-weight:800;font-size:14.5px;cursor:pointer;padding:0}
 .env button+button{border-left:1.5px solid var(--line)}
 .env button.on{background:var(--verde3);color:#fff}
@@ -136,11 +142,13 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
   .gru .gm{grid-column:1 / 3}
   .gru textarea,.gru select{font-size:16px}
   .con .sal{grid-column:2}
-  .con .sel{grid-column:3}
+  .con .gen{grid-column:3;width:112px;justify-self:end}
+  .con .sel{grid-column:2 / 4}
   #t-contactos:not(.varios) .colh{display:none}
   #t-contactos:not(.varios) .con{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #t-contactos:not(.varios) .con .nmw,#t-contactos:not(.varios) .con .sal{grid-column:1}
-  #t-contactos:not(.varios) .con .env,#t-contactos:not(.varios) .con .sel{grid-column:2}
+  #t-contactos:not(.varios) .con .env,#t-contactos:not(.varios) .con .gen{grid-column:2}
+  #t-contactos:not(.varios) .con .sel{grid-column:1 / 3}
   .con input[type=text],.con select{font-size:16px}
   .btn{padding:11px 14px}
 }
@@ -216,7 +224,7 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
           <button class="btn ch" type="button" id="loteOk">Aplicar</button>
         </div>
       </div>
-      <div class="colh" id="colh"><span></span><span>Nombre de contacto</span><span>Nombre sugerido</span><span>Plantilla</span><span>¿Enviar?</span></div>
+      <div class="colh" id="colh"><span></span><span>Nombre de contacto</span><span>Nombre sugerido</span><span>Él / Ella</span><span>Plantilla</span><span>¿Enviar?</span></div>
       <div id="lista"></div>
     </section>
 
@@ -235,7 +243,7 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
     </section>
 
     <section id="t-plantillas" hidden>
-      <p class="mut">Escribe <b>{nombre}</b> donde va el nombre para saludar. Todo se guarda solo.</p>
+      <p class="mut">Escribe <b>{nombre}</b> donde va el nombre para saludar y <b>{querido}</b> para que cambie a “querida” cuando sea Ella. También sirve con {amigo}, {estimado} y parecidas; para cualquier otra, escribe las dos: <b>{güero/güera}</b>. Todo se guarda solo.</p>
       <div id="tpls"></div>
       <button class="btn no-print" type="button" id="btnTpl">＋ Nueva plantilla</button>
     </section>
@@ -273,7 +281,7 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
      <cajón>-wa    lo escribe Claude       ({no:[ids]}: contactos que no aparecen en WhatsApp)
 
    S = { v, campanas:[{id,n}], tpls:[{id,c,n,t}],
-         contactos:[{id,tel,sal,sug,num,rep}],   tel = nombre exacto del teléfono
+         contactos:[{id,tel,sal,sug,g,num,rep}],   tel = nombre exacto del teléfono; g = 'm' él, 'f' ella
          sel:[{id:'campaña|contacto', p:'id de plantilla' | '', e:true|false}],
          gsel:[{id:'campaña|grupo', m:'mensaje', e:true|false}] }
    w: true = él ya lo tocó o lo regresó; se queda en la lista aunque no aparezca en WhatsApp.
@@ -358,7 +366,39 @@ function gponer(id, c){
   if(!x){ x = {id:k, m:''}; S.gsel.push(x); GIDX.set(k, x); }
   Object.assign(x, c); x.mt = Date.now();
 }
-const mensaje = (t, c) => t.t.split('{nombre}').join(c.sal);
+/* <MENSAJE> Reglas del texto final. También las usa el envío: no dependen de la pantalla. */
+const PALABRAS = 'querido amigo estimado hermano primo tío tio maestro compañero vecino hijo sobrino cuñado suegro abuelo guapo hermoso lindo bonito precioso adorado apreciado amado bienvenido bendecido agradecido contento consentido ahijado socio licenciado ingeniero amiguito hermanito primito mismo solo todo nuestro'.split(' ');
+const PARES = {'jefe':'jefa', 'doctor':'doctora', 'señor':'señora', 'compadre':'comadre', 'padrino':'madrina', 'él':'ella', 'el':'la', 'un':'una', 'campeón':'campeona', 'rey':'reina'};
+for(const p of PALABRAS) PARES[p] = p.slice(0,-1)+'a';
+const FEM = Object.fromEntries(Object.entries(PARES).map(([a,b]) => [b,a]));
+/* "{querido}" → ['querido','querida']; "{güero/güera}" sirve para cualquier palabra; null si no se reconoce */
+function formas(x){
+  if(x.includes('/')){ const p = x.split('/').map(y => y.trim()); return p.length === 2 && p[0] && p[1] ? p : null; }
+  let ok = true;
+  const f = x.trim().split(/\s+/).map(w => {
+    const k = w.toLowerCase(), par = PARES[k] ? [k, PARES[k]] : FEM[k] ? [FEM[k], k] : null;
+    if(!par){ if(k !== 'mi') ok = false; return [w, w]; }
+    return w[0] !== w[0].toLowerCase() ? par.map(y => y[0].toUpperCase()+y.slice(1)) : par;
+  });
+  return ok && f.some(y => y[0] !== y[1]) ? [f.map(y => y[0]).join(' '), f.map(y => y[1]).join(' ')] : null;
+}
+const campos = t => (t.match(/\{[^{}]*\}/g) || []).map(x => x.slice(1,-1));
+const esNombre = x => x.trim().toLowerCase() === 'nombre';
+const usaGenero = t => campos(t).some(x => !esNombre(x) && formas(x));
+const mensaje = (t, c) => t.t.replace(/\{([^{}]*)\}/g, (todo, x) => {
+  if(esNombre(x)) return c.sal;
+  const f = formas(x); return f && c.g ? f[c.g === 'f' ? 1 : 0] : todo;
+});
+/* por qué todavía no se le puede enviar; '' = listo */
+function faltaDe(t, c){
+  if(!t || !t.t.trim()) return 'La plantilla no tiene texto';
+  const cs = campos(t.t), raro = cs.find(x => !esNombre(x) && !formas(x));
+  if(raro !== undefined) return 'No se reconoce {'+raro+'}';
+  if(!c.sal && cs.some(esNombre)) return 'Falta el nombre para saludar';
+  if(!c.g && usaGenero(t.t)) return 'Falta marcar Él o Ella';
+  return '';
+}
+/* </MENSAJE> */
 
 /* ---------- guardado y nube ---------- */
 function local(){ try{ ST.setItem(K_DAT+ESP, JSON.stringify({S, dirty, GRU, NOWA:[...NOWA]})); }catch(e){} }
@@ -583,6 +623,7 @@ const FILTROS = {
   con:['Se envía', c => envia(c.id) === true],
   falta:['Falta plantilla', c => envia(c.id) === true && !eleccion(c.id)],
   sug:['Nombre por revisar', c => c.sug || !c.sal],
+  gen:['Falta Él o Ella', c => envia(c.id) === true && !c.g],
   rep:['Repetidos', c => c.rep > 1]
 };
 function visibles(){
@@ -610,14 +651,23 @@ function pintarLote(){
     : FILTRO === 'todos' && !$('buscar').value.trim() ? 'Seleccionar a los '+vis.length : 'Seleccionar los '+vis.length+' de esta búsqueda';
   $('loteAcc').hidden = !MARC.size;
 }
+function genero(g, n, fijo){
+  const b = (v, t) => '<button type="button" data-g="'+v+'" class="'+(g===v?'on':'')+'" aria-pressed="'+(g===v)+'" aria-label="'+t+': '+esc(n)+'"'+(fijo?' disabled':'')+'>'+t+'</button>';
+  return '<div class="gen">'+b('m','Él')+b('f','Ella')+'</div>';
+}
+function faltaGenero(c){
+  const t = plantillas().find(t => t.id === eleccion(c.id));
+  return envia(c.id) === true && !c.g && !!t && usaGenero(t.t);
+}
 function interruptor(e, n, fijo){
   const b = (v, t, on) => '<button type="button" data-env="'+v+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" aria-label="'+t+': '+esc(n)+'"'+(fijo?' disabled':'')+'>'+t+'</button>';
   return '<div class="env">'+b('si','Sí',e===true)+b('no','No',e===false)+'</div>';
 }
+function marcaGen(f){ f.querySelector('.gen').classList.toggle('falta', faltaGenero(S.contactos.find(c => c.id === f.dataset.id))); }
 function repintarFila(f){
   const id = f.dataset.id, x = f.querySelector('select'), e = envia(id);
   x.classList.toggle('falta', e === true && !eleccion(id));
-  f.classList.toggle('va', e === true);
+  f.classList.toggle('va', e === true); marcaGen(f);
   f.querySelector('.env').outerHTML = interruptor(e, S.contactos.find(c => c.id === id).tel, false);
   pintarChips();
 }
@@ -636,7 +686,7 @@ function pintarContactos(){
   $('loteSel').innerHTML = '<option value="">Elige qué hacer…</option>' +
     plantillas().map(t => '<option value="p:'+esc(t.id)+'">Enviar: '+esc(t.n)+'</option>').join('') +
     '<option value="e:si">Sí enviar</option><option value="e:no">No enviar</option><option value="e:">Dejar sin decidir</option>' +
-    '<option value="ok">Dar por revisado el nombre</option><option value="del">Quitar de la lista</option>';
+    '<option value="g:m">Marcar como Él</option><option value="g:f">Marcar como Ella</option><option value="ok">Dar por revisado el nombre</option><option value="del">Quitar de la lista</option>';
   $('loteSel').value = va; if($('loteSel').selectedIndex < 0) $('loteSel').value = '';
   pintarLote();
   if(!vis.length){
@@ -650,10 +700,10 @@ function pintarContactos(){
       '<input type="checkbox" aria-label="Seleccionar a '+esc(c.tel)+'"'+(MARC.has(c.id)?' checked':'')+'>'+
       '<div class="nmw"><div class="nm">'+esc(c.tel)+'</div>'+
         (c.rep>1?'<span class="tag warn">Aparece '+c.rep+' veces</span> ':'')+(NOWA.has(c.id)?'<span class="tag warn">No aparece en WhatsApp</span> ':'')+(r?etiqueta(r):'')+'</div>'+
-      '<input type="text" class="sal'+(!c.sal?' falta':c.sug?' sug':'')+'" value="'+esc(c.sal)+'" aria-label="Nombre para saludar a '+esc(c.tel)+'" placeholder="¿Cómo le dices?">'+
+      '<input type="text" class="sal'+(!c.sal?' falta':c.sug?' sug':'')+'" value="'+esc(c.sal)+'" aria-label="Nombre para saludar a '+esc(c.tel)+'" placeholder="¿Cómo le dices?">'+genero(c.g, c.tel, fijo)+
       '<select class="sel" aria-label="Mensaje para '+esc(c.tel)+'"'+(fijo?' disabled':'')+'>'+ops+'</select>'+interruptor(envia(c.id), c.tel, fijo)+'</div>';
   });
-  $('lista').querySelectorAll('.con').forEach(d => { const x = d.querySelector('select'); x.value = eleccion(d.dataset.id); x.classList.toggle('falta', envia(d.dataset.id) === true && !x.value); });
+  $('lista').querySelectorAll('.con').forEach(d => { const x = d.querySelector('select'); x.value = eleccion(d.dataset.id); x.classList.toggle('falta', envia(d.dataset.id) === true && !x.value); marcaGen(d); });
 }
 $('buscar').oninput = pintarContactos;
 $('chips').onclick = e => { const b = e.target.closest('[data-f]'); if(b){ FILTRO = b.dataset.f; pintarContactos(); } };
@@ -673,6 +723,14 @@ $('lista').addEventListener('change', e => {
   }else if(e.target.tagName === 'SELECT'){ elegir(id, {p:e.target.value}); guardar(); repintarFila(f); }
 });
 $('lista').addEventListener('click', e => {
+  const g = e.target.dataset.g;
+  if(g){
+    const f = e.target.closest('.con'), c = S.contactos.find(x => x.id === f.dataset.id);
+    c.g = c.g === g ? '' : g; c.mt = Date.now(); guardar();
+    f.querySelector('.gen').outerHTML = genero(c.g, c.tel, false); marcaGen(f); pintarChips();
+    f.querySelector('[data-g='+g+']').focus();
+    return;
+  }
   const v = e.target.dataset.env; if(!v) return;
   const f = e.target.closest('.con'), id = f.dataset.id, antes = envia(id);
   if(v === 'si'){
@@ -700,6 +758,7 @@ $('loteOk').onclick = async () => {
       if(r && (r.estado === 'enviado' || r.estado === 'enviando')) continue;
       elegir(c.id, v[0] === 'p' ? {p:v.slice(2), e:true} : {e: v === 'e:si' ? true : v === 'e:no' ? false : null});
     }
+    else if(v.startsWith('g:')){ c.g = v[2]; c.mt = mt; }
     else if(v === 'ok'){ if(!c.sal) continue; c.sug = false; c.mt = mt; }
     else { c.del = true; c.mt = mt; }
     hechos++;
@@ -710,14 +769,13 @@ $('loteOk').onclick = async () => {
 
 /* ---------- total de arriba: los que de verdad saldrían ---------- */
 function pintarTotal(){
-  const ts = new Map(plantillas().map(t => [t.id, t.t]));
+  const ts = new Map(plantillas().map(t => [t.id, t]));
   let c = 0, g = 0, f = 0;
   for(const x of S.contactos) if(!x.del && envia(x.id) === true){
-    const t = ts.get(eleccion(x.id)) || '';
-    t.trim() && (x.sal || !t.includes('{nombre}')) ? c++ : f++;
+    faltaDe(ts.get(eleccion(x.id)), x) ? f++ : c++;
   }
   for(const x of GRU) if(genvia(x.id) === true){ const m = gsel(x.id).m||''; m.trim() && !/\{[^}]*\}/.test(m) ? g++ : f++; }
-  $('total').innerHTML = '<b>'+(c+g)+'</b> se '+(c+g===1?'enviará':'enviarán')+' ('+c+(c===1?' contacto':' contactos')+' y '+g+(g===1?' grupo':' grupos')+')'+(f?' · '+f+' en “Sí” sin mensaje todavía':'');
+  $('total').innerHTML = '<b>'+(c+g)+'</b> se '+(c+g===1?'enviará':'enviarán')+' ('+c+(c===1?' contacto':' contactos')+' y '+g+(g===1?' grupo':' grupos')+')'+(f?' · '+f+' en “Sí” sin mensaje completo':'');
 }
 /* ---------- grupos ---------- */
 const GFILTROS = {
@@ -1025,18 +1083,20 @@ function importar(dat){
 const canon = t => t.replace(/\{\s*nombre\s*\}/gi, '{nombre}');
 function notaTpl(t){
   const u = contactos().filter(c => envia(c.id) === true && eleccion(c.id) === t.id).length;
-  const raras = (t.t.match(/\{[^}]*\}/g)||[]).filter(x => x !== '{nombre}');
+  const raras = campos(t.t).filter(x => !esNombre(x) && !formas(x));
+  const sg = usaGenero(t.t) ? contactos().filter(c => envia(c.id) === true && eleccion(c.id) === t.id && !c.g).length : 0;
   return (!t.t.trim() ? '<span class="tag no">Sin texto</span> ' : !t.t.includes('{nombre}') ? '<span class="tag warn">No lleva {nombre}</span> ' : '')+
-    (raras.length ? '<span class="tag no">'+esc(raras[0])+' no se va a sustituir</span> ' : '')+
+    (raras.length ? '<span class="tag no">'+'No se reconoce {'+esc(raras[0])+'}; escribe las dos formas, como {güero/güera}</span> ' : '')+
+    (sg ? '<span class="tag no">A '+sg+' les falta Él o Ella</span> ' : '')+
     '<span class="mut">'+(u ? 'La reciben '+u+(u===1?' contacto':' contactos') : 'Nadie la tiene asignada')+'</span>';
 }
-const muestra = t => mensaje(t, {sal:'Beto'});
+const muestra = t => mensaje(t, {sal:'Beto', g:'m'}) + (usaGenero(t.t) ? '\n\n— y si es Ella —\n\n'+mensaje(t, {sal:'Ana', g:'f'}) : '');
 function pintarPlantillas(){
   const ts = plantillas();
   $('tpls').innerHTML = ts.map(t => '<div class="card tpl" data-id="'+esc(t.id)+'">'+
     '<input type="text" class="tn" value="'+esc(t.n)+'" aria-label="Nombre de la plantilla">'+
     '<textarea class="tt" aria-label="Texto de '+esc(t.n)+'" placeholder="Hola {nombre}…">'+esc(t.t)+'</textarea>'+
-    '<div class="fila" style="margin-top:8px"><button type="button" class="btn sec ch no-print" data-a="ins">Insertar {nombre}</button>'+
+    '<div class="fila" style="margin-top:8px"><button type="button" class="btn sec ch no-print" data-a="ins" data-c="{nombre}">Insertar {nombre}</button><button type="button" class="btn sec ch no-print" data-a="ins" data-c="{querido}">Insertar {querido}</button>'+
     '<button type="button" class="btn sec ch no-print" data-a="dup">Duplicar</button><span class="crece"></span>'+
     '<button type="button" class="btn txt no-print" data-a="del">Eliminar</button></div>'+
     '<div class="nota" style="margin-top:8px">'+notaTpl(t)+'</div><div class="globo"'+(t.t.trim()?'':' hidden')+'>'+esc(muestra(t))+'</div></div>').join('') ||
@@ -1058,7 +1118,7 @@ $('tpls').onclick = async e => {
   const a = e.target.dataset.a, x = tplDe(e); if(!a || !x) return;
   if(a === 'ins'){
     const ta = x.d.querySelector('.tt');
-    ta.setRangeText('{nombre}', ta.selectionStart, ta.selectionEnd, 'end'); ta.focus();
+    ta.setRangeText(e.target.dataset.c, ta.selectionStart, ta.selectionEnd, 'end'); ta.focus();
     x.t.t = canon(ta.value); vivaTpl(x.d, x.t);
   }
   if(a === 'dup'){ S.tpls.push({id:nid('p'), c:CAMP, n:x.t.n+' (copia)', t:x.t.t, mt:Date.now()}); guardar(); render(); }
@@ -1079,7 +1139,7 @@ $('btnTpl').onclick = () => {
 function pintarPrevia(){
   const cs = contactos(), ts = new Map(plantillas().map(t => [t.id,t])), pl = (n,a,b) => n+' '+(n===1?a:b);
   const con = cs.filter(c => listo(c.id)).map(c => { const t = ts.get(eleccion(c.id)); return {id:c.id, n:c.tel, tpl:t.id, et:t.n, m:mensaje(t,c), sug:c.sug && !!c.sal, rep:c.rep>1,
-    mal: !c.sal && t.t.includes('{nombre}') ? 'Falta el nombre para saludar' : !t.t.trim() ? 'La plantilla no tiene texto' : ''}; });
+    mal: faltaDe(t, c)}; });
   const gs = GRU.filter(g => genvia(g.id) === true).map(g => { const m = gsel(g.id).m||''; return {id:g.id, n:g.n, tpl:'grupos', et:'Grupo', m, rep:g.rep>1,
     mal: !m.trim() ? 'Falta el mensaje' : /\{[^}]*\}/.test(m) ? 'Quedó un campo sin llenar' : ''}; });
   const todo = con.concat(gs), nm = todo.filter(x => x.mal).length, sg = con.filter(x => x.sug).length, rp = todo.filter(x => x.rep).length;
