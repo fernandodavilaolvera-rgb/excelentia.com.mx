@@ -73,12 +73,15 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--verde);flex-shrin
 .lote label{display:flex;gap:10px;align-items:center;font-weight:800;font-size:14.5px;cursor:pointer}
 .lote .acc{margin-top:9px}
 .con{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 92px;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 12px;margin-bottom:6px}
-.con.marc{border-color:var(--verde);background:#F3FBF6}
 .con input[type=text],.con select{padding:8px 10px;font-size:15px}
 .con select{padding-right:26px}
 .con input.sug{border-style:dashed;border-color:#e0a565}
 .con input.falta{border-color:#E5484D;background:#FFF1F1}
 .colh{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 92px;gap:10px;padding:0 13px 5px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.con.va{border-color:var(--verde);background:#F3FBF6}
+.con.marc{border-color:var(--naranja);background:#FFF3E6}
+#t-contactos:not(.varios) .con>input[type=checkbox],#t-contactos:not(.varios) .colh>span:first-child{display:none}
+#t-contactos:not(.varios) .con,#t-contactos:not(.varios) .colh{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr) 92px}
 .con .nm,.gru .nm,.fuera .nm{font-weight:800;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.3}
 .con select.falta{border-color:#E5484D;background-color:#FFF1F1}
 .env{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
@@ -134,6 +137,10 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
   .gru textarea,.gru select{font-size:16px}
   .con .sal{grid-column:2}
   .con .sel{grid-column:3}
+  #t-contactos:not(.varios) .colh{display:none}
+  #t-contactos:not(.varios) .con{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #t-contactos:not(.varios) .con .nmw,#t-contactos:not(.varios) .con .sal{grid-column:1}
+  #t-contactos:not(.varios) .con .env,#t-contactos:not(.varios) .con .sel{grid-column:2}
   .con input[type=text],.con select{font-size:16px}
   .btn{padding:11px 14px}
 }
@@ -200,12 +207,13 @@ dialog .pie{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-w
         <button class="btn" type="button" id="btnImportar">＋ Agregar contactos</button>
       </div>
       <div class="chips no-print" id="chips"></div>
+      <button class="btn sec ch no-print" type="button" id="btnVarios" style="margin-bottom:10px">Seleccionar varios</button>
       <div class="lote no-print" id="lote">
-        <label><input type="checkbox" id="todos"><span id="loteTxt"></span></label>
+        <div class="fila"><label class="crece"><input type="checkbox" id="todos"><span id="loteTxt"></span></label>
+          <button class="btn sec ch" type="button" id="loteNada">Cancelar</button></div>
         <div class="fila acc" id="loteAcc">
-          <div class="crece"><select id="loteSel" aria-label="Qué hacer con los marcados"></select></div>
+          <div class="crece"><select id="loteSel" aria-label="Qué hacer con los seleccionados"></select></div>
           <button class="btn ch" type="button" id="loteOk">Aplicar</button>
-          <button class="btn sec ch" type="button" id="loteNada">Desmarcar</button>
         </div>
       </div>
       <div class="colh" id="colh"><span></span><span>Nombre de contacto</span><span>Nombre sugerido</span><span>Plantilla</span><span>¿Enviar?</span></div>
@@ -290,7 +298,9 @@ let S = null, GRU = [], NOWA = new Set(), LOG = {regs:{}}, ESP = '', ST = localS
 let REV = 0, REVLOG = 0, REVGRU = 0, REVWA = 0, GEN = 0, dirty = false, syncing = false, pushT = 0;
 let CAMP = '', TAB = 'contactos', FILTRO = 'todos', BFILTRO = 'todos', GFILTRO = 'lista';
 let renderPend = false;
-const MARC = new Set();
+const MARC = new Set();          // selección temporal para cambios en grupo; no se guarda
+let VARIOS = false;
+function modoVarios(v){ VARIOS = v; if(!v) MARC.clear(); $('t-contactos').classList.toggle('varios', v); $('btnVarios').hidden = v; }
 const TRAMO = 100, VER = {};          // cuántos renglones se dibujan en cada lista
 function tramo(caja, filas, clave, html){
   const v = VER[caja] && VER[caja].k === clave ? VER[caja] : (VER[caja] = {k:clave, n:TRAMO});
@@ -380,6 +390,7 @@ function mezclar(rem){
     const corte = Date.now() - 60*864e5;
     S[k] = [...m.values()].filter(x => !(x.del && x.mt < corte));
   }
+  indexar();      // sin esperar: un toque durante la sincronización debe caer en los datos nuevos
   return cambio;
 }
 async function sync(){
@@ -595,8 +606,8 @@ function pintarLote(){
   $('todos').checked = !!vis.length && nv === vis.length;
   $('todos').indeterminate = nv > 0 && nv < vis.length;
   $('loteTxt').textContent = MARC.size
-    ? MARC.size+(MARC.size===1?' marcado':' marcados')+(fuera ? ' ('+fuera+' fuera de esta vista)' : '')
-    : FILTRO === 'todos' && !$('buscar').value.trim() ? 'Marcar a los '+vis.length : 'Marcar los '+vis.length+' de esta búsqueda';
+    ? MARC.size+(MARC.size===1?' seleccionado':' seleccionados')+(fuera ? ' ('+fuera+' fuera de esta vista)' : '')
+    : FILTRO === 'todos' && !$('buscar').value.trim() ? 'Seleccionar a los '+vis.length : 'Seleccionar los '+vis.length+' de esta búsqueda';
   $('loteAcc').hidden = !MARC.size;
 }
 function interruptor(e, n, fijo){
@@ -606,6 +617,7 @@ function interruptor(e, n, fijo){
 function repintarFila(f){
   const id = f.dataset.id, x = f.querySelector('select'), e = envia(id);
   x.classList.toggle('falta', e === true && !eleccion(id));
+  f.classList.toggle('va', e === true);
   f.querySelector('.env').outerHTML = interruptor(e, S.contactos.find(c => c.id === id).tel, false);
   pintarChips();
 }
@@ -619,7 +631,7 @@ function pintarContactos(){
   for(const m of MARC) if(!ids.has(m)) MARC.delete(m);
   pintarChips();
   const vis = visibles(), ops = opciones();
-  $('lote').hidden = $('colh').hidden = !vis.length;
+  $('lote').hidden = !VARIOS; $('colh').hidden = !vis.length; $('btnVarios').hidden = VARIOS || !vis.length;
   const va = $('loteSel').value;
   $('loteSel').innerHTML = '<option value="">Elige qué hacer…</option>' +
     plantillas().map(t => '<option value="p:'+esc(t.id)+'">Enviar: '+esc(t.n)+'</option>').join('') +
@@ -634,8 +646,8 @@ function pintarContactos(){
   }
   $('lista').innerHTML = tramo('lista', vis, [CAMP,FILTRO,$('buscar').value].join('|'), c => {
     const r = reg(c.id), fijo = r && (r.estado === 'enviado' || r.estado === 'enviando');
-    return '<div class="con'+(MARC.has(c.id)?' marc':'')+'" data-id="'+esc(c.id)+'">'+
-      '<input type="checkbox" aria-label="Marcar a '+esc(c.tel)+'"'+(MARC.has(c.id)?' checked':'')+'>'+
+    return '<div class="con'+(MARC.has(c.id)?' marc':'')+(envia(c.id)===true?' va':'')+'" data-id="'+esc(c.id)+'">'+
+      '<input type="checkbox" aria-label="Seleccionar a '+esc(c.tel)+'"'+(MARC.has(c.id)?' checked':'')+'>'+
       '<div class="nmw"><div class="nm">'+esc(c.tel)+'</div>'+
         (c.rep>1?'<span class="tag warn">Aparece '+c.rep+' veces</span> ':'')+(NOWA.has(c.id)?'<span class="tag warn">No aparece en WhatsApp</span> ':'')+(r?etiqueta(r):'')+'</div>'+
       '<input type="text" class="sal'+(!c.sal?' falta':c.sug?' sug':'')+'" value="'+esc(c.sal)+'" aria-label="Nombre para saludar a '+esc(c.tel)+'" placeholder="¿Cómo le dices?">'+
@@ -665,6 +677,7 @@ $('lista').addEventListener('click', e => {
   const f = e.target.closest('.con'), id = f.dataset.id, antes = envia(id);
   if(v === 'si'){
     elegir(id, {e: antes === true ? null : true}); guardar(); repintarFila(f); f.querySelector('[data-env=si]').focus();
+    if(antes === true) toast('Quitaste el “Sí”; quedó sin decidir', () => { elegir(id, {e:true}); guardar(); render(); });
     return;
   }
   elegir(id, {e:false}); MARC.delete(id); guardar();
@@ -674,10 +687,11 @@ $('lista').addEventListener('click', e => {
   toast(c.tel+' pasó a “No se enviarán”', () => { elegir(id, {e: antes === undefined ? null : antes}); guardar(); render(); });
 });
 $('todos').onchange = e => { for(const c of visibles()) e.target.checked ? MARC.add(c.id) : MARC.delete(c.id); pintarContactos(); };
-$('loteNada').onclick = () => { MARC.clear(); pintarContactos(); };
+$('loteNada').onclick = () => { modoVarios(false); pintarContactos(); };
+$('btnVarios').onclick = () => { modoVarios(true); pintarContactos(); };
 $('loteOk').onclick = async () => {
   const v = $('loteSel').value, n = MARC.size;
-  if(!v) return toast('Elige primero qué hacer con los marcados.');
+  if(!v) return toast('Elige primero qué hacer con los seleccionados.');
   if(v === 'del' && !await dialogo({t:'Quitar '+n+(n===1?' contacto':' contactos'), ok:'Quitar', rojo:true, html:'<p>Salen de tu lista en todas las campañas. En tu teléfono no cambia nada.</p>'})) return;
   const mt = Date.now(); let hechos = 0;
   for(const c of S.contactos) if(MARC.has(c.id)){
@@ -690,7 +704,7 @@ $('loteOk').onclick = async () => {
     else { c.del = true; c.mt = mt; }
     hechos++;
   }
-  MARC.clear(); $('loteSel').value = ''; guardar(); render();
+  modoVarios(false); $('loteSel').value = ''; guardar(); render();
   toast('Listo: '+hechos+(hechos===1?' contacto':' contactos')+(hechos<n?'; '+(n-hechos)+' no se podían cambiar':''));
 };
 
@@ -703,7 +717,7 @@ function pintarTotal(){
     t.trim() && (x.sal || !t.includes('{nombre}')) ? c++ : f++;
   }
   for(const x of GRU) if(genvia(x.id) === true){ const m = gsel(x.id).m||''; m.trim() && !/\{[^}]*\}/.test(m) ? g++ : f++; }
-  $('total').innerHTML = '<b>'+(c+g)+'</b> se '+(c+g===1?'enviará':'enviarán')+' ('+c+(c===1?' contacto':' contactos')+' y '+g+(g===1?' grupo':' grupos')+')'+(f?'; a '+f+' en “Sí” les falta algo':'');
+  $('total').innerHTML = '<b>'+(c+g)+'</b> se '+(c+g===1?'enviará':'enviarán')+' ('+c+(c===1?' contacto':' contactos')+' y '+g+(g===1?' grupo':' grupos')+')'+(f?' · '+f+' en “Sí” sin mensaje todavía':'');
 }
 /* ---------- grupos ---------- */
 const GFILTROS = {
