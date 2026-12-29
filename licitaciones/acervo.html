@@ -146,6 +146,24 @@ tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
 .vdet li{font-size:12px}
 .grp{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:.05rem .4rem;background:#dce8f7;color:#1a3a6b;margin-right:.25rem}
 .grp.rev{background:#fff1d9;color:#9a5b00}
+.ia-fila{display:flex;gap:.4rem;flex-wrap:wrap}.ia-fila input{flex:1;min-width:220px;font-family:inherit;font-size:13.5px;border:1px solid #dde1e9;border-radius:8px;padding:.45rem .6rem}.ia-fila button{margin:0}
+.ia-ej{font-size:12px;color:#8a90a0;margin-top:.45rem;line-height:1.6}.ia-ej a{color:#1e5096;cursor:pointer;text-decoration:underline}
+.ia-res{margin-top:.6rem;background:#eef4fc;border-left:4px solid #1a3a6b;border-radius:8px;padding:.6rem .75rem;font-size:13.5px;white-space:pre-line}
+.ia-res .s{display:block;margin-top:.4rem;font-size:12px;color:#4a5068;white-space:normal}.ia-res .s a{color:#1e5096;cursor:pointer;text-decoration:underline}
+.cf-ov{position:fixed;inset:0;background:rgba(13,27,62,.45);z-index:900;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:2rem 1rem}
+.cf-box{background:#fff;border-radius:14px;max-width:720px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.cf-h{background:#dce8f7;color:#1a3a6b;font-weight:800;padding:.7rem 1rem;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center}
+.cf-h button{background:none;border:0;font-size:20px;cursor:pointer;color:#1a3a6b}
+.cf-b{padding:.8rem 1rem}
+.cf-fab{border:1px solid #dde1e9;border-radius:10px;padding:.7rem .8rem;margin:.6rem 0}
+.cf-fab h4{margin:0 0 .4rem;color:#1a3a6b}
+.cf-fab label{font-size:12px;color:#4a5068;display:block;margin-top:.35rem}
+.cf-fab input,.cf-fab textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;border:1px solid #dde1e9;border-radius:8px;padding:.4rem .5rem}
+.cf-fab textarea{min-height:190px}
+.cf-acc{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+.cf-acc .s{font-size:12px;color:#4a5068}
+@media print{.cf-ov{display:none!important}}
+@media (max-width:600px){.cf-ov{padding:.5rem}.cf-fab textarea{min-height:240px}}
 .stp{display:inline-block;font-size:10.5px;font-weight:600;border-radius:6px;padding:.05rem .4rem;background:#eef1f6;color:#4a5068;margin-right:.25rem}
 .stp.fu{background:#e3f4e1;color:#2c6e27}
 .fuente-ed{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:12.5px;padding:.45rem 0 .1rem}
@@ -212,14 +230,14 @@ tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
 
 <section>
  <h2 id="s-vence">3. Lo que vence en los próximos días</h2>
- <p>El aviso es por documento: una sola renovación resuelve todos los productos que ampara. Den clic en un renglón para ver los productos; marquen los que quieran exportar o enviar por correo.</p>
+ <p>El aviso es por documento: una sola renovación resuelve todos los productos que ampara. Den clic en un renglón para ver los productos; marquen los que quieran exportar, enviar por correo o pedir al fabricante con un borrador listo por cada uno.</p>
  <div class="filtros no-print">
   <input id="v_q" placeholder="Buscar documento, número, fabricante o producto…" oninput="pintaVence()">
   <select id="v_tipo" onchange="pintaVence()"><option value="">Todos los documentos</option></select>
   <select id="v_fab" onchange="pintaVence()"><option value="">Todos los fabricantes</option></select>
   <select id="v_dias" onchange="pintaVence()"><option value="30">30 días</option><option value="60">60 días</option><option value="90" selected>90 días</option><option value="180">180 días</option></select>
  </div>
- <div class="acc no-print" style="margin:0 0 .6rem"><button class="sec" onclick="exportarVence()">Exportar a Excel</button><button class="sec" onclick="correoVence()">Enviar por correo</button><span id="v_sel" style="font-size:12.5px;color:#4a5068;align-self:center"></span></div>
+ <div class="acc no-print" style="margin:0 0 .6rem"><button class="sec" onclick="exportarVence()">Exportar a Excel</button><button class="sec" onclick="correoVence()">Enviar por correo</button><button onclick="correosFab()">Pedir renovación a fabricantes</button><span id="v_sel" style="font-size:12.5px;color:#4a5068;align-self:center"></span></div>
  <div class="card"><div class="tw"><table><thead><tr><th class="no-print" style="width:26px"><input type="checkbox" id="v_todos" onchange="selTodosVence(this.checked)" title="Seleccionar todos"></th><th class="ord" data-c="f">Vence</th><th class="ord" data-c="dias">Días</th><th class="ord" data-c="doc">Documento</th><th class="ord" data-c="num">Número</th><th class="ord" data-c="fab">Fabricante</th><th class="ord" data-c="n">Productos</th><th class="no-print"></th></tr></thead><tbody id="vence"></tbody></table></div></div>
  <div id="v_est" style="font-size:12px;color:#8a90a0"></div>
 </section>
@@ -227,6 +245,11 @@ tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
 <section class="no-print">
  <h2 id="s-explorar">4. Explorar por producto</h2>
  <p>Cada figura es un documento: la forma dice de qué familia es y el color su estado; den clic en el producto para ver el detalle.</p>
+ <div class="card no-print"><div class="card-h">Pregúntale al acervo</div><div class="card-b">
+  <div class="ia-fila"><input id="ia_q" placeholder="Por ejemplo: ¿qué equipos de Helmer tienen el registro vencido?" onkeydown="if(event.key==='Enter')preguntarIA()"><button id="ia_b" onclick="preguntarIA()">Preguntar</button></div>
+  <div class="ia-ej">Ejemplos: <a onclick="ejIA(this)">¿Qué refrigeradores tienen algún documento vencido o por renovar?</a> · <a onclick="ejIA(this)">¿Qué productos de Grifols no tienen certificado de libre venta vigente?</a> · <a onclick="ejIA(this)">¿Cuántos consumibles de Serología tienen el ISO 13485 vencido?</a></div>
+  <div id="ia_r"></div>
+ </div></div>
  <div class="filtros">
   <input id="q" placeholder="Buscar modelo, descripción o marca…" oninput="pinta()">
   <select id="fm" onchange="pinta()"><option value="">Todas las marcas</option></select>
@@ -291,12 +314,12 @@ tr.vdet td{background:#f8fbff;padding:.5rem .8rem}
 </main>
 <footer>Información confidencial de Pharmacur; se consulta solo con usuario y contraseña. ExcelentIA · excelentia.com.mx</footer>
 
-<script src="lib/cuenta.js?v=20261217"></script>
+<script src="lib/cuenta.js?v=20261228"></script>
 <script src="lib/menu.js?v=20261210"></script>
 <script>
 const API='https://n8n.excelentia.com.mx/webhook/acervo-api';
 const LEER='https://n8n.excelentia.com.mx/webhook/acervo-leer-documento';
-const PAQ='https://n8n.excelentia.com.mx/webhook/acervo-paquete';const SEL=new Set();
+const PAQ='https://n8n.excelentia.com.mx/webhook/acervo-paquete';const PREG='https://n8n.excelentia.com.mx/webhook/acervo-preguntar';let IAIDS=null;const SEL=new Set();
 let A=null,MID={},DK={},marcas=[],lim=40,CLAVE='',USR='',ULT=null;
 const NOM={vig:'Vigente',ven:'Vencido',ren:'Por renovar',pdef:'Sin documento'};
 const COL={vig:'#2e9e5b',ven:'#d9473b',ren:'#e8a33a',pdef:'#c3c8d2'};
@@ -369,7 +392,7 @@ const nomDoc=d=>d.tp.map(TIPO).join(' / ');
 function pinta(keep){
  if(!A)return;if(!keep)lim=40;
  const q=norm(document.getElementById('q').value),fm=document.getElementById('fm').value,fe=document.getElementById('fe').value,ft=document.getElementById('ft').value,fg=document.getElementById('fg').value,ff=document.getElementById('ff').value;
- const r=A.mods.filter(m=>{if(fm&&m.ma!==fm)return false;if(ft&&m.t!==ft)return false;if(ff==='sin'&&m.fu)return false;if(ff&&ff!=='sin'&&m.fu!==ff)return false;const gs=m.g||[];if(fg==='sin'&&gs.length)return false;if(fg==='rev'&&!gs.some(g=>g[3]))return false;if(fg&&fg!=='sin'&&fg!=='rev'&&!gs.some(g=>String(g[0])===fg))return false;const es=m.d.map(d=>d[1]);
+ const r=A.mods.filter(m=>{if(fm&&m.ma!==fm)return false;if(IAIDS&&!IAIDS.has(m.id))return false;if(ft&&m.t!==ft)return false;if(ff==='sin'&&m.fu)return false;if(ff&&ff!=='sin'&&m.fu!==ff)return false;const gs=m.g||[];if(fg==='sin'&&gs.length)return false;if(fg==='rev'&&!gs.some(g=>g[3]))return false;if(fg&&fg!=='sin'&&fg!=='rev'&&!gs.some(g=>String(g[0])===fg))return false;const es=m.d.map(d=>d[1]);
   if(fe==='ok'&&es.some(e=>e!=='vig'))return false;if(fe&&fe!=='ok'&&!es.includes(fe))return false;
   if(q&&!norm(m.mo+' '+m.de+' '+m.ma+' '+m.ta).includes(q))return false;return true;});
  document.getElementById('cuenta').textContent=fmt(r.length)+' modelos';
@@ -616,6 +639,51 @@ async function correoVence(){
  location.href='mailto:?subject='+encodeURIComponent('Documentos por vencer ('+rs.length+')')+'&body='+encodeURIComponent(b);
 }
 
+// ===== Pregúntale al acervo (la IA interpreta la pregunta; el conteo se calcula con los datos reales) =====
+function ejIA(a){document.getElementById('ia_q').value=a.textContent;preguntarIA()}
+async function preguntarIA(){
+ const q=document.getElementById('ia_q').value.trim(),out=document.getElementById('ia_r'),bt=document.getElementById('ia_b');
+ if(q.length<3){out.innerHTML='<div class="ia-res">Escribe tu pregunta.</div>';return}
+ bt.disabled=true;out.innerHTML='<div class="ia-res">Buscando en el acervo…</div>';
+ try{const r=await fetch(PREG,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...CUENTA.cred(),pregunta:q})});const j=await r.json().catch(()=>({ok:false,error:'Sin respuesta'}));
+  if(j.sesion===false){CUENTA.salir&&CUENTA.salir();return}
+  if(!j.ok)throw new Error(j.error||'No se pudo responder');
+  IAIDS=(j.productos||[]).length?new Set(j.productos.map(Number)):null;pinta();
+  out.innerHTML=`<div class="ia-res">${esc(j.respuesta||'')}${IAIDS?`<span class="s">Abajo se muestran solo esos ${IAIDS.size} productos. <a onclick="quitarIA()">Ver todo el acervo</a></span>`:''}</div>`;
+ }catch(e){out.innerHTML='<div class="ia-res">No se pudo responder: '+esc(e.message)+'</div>'}
+ finally{bt.disabled=false}
+}
+function quitarIA(){IAIDS=null;pinta();const s=document.querySelector('#ia_r .s');if(s)s.remove()}
+
+// ===== Pedir renovación a fabricantes: un borrador por fabricante con sus documentos por vencer =====
+let CF=[];
+function correosFab(){
+ const rs=elegidosVence();if(!rs.length){alert('No hay documentos en la lista.');return}
+ const porFab={};rs.forEach(x=>{(porFab[x.fab]=porFab[x.fab]||[]).push(x)});
+ const firma=(CUENTA.usuario&&CUENTA.usuario.nombre)||'';const ed=CUENTA.puede('administrador','documentacion');const C=A.contactos||{};
+ CF=Object.keys(porFab).sort().map(f=>{
+  const xs=porFab[f].sort((a,b)=>a.f.localeCompare(b.f));
+  const mods=[...new Set(xs.flatMap(x=>x.d.mods))].map(i=>MID[i]).filter(Boolean);
+  const lin=xs.map(x=>`• ${x.doc}${x.num?' No. '+x.num:''}, vigente hasta el ${fecha(x.f)}`).join('\n');
+  const lp=mods.slice(0,15).map(m=>m.mo).join(', ')+(mods.length>15?' y '+(mods.length-15)+' más':'');
+  const cuerpo=`Estimado equipo de ${f}:\n\nLes escribimos de Pharmacur para solicitar la versión renovada de los siguientes documentos, que vencen próximamente:\n\n${lin}\n\n${xs.length===1?'Este documento ampara':'Estos documentos amparan'} ${mods.length} ${mods.length===1?'producto':'productos'} que distribuimos (${lp}). Les agradeceremos nos compartan la versión vigente en cuanto la tengan o, si aún está en trámite, la fecha estimada de su emisión.\n\nSaludos cordiales,\n${firma}\nDocumentación Pharmacur`;
+  return{f,xs,para:(C[f]||[])[0]||'',nom:(C[f]||[])[1]||'',asunto:`Renovación de documentos · ${xs.length} ${xs.length===1?'documento':'documentos'} por vencer`,cuerpo};
+ });
+ const ov=document.createElement('div');ov.className='cf-ov';ov.onclick=e=>{if(e.target===ov)ov.remove()};
+ ov.innerHTML=`<div class="cf-box"><div class="cf-h">Pedir renovación a fabricantes · ${CF.length} ${CF.length===1?'fabricante':'fabricantes'}<button onclick="this.closest('.cf-ov').remove()" title="Cerrar">×</button></div><div class="cf-b"><p style="font-size:12.5px;color:#4a5068;margin:.2rem 0 .4rem">Un borrador por fabricante con sus documentos que vencen. Revisen el texto, escriban o confirmen el correo y ábranlo en su correo para enviarlo.${ed?' El correo del fabricante se guarda para la siguiente vez.':''}</p>${CF.map((c,i)=>`<div class="cf-fab"><h4>${esc(c.f)} <span style="font-weight:500;font-size:12px;color:#4a5068">· ${c.xs.length} ${c.xs.length===1?'documento':'documentos'}</span></h4><label>Para</label><input id="cf_p${i}" value="${esc(c.para)}" placeholder="correo@fabricante.com"><label>Asunto</label><input id="cf_a${i}" value="${esc(c.asunto)}"><label>Mensaje</label><textarea id="cf_c${i}">${esc(c.cuerpo)}</textarea><div class="cf-acc"><button onclick="abrirCF(${i})">Abrir en mi correo</button><button class="sec" onclick="copiarCF(${i})">Copiar mensaje</button>${ed?`<button class="sec" onclick="guardarCF(${i})">Guardar correo del fabricante</button>`:''}<span class="s" id="cf_s${i}"></span></div></div>`).join('')}</div></div>`;
+ document.body.appendChild(ov);
+ api({accion:'yo',anotar:{accion:'correo_fabricante',detalle:{fabricantes:CF.length,documentos:rs.length}}}).catch(()=>{});
+}
+function abrirCF(i){const p=document.getElementById('cf_p'+i).value.trim(),a=document.getElementById('cf_a'+i).value,c=document.getElementById('cf_c'+i).value;
+ navigator.clipboard&&navigator.clipboard.writeText(c).catch(()=>{});
+ location.href='mailto:'+encodeURIComponent(p).replace(/%40/g,'@').replace(/%2C/g,',')+'?subject='+encodeURIComponent(a)+'&body='+encodeURIComponent(c.length>1800?c.slice(0,1700)+'\n…(el mensaje completo se copió; péguenlo aquí)':c);
+ document.getElementById('cf_s'+i).textContent='Se abrió tu correo; el mensaje también quedó copiado.'}
+async function copiarCF(i){try{await navigator.clipboard.writeText(document.getElementById('cf_c'+i).value);document.getElementById('cf_s'+i).textContent='Copiado'}catch(e){document.getElementById('cf_s'+i).textContent='No se pudo copiar'}}
+async function guardarCF(i){const c=CF[i],p=document.getElementById('cf_p'+i).value.trim(),st=document.getElementById('cf_s'+i);
+ if(!p){st.textContent='Escribe el correo del fabricante';return}st.textContent='Guardando…';
+ try{const j=await api({accion:'guardar_contacto',datos:{fabricante:c.f,correo:p}});if(!j.ok)throw new Error(j.error||'no se guardó');A.contactos=A.contactos||{};A.contactos[c.f]=[j.contacto.correo,''];st.textContent='Correo guardado para '+c.f}
+ catch(e){st.textContent='No se pudo guardar: '+e.message}}
+
 // ===== Usuarios y permisos (solo administrador) =====
 let USRS=[];
 const fh=t=>{try{return new Date(t).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}catch(e){return String(t).slice(0,16)}};
@@ -645,7 +713,7 @@ async function restablecer(id){
  try{const j=await api({accion:'restablecer',datos:{id}});document.getElementById('u_res').innerHTML=avisoTemp(u.nombre,j.temporal);await cargarUsuarios()}
  catch(e){document.getElementById('u_res').innerHTML='<div class="alerta">'+esc(e.message)+'</div>'}
 }
-const ACCB={guardar_fuente:'Asignó la fuente de un producto',entrar:'Entró',entrar_fallido:'Intento fallido de entrada',aprobar:'Aprobó un documento',alta_producto:'Dio de alta un producto',paquete:'Descargó un paquete',guardar_usuario:'Guardó una cuenta',restablecer:'Restableció una contraseña',cambiar_contrasena:'Cambió su contraseña',guardar_grupos:'Validó grupos de uso'};
+const ACCB={guardar_contacto:'Guardó el correo de un fabricante',correo_fabricante:'Preparó correos de renovación a fabricantes',guardar_fuente:'Asignó la fuente de un producto',entrar:'Entró',entrar_fallido:'Intento fallido de entrada',aprobar:'Aprobó un documento',alta_producto:'Dio de alta un producto',paquete:'Descargó un paquete',guardar_usuario:'Guardó una cuenta',restablecer:'Restableció una contraseña',cambiar_contrasena:'Cambió su contraseña',guardar_grupos:'Validó grupos de uso'};
 async function verBitacora(){
  const box=document.getElementById('bitacora');box.innerHTML='<div class="s">Cargando…</div>';
  try{const j=await api({accion:'bitacora'});box.innerHTML=`<div class="card" style="margin-top:.6rem"><div class="tw" style="max-height:360px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Movimiento</th><th>Detalle</th></tr></thead><tbody>${(j.bitacora||[]).map(b=>`<tr><td style="white-space:nowrap">${fh(b.fecha)}</td><td>${esc(b.usuario||'')}</td><td>${esc(ACCB[b.accion]||b.accion)}</td><td style="font-size:11.5px;color:#4a5068">${esc(b.detalle?Object.entries(b.detalle).filter(([k,v])=>v!=null&&v!==''&&k!=='clave').map(([k,v])=>k+': '+v).join(' · '):'')}</td></tr>`).join('')||'<tr><td colspan="4">Sin movimientos</td></tr>'}</tbody></table></div></div>`}

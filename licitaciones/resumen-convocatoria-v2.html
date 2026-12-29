@@ -239,6 +239,11 @@
   /* v3.1: tablas de calendario, equipamiento e insumos; fuente una vez por bloque */
   .tabla-wrap{overflow-x:auto;max-width:100%;margin:.35rem 0 .25rem}
   .tabla-res{width:100%;border-collapse:collapse;font-size:.86rem}
+  .ck{display:inline-block;border-radius:999px;padding:.1rem .55rem;font-size:.76rem;font-weight:700;white-space:nowrap}
+  .ck-completo{background:#e3f4e1;color:#2c6e27}.ck-por_renovar{background:#fff1d9;color:#9a5b00}.ck-faltan_documentos{background:#fde3e1;color:#a3261b}.ck-sin_producto{background:#eef1f6;color:#4a5068}
+  .ck-doc{display:block;font-size:.8rem;line-height:1.4}.ck-doc b{font-weight:600}.ck-v{color:#2c6e27}.ck-r{color:#9a5b00}.ck-x{color:#a3261b}
+  .ck-tot{display:flex;gap:.4rem;flex-wrap:wrap;margin:.2rem 0 .6rem}
+  #chkTabla td:nth-child(3){white-space:normal}
   .tabla-res th{background:#dce8f7;color:#1a3a6b;text-align:left;font-weight:700}
   .tabla-res th,.tabla-res td{padding:.38rem .55rem;border:1px solid #dde1e9;vertical-align:top}
   .tabla-res tbody tr:hover{background:#e8f0fb}
@@ -357,7 +362,18 @@
         <button class="btn btn-pri" id="btnCopiarM" disabled>Copiar matriz</button>
         <button class="btn btn-sec" id="btnWordM" disabled>Guardar en Word</button>
         <button class="btn btn-sec btn-anexos" id="btnAnexosM" title="Una hoja por cada tabla de los anexos en Word, Excel y escaneos">Bajar anexos en Excel</button>
+        <button class="btn btn-sec btn-check" title="Cruza lo que pide la convocatoria con los productos y documentos del acervo">Revisar contra el acervo</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Checklist contra el acervo -->
+  <section class="card oculto" id="secCheck">
+    <div class="card-cab"><span>Checklist contra el acervo</span><span class="no-print" style="font-size:.8rem;font-weight:500;color:#4a5068">Lo que pide la convocatoria contra lo que hay vigente</span></div>
+    <div class="card-body">
+      <div id="chkResumen"></div>
+      <div class="tabla-wrap"><table class="tabla-res"><thead><tr><th>Lo que piden</th><th>Producto del acervo</th><th>Documentos que piden</th><th>Estado</th></tr></thead><tbody id="chkTabla"></tbody></table></div>
+      <div class="acciones no-print"><button class="btn btn-sec" id="btnCheckXls">Bajar checklist en Excel</button></div>
     </div>
   </section>
 
@@ -375,6 +391,7 @@
         <button class="btn btn-sec" id="btnCopiarAsunto">Copiar asunto</button>
         <button class="btn btn-sec" id="btnWord">Guardar en Word</button>
         <button class="btn btn-sec btn-anexos" id="btnAnexos" title="Una hoja por cada tabla de los anexos en Word, Excel y escaneos">Bajar anexos en Excel</button>
+        <button class="btn btn-sec btn-check" title="Cruza lo que pide la convocatoria con los productos y documentos del acervo">Revisar contra el acervo</button>
         <button class="btn btn-sec" disabled title="Próximamente">Enviar por correo (próximamente)</button>
       </div>
       <div class="acciones no-print">
@@ -474,7 +491,7 @@
 <footer class="no-print">ExcelentIA · Agente de resumen de convocatoria · versión 2 en desarrollo</footer>
 <div class="toast" id="toast"></div>
 
-<script src="lib/cuenta.js?v=20261217"></script>
+<script src="lib/cuenta.js?v=20261228"></script>
 <script src="lib/menu.js?v=20261210"></script>
 <script>
 const API = 'https://rcotlydvsubvdapubnkx.supabase.co/functions/v1/licit-resumen-dev';
@@ -790,6 +807,56 @@ async function preparar(lista, avisar = () => {}) {
 
 // ===== Anexos en Excel: una hoja por cada tabla encontrada en los documentos (Word, Excel y escaneos) =====
 const cargarExcelJS = () => cargarScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', () => window.ExcelJS);
+// ===== Checklist contra el acervo: la IA empareja partidas con productos; las vigencias se calculan con los datos reales =====
+const PREG = 'https://n8n.excelentia.com.mx/webhook/acervo-preguntar';
+const CKN = { completo: 'Completo', por_renovar: 'Por renovar', faltan_documentos: 'Faltan documentos', sin_producto: 'Sin producto en el acervo' };
+let checklist = null;
+async function revisarAcervo(btn) {
+  if (!resultado) return toast('Primero genera o abre un resumen');
+  const txt0 = btn.textContent;
+  document.querySelectorAll('.btn-check').forEach(b => { b.disabled = true; b.textContent = 'Revisando contra el acervo…'; });
+  try {
+    const texto = quitarFuentes(textoFinal());
+    const r = await fetch(PREG, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...CUENTA.cred(), modo: 'checklist', texto, nombre: resultado.asunto || resultado.nombre || '' }) });
+    const j = await r.json().catch(() => ({ ok: false, error: 'Sin respuesta' }));
+    if (!j.ok) throw new Error(j.error || 'No se pudo revisar');
+    checklist = j; pintarChecklist();
+    $('secCheck').classList.remove('oculto'); $('secCheck').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { toast('No se pudo revisar contra el acervo: ' + e.message); }
+  finally { document.querySelectorAll('.btn-check').forEach(b => { b.disabled = false; b.textContent = txt0; }); }
+}
+function pintarChecklist() {
+  const j = checklist, t = j.totales || {};
+  $('chkResumen').innerHTML = `<p style="margin:.2rem 0 .4rem">${esc(j.resumen || '')}</p><div class="ck-tot">${['completo','por_renovar','faltan_documentos','sin_producto'].map(k => `<span class="ck ck-${k}">${CKN[k]}: ${t[k] || 0}</span>`).join('')}</div>`;
+  const cls = e => e === 'vigente' ? 'ck-v' : e === 'por renovar' ? 'ck-r' : 'ck-x';
+  $('chkTabla').innerHTML = (j.partidas || []).map(p => {
+    const prods = p.productos || [];
+    const pr = prods.length ? prods.map(x => `<div><b>${esc(x.modelo)}</b> · ${esc(x.marca)}<span style="color:#8a90a0"> · ${esc(x.tipo)}${x.coincidencia === 'media' ? ' · parecido' : ''}</span></div>`).join('') : '<span style="color:#8a90a0">No encontramos un producto parecido</span>';
+    const dc = prods.length ? prods.map(x => `<div style="margin-bottom:.3rem">${(x.docs || []).map(d => `<span class="ck-doc"><b>${esc(d.documento)}:</b> <span class="${cls(d.estado)}">${esc(d.estado)}${d.vence ? ' · ' + esc(d.vence.split('-').reverse().join('/')) : ''}</span></span>`).join('') || '<span class="ck-doc" style="color:#8a90a0">La convocatoria no pide documentos específicos</span>'}</div>`).join('') : (p.documentos_pedidos || []).map(d => `<span class="ck-doc">${esc(d)}</span>`).join('');
+    return `<tr><td>${esc(p.requisito)}${p.nota ? `<div style="font-size:.78rem;color:#8a90a0">${esc(p.nota)}</div>` : ''}</td><td>${pr}</td><td>${dc}</td><td><span class="ck ck-${p.estado}">${CKN[p.estado] || p.estado}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="4">No se identificaron partidas en el resumen.</td></tr>';
+}
+async function bajarChecklist() {
+  if (!checklist) return;
+  await cargarExcelJS();
+  const wb = new ExcelJS.Workbook(); wb.creator = 'ExcelentIA'; const ws = wb.addWorksheet('Checklist', { views: [{ state: 'frozen', ySplit: 3 }] });
+  ws.getCell('A1').value = 'Checklist contra el acervo · ' + (resultado.asunto || ''); ws.getCell('A1').font = { bold: true, size: 12, color: { argb: 'FF1A3A6B' } };
+  const b = { style: 'thin', color: { argb: 'FFDDE1E9' } };
+  ws.getRow(3).values = ['Lo que piden', 'Estado', 'Producto', 'Marca', 'Tipo', 'Documento', 'Estado del documento', 'Vence', 'Nota'];
+  ws.getRow(3).eachCell(c => { c.font = { bold: true, color: { argb: 'FF1A3A6B' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCE8F7' } }; c.border = { top: b, bottom: b, left: b, right: b }; });
+  let r = 4;
+  (checklist.partidas || []).forEach(p => {
+    const filas = [];
+    (p.productos || []).forEach(x => { const ds = x.docs && x.docs.length ? x.docs : [{ documento: '', estado: '', vence: '' }]; ds.forEach(d => filas.push([x.modelo, x.marca, x.tipo, d.documento, d.estado, d.vence ? new Date(d.vence + 'T12:00:00') : ''])); });
+    if (!filas.length) filas.push(['', '', '', (p.documentos_pedidos || []).join(', '), '', '']);
+    filas.forEach(f => { const row = ws.getRow(r++); row.values = [p.requisito, CKN[p.estado] || p.estado, ...f, p.nota || '']; row.getCell(8).numFmt = 'dd/mm/yyyy'; row.eachCell(c => { c.border = { top: b, bottom: b, left: b, right: b }; c.alignment = { vertical: 'top', wrapText: true }; }); });
+  });
+  [40, 18, 22, 18, 12, 28, 18, 12, 36].forEach((w, i) => ws.getColumn(i + 1).width = w); ws.autoFilter = { from: 'A3', to: 'I3' };
+  const buf = await wb.xlsx.writeBuffer(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf])); a.download = 'Checklist_acervo_' + (trabajoActual || 'resumen') + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+document.querySelectorAll('.btn-check').forEach(b => b.onclick = e => revisarAcervo(e.currentTarget));
+$('btnCheckXls').onclick = bajarChecklist;
+
 async function bajarAnexos(btn) {
   if (!trabajoActual) return toast('Primero genera o abre un resumen');
   const txt0 = btn.textContent;
@@ -1430,7 +1497,7 @@ $('btnGenerar').onclick = async () => {
 $('btnActualizar').onclick = () => procesar(archivos2, trabajoActual);
 $('btnReintentar').onclick = () => trabajoActual ? mostrar(VISTA_RESULTADO) : verPerfil(perfil);
 $('btnNuevo').onclick = () => {
-  archivos1.splice(0); archivos2.splice(0); resultado = null; trabajoActual = ''; docsCargados = []; historial = []; renglonesChat = []; preguntasJunta = []; extras = { sugerencias: [], riesgos: [] }; aceptadas.clear(); matriz = null;
+  archivos1.splice(0); archivos2.splice(0); resultado = null; checklist = null; $('secCheck').classList.add('oculto'); trabajoActual = ''; docsCargados = []; historial = []; renglonesChat = []; preguntasJunta = []; extras = { sugerencias: [], riesgos: [] }; aceptadas.clear(); matriz = null;
   $('nombre').value = ''; $('chat').innerHTML = ''; pintar1(); pintar2(); verPerfil(perfil);
 };
 </script>
