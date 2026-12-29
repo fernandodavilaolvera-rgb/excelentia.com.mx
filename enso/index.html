@@ -313,6 +313,7 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
           <div class="quien" id="quien"></div>
           <button type="button" id="btn-recargar">Actualizar datos</button>
           <button type="button" id="btn-equipo" hidden>Equipo y contraseñas</button>
+          <button type="button" id="btn-correo-luis" hidden>Correo de luis@</button>
           <button type="button" id="btn-contrasena">Cambiar contraseña</button>
           <button type="button" id="btn-imprimir">Imprimir</button>
           <button type="button" id="btn-salir">Salir</button>
@@ -585,6 +586,7 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
     document.body.classList.toggle('solo-lectura', !!u.solo_lectura);
     $('aviso-lectura').hidden = !u.solo_lectura;
     $('btn-equipo').hidden = !(u.permisos && u.permisos.usuarios);
+    $('btn-correo-luis').hidden = !(u.permisos && u.permisos.luis_correo);
     var i = d.indicadores || {};
     $('estado-memoria').innerHTML = (i.correos_sin_procesar ? '<span>' + i.correos_sin_procesar + (ja ? '件のメール未読' : ' correos por leer') + '</span> · ' : '<span>' + L('Memoria al día') + '</span> · ') +
       '<span>' + (ja ? 'メール確認 ' : 'correo revisado ') + esc(hace(d.ultima_lectura)) + '</span>';
@@ -1166,6 +1168,76 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
     });
   });
   $('btn-equipo').addEventListener('click', abrirEquipo);
+
+  // ---------- correo de luis@: lectura filtrada (solo dirección) ----------
+  function fechaCorta(f) { try { return new Date(f).toLocaleString('es-MX', { timeZone: 'Asia/Tokyo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function pintarCorreoLuis(r) {
+    var c = r.conteo || {}, prueba = r.modo === 'prueba';
+    var li = 'style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea, #e4ded3)"';
+    var lista = function (tipo) {
+      var xs = (r.listas || []).filter(function (x) { return x.tipo === tipo; });
+      return xs.length ? '<ul style="list-style:none;margin:0;padding:0">' + xs.map(function (x) {
+        return '<li ' + li + '><div><strong>' + esc(x.patron) + '</strong>' + (x.nota ? '<div class="meta">' + esc(x.nota) + '</div>' : '') + '</div>' +
+          '<button type="button" class="btn btn-terciario btn-chico" data-luis-quitar="' + esc(x.id) + '">Quitar</button></li>'; }).join('') + '</ul>' : '<p class="meta">Sin remitentes.</p>';
+    };
+    var h = '<div class="ficha-cab"><h3>Correo de luis@</h3><button type="button" class="ficha-cerrar" id="dlg-no" aria-label="Cerrar">×</button></div>' +
+      '<div class="ficha-sec"><p><strong>Lectura ' + (r.activa ? 'encendida' : 'apagada') + '</strong> · ' +
+        (prueba ? 'modo prueba: el sistema solo cuenta qué entraría y qué no; no guarda nada en la memoria' : 'modo activo') + '</p>' +
+      '<p class="meta">Los archivos adjuntos de luis@ nunca se leen; desde luis@ no se envía, borra ni mueve nada.</p>' +
+      '<button type="button" class="btn ' + (r.activa ? 'btn-secundario' : 'btn-primario') + ' btn-chico" data-luis-op="' + (r.activa ? 'apagar' : 'encender') + '">' + (r.activa ? 'Apagar la lectura' : 'Encender la lectura') + '</button></div>' +
+      '<div class="ficha-sec"><h4>Últimos 7 días</h4><p>' + (c.entro || 0) + (prueba ? ' habrían entrado' : ' entraron') + ' · ' + (c.descartado || 0) + (prueba ? ' no habrían entrado' : ' descartados') +
+        (prueba ? '' : ' · ' + (c.revision || 0) + ' a revisión') + '</p></div>';
+    if (!prueba) {
+      h += '<div class="ficha-sec"><h4>Bandeja de revisión · ' + (r.revision || []).length + '</h4>' + ((r.revision || []).length ? '<ul style="list-style:none;margin:0;padding:0">' + r.revision.map(function (x) {
+        return '<li style="padding:10px 0;border-bottom:1px solid var(--linea, #e4ded3)"><div><strong>' + esc(x.remitente || '') + '</strong> · <span class="meta">' + esc(fechaCorta(x.fecha)) + '</span></div><div>' + esc(x.asunto || '') + '</div>' +
+          (x.razon ? '<div class="meta">' + esc(x.razon) + '</div>' : '') + '<div class="acciones" style="justify-content:flex-start;margin-top:8px">' +
+          '<button type="button" class="btn btn-secundario btn-chico" data-luis-rev="' + esc(x.id) + '" data-dec="viaje">Es de viajes</button>' +
+          '<button type="button" class="btn btn-terciario btn-chico" data-luis-rev="' + esc(x.id) + '" data-dec="no_viaje">No es de viajes</button>' +
+          '<button type="button" class="btn btn-terciario btn-chico" data-luis-rev="' + esc(x.id) + '" data-dec="nunca">Nunca de este remitente</button></div></li>'; }).join('') + '</ul>' : '<p class="meta">Nada por revisar.</p>') + '</div>';
+      h += '<div class="ficha-sec"><h4>Lo que entró · últimos 7 días</h4>' + ((r.entradas || []).length ? '<ul style="list-style:none;margin:0;padding:0">' + r.entradas.map(function (x) {
+        return '<li ' + li + '><div><strong>' + esc(x.de || '') + '</strong> · <span class="meta">' + esc(fechaCorta(x.fecha)) + '</span><div>' + esc(x.asunto || '') + '</div></div>' +
+          '<button type="button" class="btn btn-terciario btn-chico" data-luis-borrar="' + esc(x.id) + '">Borrar</button></li>'; }).join('') + '</ul>' : '<p class="meta">Todavía no entra ningún correo.</p>') + '</div>';
+    }
+    h += '<div class="ficha-sec"><h4>Nunca entran</h4>' + lista('excluir') + '</div>' +
+      '<div class="ficha-sec"><h4>Siempre entran</h4>' + lista('permitir') + '</div>' +
+      '<div class="ficha-sec"><h4>Agregar a una lista</h4>' +
+        '<div class="campo"><label class="etiqueta" for="l-pat">Correo o dominio</label><input id="l-pat" type="text" placeholder="banco.co.jp o persona@dominio.com" autocomplete="off"></div>' +
+        '<div class="campo"><label class="etiqueta" for="l-tipo">Lista</label><select id="l-tipo"><option value="excluir">Nunca entra</option><option value="permitir">Siempre entra</option></select></div>' +
+        '<div class="campo"><label class="etiqueta" for="l-nota">Nota (opcional)</label><input id="l-nota" type="text" maxlength="120"></div>' +
+        '<div class="acciones" style="justify-content:flex-start"><button type="button" class="btn btn-primario btn-chico" data-luis-agregar="1">Agregar</button></div></div>';
+    abrirDialogo(h, null, 'ancho');
+  }
+  async function correoLuis(datos, boton) {
+    if (boton) boton.disabled = true;
+    var r = null;
+    try { r = await api(Object.assign({ accion: 'luis_correo', token: estado.token }, datos || {})); } catch (e) { if (e.message !== 'sesion') aviso('Error de conexión', true); }
+    if (boton) boton.disabled = false;
+    if (!r) return;
+    if (!r.ok) { aviso(r.error || 'No se pudo', true); return; }
+    if (datos && datos.op === 'borrar') { aviso('Correo borrado de la memoria'); return correoLuis(); }
+    pintarCorreoLuis(r);
+  }
+  $('btn-correo-luis').addEventListener('click', function () { cerrarMenu(); abrirDialogo('<h3>Correo de luis@</h3><div class="cargando">' + L('Consultando la memoria…') + '</div>', null, 'ancho'); correoLuis(); });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-luis-op],[data-luis-quitar],[data-luis-rev],[data-luis-borrar],[data-luis-agregar]');
+    if (!t) return;
+    if (t.hasAttribute('data-luis-op')) {
+      var op = t.getAttribute('data-luis-op');
+      return confirmar(op === 'encender' ? 'Encender la lectura' : 'Apagar la lectura',
+        op === 'encender' ? 'El sistema empezará a revisar los correos nuevos de luis@ con las listas y el clasificador.' : 'El sistema deja de revisar luis@ hasta que la vuelvas a encender.',
+        op === 'encender' ? 'Encender' : 'Apagar', function () { correoLuis({ op: op }); });
+    }
+    if (t.hasAttribute('data-luis-quitar')) return correoLuis({ op: 'lista_quitar', id: t.getAttribute('data-luis-quitar') }, t);
+    if (t.hasAttribute('data-luis-rev')) return correoLuis({ op: 'revision', id: t.getAttribute('data-luis-rev'), decision: t.getAttribute('data-dec') }, t);
+    if (t.hasAttribute('data-luis-agregar')) {
+      var pat = ($('l-pat').value || '').trim(); if (!pat) { aviso('Escribe un correo o un dominio', true); return; }
+      return correoLuis({ op: 'lista_agregar', patron: pat, tipo: $('l-tipo').value, nota: $('l-nota').value }, t);
+    }
+    if (t.hasAttribute('data-luis-borrar')) {
+      var mid = t.getAttribute('data-luis-borrar');
+      return confirmar('Borrar este correo', 'Se borra de la memoria de forma definitiva, junto con lo que se haya ligado a él; en tu buzón no cambia nada.', 'Borrar', function () { correoLuis({ op: 'borrar', mensaje_id: mid }); });
+    }
+  });
 
   // ---------- edición de la ficha (Luis, 22-dic) ----------
   var PUNTOS_PREP = [['hoteles', 'Hoteles'], ['boletos', 'Boletos'], ['transporte', 'Contacto del transporte'], ['whatsapp', 'Grupo de WhatsApp']];
