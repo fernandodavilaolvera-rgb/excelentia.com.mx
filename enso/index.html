@@ -49,7 +49,7 @@ main{max-width:1240px;margin:0 auto;padding:36px 24px 56px;display:flex;flex-dir
 .acceso-caja .marca .nombre{color:var(--tinta)}
 .acceso-caja .marca .sub{color:var(--texto2)}
 .campo{display:flex;flex-direction:column;gap:6px}
-.campo input,.campo textarea{width:100%;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;background:var(--papel);color:var(--tinta)}
+.campo input,.campo textarea,.campo select{width:100%;border:1px solid var(--borde);border-radius:10px;padding:12px 14px;background:var(--papel);color:var(--tinta)}
 .campo input:focus,.campo textarea:focus{outline:2px solid var(--indigo-suave);border-color:var(--indigo)}
 .error-txt{color:var(--bermellon);font-size:13px;min-height:18px}
 
@@ -261,6 +261,7 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
 @media (max-width:600px){.hoy-cols,.bloques,.indicadores.cuatro{grid-template-columns:1fr}.decide .tipo{min-width:0}.decide li{flex-direction:column;gap:4px}}
 @media print{.buscador,.resultados{display:none!important}.pagina[hidden]{display:none!important}.bloques{grid-template-columns:repeat(2,1fr)}}
 .columna .vacia{font-size:12px;opacity:.6;padding:10px 4px;font-style:italic}
+.checklist{display:flex;flex-wrap:wrap;gap:6px 18px}.check-prep{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}.check-prep input{width:auto;margin:0;flex:none}
 </style>
 </head>
 <body>
@@ -454,6 +455,12 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
     'Equipo y contraseñas': 'チームとパスワード', 'Resetear contraseña': 'パスワードをリセット', 'Nunca ha entrado': '未ログイン', 'Último acceso': '最終ログイン',
     'Contraseña temporal': '仮パスワード', 'Cerrar': '閉じる', 'Bloqueado por intentos': 'ログイン試行によりロック中',
     'Corregir fechas': '日程を修正', 'Llegada': '到着日', 'Regreso': '出発日', 'Guardar': '保存',
+    'Editar datos': 'データを編集', 'Unir con otro viaje': '別の旅行と統合', 'No concretado': '不成立', 'Nombre del viaje': '旅行名', 'Agencia': 'エージェンシー',
+    'Pasajeros': '人数', 'Monto cotizado': '見積額', 'Monto cerrado': '成約額', 'Monto recibido': '入金額', 'Montos': '金額', 'Unir': '統合',
+    'Folio del otro viaje': '別の旅行のフォリオ', 'Mover a otro folio': '別のフォリオへ移動', 'Mover': '移動', 'Folio destino': '移動先のフォリオ',
+    'Marcar como no concretado': '不成立にする', 'Motivo (opcional)': '理由（任意）', 'Marcar': '確定', 'Checklist de preparación': '準備チェックリスト',
+    'Hoteles': 'ホテル', 'Boletos': 'チケット', 'Contacto del transporte': '交通手段の連絡先', 'Grupo de WhatsApp': 'WhatsAppグループ', 'Sin agencia': 'エージェンシーなし',
+    'Cargando agencias…': 'エージェンシーを読み込み中…',
     'Cambiar etapa': '段階を変更', 'Cambiar': '変更', 'Cancelar': 'キャンセル',
     'alta': '高', 'media': '中', 'baja': '低',
     'Alertas de viajes': '旅行アラート', 'Todas de nivel 1': 'すべてレベル1', 'Ninguna escalada': 'エスカレーションなし', 'Motor comercial apagado': '営業エンジン停止中',
@@ -905,7 +912,7 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
   try { estado.vistaViajes = localStorage.getItem('enso_vista_viajes') || 'etapa'; } catch (e) {}
 
   // ---------- ficha del viaje ----------
-  var CAMPOS_HIST = { estado: 'Etapa', folio: 'Folio', fecha_llegada: 'Llegada', fecha_salida: 'Salida', pax: 'Viajeros', cuenta_id: 'Agencia', contacto_principal_id: 'Contacto', resultado_comercial: 'Resultado', validacion: 'Validación', nombre: 'Nombre', pago_estado: 'Pago', presupuesto: 'Presupuesto' };
+  var CAMPOS_HIST = { estado: 'Etapa', folio: 'Folio', fecha_llegada: 'Llegada', fecha_salida: 'Salida', pax: 'Viajeros', cuenta_id: 'Agencia', contacto_principal_id: 'Contacto', resultado_comercial: 'Resultado', validacion: 'Validación', nombre: 'Nombre', pago_estado: 'Pago', presupuesto: 'Presupuesto', valor_cotizado: 'Monto cotizado', valor_cerrado: 'Monto cerrado', pago_monto_recibido: 'Monto recibido', datos_vertical: 'Datos del viaje' };
   var ROL_PART = { advisor: 'Advisor', viajero: 'Viajero', pagador: 'Pagador', referente: 'Referente', administracion: 'Administración', otro: 'Otro' };
   var ORIGEN = { correo: 'Correo', historial_folio: 'Historial de folios', lista_canonica: 'Lista de viajes', manual: 'Captura manual', sitio_web: 'Formulario del sitio web' };
   function nombreEtapa(c) { if (verJapones() && ETAPAS_JA[c]) return ETAPAS_JA[c]; var e = ((estado.datos && estado.datos.etapas) || []).filter(function (x) { return x.codigo === c; })[0]; return e ? e.nombre : c; }
@@ -945,15 +952,24 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
     if (estado.fichaEditar) h += '<div class="ficha-editar ficha-etapa"><label class="ficha-etapa" style="margin:0">' + L('Etapa') + ' <select data-etapa-ficha="' + esc(v.id) + '">' + ((estado.datos && estado.datos.etapas) || []).map(function (e) { return '<option value="' + esc(e.codigo) + '"' + (e.codigo === v.estado ? ' selected' : '') + '>' + esc(nombreEtapa(e.codigo)) + '</option>'; }).join('') + '</select></label>' +
       '<button type="button" class="btn btn-terciario btn-chico" data-fechas="' + esc(v.id) + '" data-fl="' + esc(v.fecha_llegada || '') + '" data-fs="' + esc(v.fecha_salida || '') + '">' + L('Corregir fechas') + '</button>' +
       '<button type="button" class="btn btn-terciario btn-chico" data-folio-ficha="' + esc(v.id) + '" data-folio-actual="' + esc(v.folio || '') + '">' + L(v.folio ? 'Corregir folio' : 'Asignar folio') + '</button>' +
-      '<button type="button" class="btn btn-terciario btn-chico" data-agendar="' + esc(v.id) + '">' + L('Agendar reunión') + '</button></div>';
+      '<button type="button" class="btn btn-terciario btn-chico" data-agendar="' + esc(v.id) + '">' + L('Agendar reunión') + '</button>' +
+      '<button type="button" class="btn btn-terciario btn-chico" data-datos-viaje="' + esc(v.id) + '">' + L('Editar datos') + '</button>' +
+      '<button type="button" class="btn btn-terciario btn-chico" data-unir-viaje="' + esc(v.id) + '">' + L('Unir con otro viaje') + '</button>' +
+      (v.resultado ? '' : '<button type="button" class="btn btn-terciario btn-chico" data-no-concretado="' + esc(v.id) + '">' + L('No concretado') + '</button>') + '</div>';
     var cs = v.correos || [], ps = v.pendientes || [], pv = v.proveedores || [];
     var TABS = [['resumen', L('Resumen')], ['viajeros', (ja ? '旅行者' : 'Viajeros') + ' · ' + viajeros.length], ['proveedores', L('Proveedores') + ' · ' + pv.length], ['pendientes', L('Pendientes') + ' · ' + ps.length], ['correos', L('Correos') + ' · ' + (v.total_correos || cs.length)]];
     h += '<div class="ficha-tabs filtros">' + TABS.map(function (t) { return '<button type="button" class="filtro' + (t[0] === tab ? ' activo' : '') + '" data-ftab="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>';
     if (tab === 'resumen') {
       h += '<dl class="ficha-datos">' + dato('Agencia', cuenta, v.cuenta && v.cuenta.kana) + dato('Red', v.cuenta && v.cuenta.red, v.cuenta && v.cuenta.red_kana) + dato('Contacto principal', v.contacto && v.contacto.nombre, v.contacto && v.contacto.kana) +
         dato('Fechas', fechas) + dato('Viajeros', v.pax ? v.pax + ' pax' : '') + dato('Presupuesto', v.presupuesto) + dato('Ocasión', v.ocasion) +
-        dato('Pago', v.pago) + dato('Origen', (ja && ORIGEN_JA[v.origen]) || ORIGEN[v.origen] || v.origen) + dato('En esta etapa desde', v.estado_desde ? fechaCorta(v.estado_desde) : '') +
+        dato('Pago', v.pago) + dato('Montos', montosTexto(v)) + dato('Origen', (ja && ORIGEN_JA[v.origen]) || ORIGEN[v.origen] || v.origen) + dato('En esta etapa desde', v.estado_desde ? fechaCorta(v.estado_desde) : '') +
         dato('Referencias anteriores', (v.alias || []).join(', ')) + '</dl>';
+      if (['confirmada', 'en_operacion', 'en_viaje'].indexOf(v.estado) >= 0 || Object.keys(v.preparacion || {}).length) {
+        var prep = v.preparacion || {};
+        h += '<div class="ficha-sec"><h4>' + L('Checklist de preparación') + '</h4><div class="checklist">' + PUNTOS_PREP.map(function (q) {
+          return '<label class="check-prep"><input type="checkbox" data-check="' + q[0] + '" data-viaje-id="' + esc(v.id) + '"' + (prep[q[0]] ? ' checked' : '') + '> ' + esc(L(q[1])) + '</label>';
+        }).join('') + '</div></div>';
+      }
       if ((v.intereses || []).length) h += '<div class="ficha-sec"><h4>' + L('Intereses') + '</h4><div class="chips">' + v.intereses.map(function (i) { return '<span class="chip">' + esc(i) + '</span>'; }).join('') + '</div></div>';
       var rs = v.reuniones || [];
       h += '<div class="ficha-sec"><h4>' + L('Reuniones') + ' · ' + rs.length + '</h4>' +
@@ -983,7 +999,8 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
     } else if (tab === 'pendientes') {
       h += ps.length ? '<ul class="ficha-lista">' + ps.map(function (p) {
         var t = (ja && p.titulo_ja) || p.titulo;
-        return '<li><span' + (ja && p.titulo_ja ? ' lang="ja"' : '') + '>' + esc(t) + '</span><span class="meta">' + esc((ja && ROLES_JA[p.rol]) || ROLES[p.rol] || p.rol || '') + ' · ' + L('prioridad ') + esc(L(p.prioridad || '')) + ' · ' + esc(hace(p.creado_en)) + '</span></li>';
+        return '<li><span' + (ja && p.titulo_ja ? ' lang="ja"' : '') + '>' + esc(t) + '</span><span class="meta">' + esc((ja && ROLES_JA[p.rol]) || ROLES[p.rol] || p.rol || '') + ' · ' + L('prioridad ') + esc(L(p.prioridad || '')) + ' · ' + esc(hace(p.creado_en)) +
+          (p.alerta || !p.id ? '' : ' <button type="button" class="btn btn-terciario btn-chico" data-mover-pendiente="' + esc(p.id) + '" data-viaje-id="' + esc(v.id) + '">' + L('Mover a otro folio') + '</button>') + '</span></li>';
       }).join('') + '</ul>' : '<div class="meta">' + L('Sin pendientes abiertos.') + '</div>';
     } else if (tab === 'correos') {
       h += (v.total_correos > cs.length ? '<div class="meta">' + cs.length + ' / ' + v.total_correos + '</div>' : '') +
@@ -1149,6 +1166,106 @@ html.sin-scroll,body.sin-scroll{overflow:hidden}
     });
   });
   $('btn-equipo').addEventListener('click', abrirEquipo);
+
+  // ---------- edición de la ficha (Luis, 22-dic) ----------
+  var PUNTOS_PREP = [['hoteles', 'Hoteles'], ['boletos', 'Boletos'], ['transporte', 'Contacto del transporte'], ['whatsapp', 'Grupo de WhatsApp']];
+  function dinero(n, m) { if (n === null || n === undefined || n === '') return ''; var x = Number(n); return isNaN(x) ? String(n) : x.toLocaleString('es-MX', { maximumFractionDigits: 2 }) + ' ' + (m || 'USD'); }
+  function montosTexto(v) {
+    var ps = [];
+    if (v.valor_cotizado != null) ps.push(L('Monto cotizado') + ': ' + dinero(v.valor_cotizado, v.moneda));
+    if (v.valor_cerrado != null) ps.push(L('Monto cerrado') + ': ' + dinero(v.valor_cerrado, v.moneda));
+    if (v.pago_monto_recibido != null) ps.push(L('Monto recibido') + ': ' + dinero(v.pago_monto_recibido, v.moneda));
+    return ps.join(' · ');
+  }
+  var notaHist = function () { return '<p class="meta">' + (verJapones() ? '変更はあなたの名前で履歴に残ります。' : 'El cambio queda en el historial con tu nombre.') + '</p>'; };
+  var botonesDlg = function (t) { return '<div class="acciones"><button type="button" class="btn btn-primario" id="dlg-ok">' + L(t || 'Guardar') + '</button><button type="button" class="btn btn-terciario" id="dlg-no">' + L('Cancelar') + '</button></div>'; };
+  document.addEventListener('click', async function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-datos-viaje]');
+    if (!b || !estado.ficha) return;
+    var v = estado.ficha, id = b.getAttribute('data-datos-viaje');
+    abrirDialogo('<h3>' + L('Editar datos') + '</h3><div class="cargando">' + L('Cargando agencias…') + '</div>');
+    var cuentas = [];
+    try { var j = await api({ accion: 'cuentas', token: estado.token }); if (!j.ok) { aviso(j.error || 'No se pudo consultar', true); cerrarDialogo(); return; } cuentas = j.cuentas || []; }
+    catch (e) { if (e.message !== 'sesion') aviso('Error de conexión', true); cerrarDialogo(); return; }
+    var val = function (x) { return x === null || x === undefined ? '' : String(x); };
+    abrirDialogo('<h3>' + L('Editar datos') + '</h3>' +
+      '<div class="campo"><label class="etiqueta" for="d-nom">' + L('Nombre del viaje') + '</label><input id="d-nom" type="text" maxlength="200" value="' + esc(v.nombre || '') + '"></div>' +
+      '<div class="campo"><label class="etiqueta" for="d-cta">' + L('Agencia') + '</label><select id="d-cta">' + (v.cuenta_id ? '' : '<option value="">' + L('Sin agencia') + '</option>') +
+        cuentas.map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === v.cuenta_id ? ' selected' : '') + '>' + esc(c.nombre) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="campo"><label class="etiqueta" for="d-pax">' + L('Pasajeros') + '</label><input id="d-pax" type="number" min="1" max="500" inputmode="numeric" value="' + esc(val(v.pax)) + '"></div>' +
+      '<div class="campo"><label class="etiqueta" for="d-cot">' + L('Monto cotizado') + ' (' + esc(v.moneda || 'USD') + ')</label><input id="d-cot" type="text" inputmode="decimal" value="' + esc(val(v.valor_cotizado)) + '"></div>' +
+      '<div class="campo"><label class="etiqueta" for="d-cer">' + L('Monto cerrado') + ' (' + esc(v.moneda || 'USD') + ')</label><input id="d-cer" type="text" inputmode="decimal" value="' + esc(val(v.valor_cerrado)) + '"></div>' +
+      '<div class="campo"><label class="etiqueta" for="d-rec">' + L('Monto recibido') + ' (' + esc(v.moneda || 'USD') + ')</label><input id="d-rec" type="text" inputmode="decimal" value="' + esc(val(v.pago_monto_recibido)) + '"></div>' +
+      notaHist() + botonesDlg(),
+      function () {
+        $('dlg-ok').addEventListener('click', async function () {
+          var ok = await accion({ accion: 'datos_viaje', id: id, nombre: $('d-nom').value, cuenta_id: $('d-cta').value, pax: $('d-pax').value,
+            valor_cotizado: $('d-cot').value, valor_cerrado: $('d-cer').value, pago_monto_recibido: $('d-rec').value }, $('dlg-ok'));
+          if (ok) abrirFicha(id);
+        });
+      });
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-unir-viaje]');
+    if (!b) return;
+    var id = b.getAttribute('data-unir-viaje'), ja = verJapones();
+    abrirDialogo('<h3>' + L('Unir con otro viaje') + '</h3>' +
+      '<p>' + (ja ? '同じ旅行が二重に登録されている場合に使います。フォリオのある方が残り、メール・保留事項・旅行者は統合されます。' : 'Úsalo cuando el mismo viaje quedó registrado dos veces; se conserva el que tiene folio y los correos, pendientes y viajeros pasan a ese.') + '</p>' +
+      '<div class="campo"><label class="etiqueta" for="u-fol">' + L('Folio del otro viaje') + '</label><input id="u-fol" type="text" placeholder="EJ-26-064 / OPP-0097" autocomplete="off"></div>' +
+      notaHist() + botonesDlg('Unir'),
+      function () {
+        $('dlg-ok').addEventListener('click', async function () {
+          var f = $('u-fol').value.trim(); if (!f) { aviso(ja ? 'フォリオを入力してください' : 'Escribe el folio del otro viaje', true); return; }
+          $('dlg-ok').disabled = true;
+          try {
+            var j = await api({ accion: 'unir_viaje', token: estado.token, id: id, folio: f });
+            if (!j.ok) { aviso(j.error || 'No se pudo unir', true); $('dlg-ok').disabled = false; return; }
+            aviso(j.mensaje || 'Listo'); await cargar(true); abrirFicha(j.id || id);
+          } catch (e) { if (e.message !== 'sesion') aviso('Error de conexión', true); $('dlg-ok').disabled = false; }
+        });
+      });
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mover-pendiente]');
+    if (!b) return;
+    var tid = b.getAttribute('data-mover-pendiente'), vid = b.getAttribute('data-viaje-id');
+    abrirDialogo('<h3>' + L('Mover a otro folio') + '</h3>' +
+      '<div class="campo"><label class="etiqueta" for="m-fol">' + L('Folio destino') + '</label><input id="m-fol" type="text" placeholder="EJ-26-064" autocomplete="off"></div>' +
+      notaHist() + botonesDlg('Mover'),
+      function () {
+        $('dlg-ok').addEventListener('click', async function () {
+          var ok = await accion({ accion: 'mover_pendiente', tarea_id: tid, folio: $('m-fol').value }, $('dlg-ok'));
+          if (ok) { estado.fichaTab = 'pendientes'; abrirFicha(vid); }
+        });
+      });
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-no-concretado]');
+    if (!b) return;
+    var id = b.getAttribute('data-no-concretado'), ja = verJapones();
+    abrirDialogo('<h3>' + L('Marcar como no concretado') + '</h3>' +
+      '<p>' + (ja ? 'この旅行は不成立として記録され、未完了の保留事項は閉じられます。' : 'El viaje queda registrado como no concretado y sus pendientes abiertos se cierran.') + '</p>' +
+      '<div class="campo"><label class="etiqueta" for="n-raz">' + L('Motivo (opcional)') + '</label><input id="n-raz" type="text" maxlength="200"></div>' +
+      notaHist() + botonesDlg('Marcar'),
+      function () {
+        $('dlg-ok').addEventListener('click', async function () {
+          var ok = await accion({ accion: 'no_concretado', id: id, razon: $('n-raz').value }, $('dlg-ok'));
+          if (ok) abrirFicha(id);
+        });
+      });
+  });
+  document.addEventListener('change', async function (ev) {
+    var c = ev.target.closest && ev.target.closest('[data-check]');
+    if (!c) return;
+    var id = c.getAttribute('data-viaje-id'), punto = c.getAttribute('data-check'), listo = c.checked;
+    c.disabled = true;
+    try {
+      var j = await api({ accion: 'checklist', token: estado.token, id: id, punto: punto, listo: listo });
+      if (!j.ok) { aviso(j.error || 'No se pudo guardar', true); c.checked = !listo; }
+      else if (estado.ficha && estado.ficha.id === id) { estado.ficha.preparacion = estado.ficha.preparacion || {}; estado.ficha.preparacion[punto] = listo; }
+    } catch (e) { if (e.message !== 'sesion') aviso('Error de conexión', true); c.checked = !listo; }
+    finally { c.disabled = false; }
+  });
 
   // ---------- corregir fechas del viaje desde la ficha ----------
   document.addEventListener('click', function (ev) {
