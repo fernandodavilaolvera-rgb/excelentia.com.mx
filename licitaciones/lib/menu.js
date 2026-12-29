@@ -4,7 +4,8 @@
     { id: 'inicio', t: 'Inicio', url: '/pharmacur/' },
     { id: 'acervo', t: 'Acervo documental', url: '/licitaciones/acervo.html' },
     { id: 'resumen', t: 'Resumen de convocatoria', url: '/licitaciones/resumen-convocatoria-v2.html' },
-    { id: 'convocatorias', t: 'Convocatorias del giro', url: '/licitaciones/convocatorias-giro.html' }
+    { id: 'convocatorias', t: 'Convocatorias del giro', url: '/licitaciones/convocatorias-giro.html' },
+    { id: 'tablero', t: 'Tablero de Dirección', url: '/licitaciones/tablero.html' }
   ];
   const ruta = location.pathname.replace(/index\.html$/, '');
   const actual = (MODS.find(m => m.id !== 'inicio' && ruta.endsWith(m.url.split('/').pop())) || MODS[0]).id;
