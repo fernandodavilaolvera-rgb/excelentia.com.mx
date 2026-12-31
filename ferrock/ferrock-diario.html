@@ -405,6 +405,12 @@ select.anio{
       </div>
       <div class="bcaja no-print" style="align-items:center;gap:6px;flex-wrap:wrap">
         <select class="anio" id="bAnio" onchange="ponAnio(this.value)"><option value="">Año…</option></select>
+      </div>
+      <div class="bcaja no-print" style="align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="lb" style="margin:0">Mismo día, todos los años</span>
+        <select class="anio" id="bDiaD" onchange="buscar()"><option value="">Día…</option></select>
+        <select class="anio" id="bDiaM" onchange="buscar()"><option value="">Mes…</option></select>
+        <button class="minibtn" onclick="esteDia()">📅 Hoy en otros años</button>
         <div style="flex:1"></div>
         <button class="minibtn" onclick="exportarBusqueda()">⤓ Excel de lo filtrado</button>
       </div>
@@ -972,6 +978,7 @@ function limpiarBusqueda(){
   document.getElementById('bDesde').value = '';
   document.getElementById('bHasta').value = '';
   document.getElementById('bAnio').value = '';
+  $('bDiaD').value = ''; $('bDiaM').value = '';
   BUS_ET = null; renderEtBuscar(); buscar();
 }
 function buscar(){
@@ -984,10 +991,13 @@ function buscar(){
   if(desde)  lista = lista.filter(n => n.d >= desde);
   if(hasta)  lista = lista.filter(n => n.d <= hasta);
   if(q)      lista = lista.filter(n => String(n.t).toLowerCase().includes(q));
+  const diaD = $('bDiaD').value, diaM = $('bDiaM').value;
+  if(diaM) lista = lista.filter(n => n.d.slice(5,7) === diaM);
+  if(diaD) lista = lista.filter(n => n.d.slice(8,10) === diaD);
   lista.sort((a,b) => b.d.localeCompare(a.d) || (b.o||0)-(a.o||0));
 
-  const filtrando = !!(q || desde || hasta || BUS_ET);
-  BUSQ = { lista, filtrando, q, desde, hasta };
+  const filtrando = !!(q || desde || hasta || BUS_ET || diaD || diaM);
+  BUSQ = { lista, filtrando, q, desde, hasta, diaD, diaM };
   document.getElementById('busCnt').textContent =
     !filtrando ? (lista.length + ' notas en total') :
     (lista.length ? lista.length + (lista.length===1?' resultado':' resultados') : 'Sin resultados');
@@ -1636,6 +1646,18 @@ function pintarAniosBus(){
     Array.from(ANIOS).sort((a,b)=>b-a).map(a => '<option value="'+a+'">'+a+'</option>').join('');
   sel.value = v;
 }
+/* mismo día en todos los años */
+(function(){
+  const dd = $('bDiaD'), mm = $('bDiaM');
+  for(let i = 1; i <= 31; i++){ const v = String(i).padStart(2,'0'); dd.insertAdjacentHTML('beforeend', '<option value="'+v+'">'+i+'</option>'); }
+  MESES.forEach((m, i) => mm.insertAdjacentHTML('beforeend', '<option value="'+String(i+1).padStart(2,'0')+'">'+m+'</option>'));
+})();
+function esteDia(){
+  const h = hoyISO();
+  $('bDiaD').value = h.slice(8,10); $('bDiaM').value = h.slice(5,7);
+  $('bDesde').value = ''; $('bHasta').value = ''; $('bAnio').value = '';
+  buscar();
+}
 function ponAnio(a){
   $('bDesde').value = a ? a + '-01-01' : '';
   $('bHasta').value = a ? a + '-12-31' : '';
@@ -1649,6 +1671,7 @@ function exportarBusqueda(){
   if(desde && hasta && desde.slice(0,4)===hasta.slice(0,4) && desde.slice(5)==='01-01' && hasta.slice(5)==='12-31')
     suf.push(desde.slice(0,4));
   else{ if(desde) suf.push('del-' + desde); if(hasta) suf.push('al-' + hasta); }
+  if(BUSQ.diaD || BUSQ.diaM) suf.push('dia-' + [BUSQ.diaD, BUSQ.diaM ? MESES[+BUSQ.diaM-1].slice(0,3).toLowerCase() : ''].filter(Boolean).join('-'));
   if(q) suf.push(limpia(q));
   if(BUS_ET){ const e = etDe(BUS_ET); if(e) suf.push(limpia(e.n)); }
   exportarExcel(BUSQ.lista, suf.filter(Boolean).join('-') || 'filtro');
